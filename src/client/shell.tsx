@@ -34,7 +34,7 @@ import { NAV_TABS } from "../content/nav.ts";
 import { haptic } from "./telegram.ts";
 import { LeadersStrip } from "./leaders.tsx";
 import { CountUp } from "./count-up.tsx";
-import { entryUrls, isLoaded, laterUrls, preload, sectionOfRoute, sectionUrls, warm, warmUrls, type LookLite } from "./preload.ts";
+import { entryUrls, isLoaded, laterUrls, preload, routeUrls, warm, warmUrls, type LookLite } from "./preload.ts";
 import { installAssetVersions } from "./asset-version.ts";
 import { registerArtStore } from "./sw-register.ts";
 
@@ -409,8 +409,8 @@ function useArtReady(look: LookLite | null, room: string, active: boolean, route
 
 /** A section (yard, shop, bosses…) opens only when its pictures are downloaded; until then a loading screen covers it. */
 function SectionGate({ route, look, room, children }: { route: string; look: LookLite | null; room: string; children: ReactNode }) {
-  const section = sectionOfRoute(route);
-  const urls = section ? sectionUrls(section, look, room) : []; // hero and icons (core) were loaded on entry
+  // only what this screen shows (preload.ts routeUrls); hero and icons (core) were loaded on entry
+  const urls = routeUrls(route, look, room);
   const ok = isLoaded(urls);
   const [prog, setProg] = useState<LoadProgress>({ n: 0, total: 0, url: null });
   const [, setTick] = useState(0);

@@ -90,8 +90,28 @@ export function entryUrls(look: LookLite | null, today: string, room: string, ro
   const base = ASSET_FILES.filter((p) => ["core", "home"].includes(sectionOf(p)) && wanted(p, look) && !otherRoom(p, room)
     && (!LATER.some((d) => p.startsWith(d)) || p.startsWith(`/assets/updates/${today}`) || (look?.tattoos ?? []).some((t) => p === `/assets/hero/tattoo/${t}.webp`))).map(usedUrl);
   const live = arena ? ASSET_FILES.filter((p) => p.startsWith(`/assets/arena/${arena}/`)).map(usedUrl) : [];
-  const section = first && first !== "home" ? sectionUrls(first, look, room) : [];
+  const section = first && first !== "home" ? routeUrls(route, look, room) : [];
   return [...new Set([...base, ...live, ...section])];
+}
+/**
+ * What the screen at this route waits for (the user 2026-11-29: «Боссы» took long — it waited for every boss's art and
+ * arena, ≈20 MB, 775 files): a boss's own screen — his pictures and his arena; the bosses' list — nothing of its own
+ * (the route loader waits for the pictures actually on the screen); a location — its picture; the locations' list —
+ * the cards. The other sections as a whole (the yard, the shop: light).
+ */
+export function routeUrls(route: string, look: LookLite | null, room: string): string[] {
+  const section = sectionOfRoute(route);
+  if (!section) return [];
+  if (section === "bosses") {
+    const id = route.match(/^\/bosses\/([a-z0-9-]+)/)?.[1];
+    if (!id) return [];
+    return ASSET_FILES.filter((p) => p.startsWith(`/bosses/${id}/`) || p.startsWith(`/bosses/${id}-`) || p === `/assets/arena/${id}.webp` || p.startsWith(`/assets/arena/${id}/`)).map(usedUrl);
+  }
+  if (section === "locations") {
+    const id = route.match(/^\/locations\/([a-z0-9-]+)/)?.[1];
+    return ASSET_FILES.filter((p) => p.startsWith("/assets/locations/") && (id ? p === `/assets/locations/${id}.webp` : !/^\/assets\/locations\/[a-z0-9]+\.webp$/.test(p))).map(usedUrl);
+  }
+  return sectionUrls(section, look, room);
 }
 /** what a section's screen waits for (the home: only the player's own room) */
 export function sectionUrls(section: Section, look: LookLite | null, room: string): string[] {
