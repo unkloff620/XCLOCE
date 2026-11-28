@@ -27,6 +27,19 @@ const nextConfig: NextConfig = {
         source: "/bosses/:file(.+\\.(?:webp|png|jpg))",
         headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
       },
+      // a picture under its content hash («?h=…», src/client/asset-version.ts) never changes: kept for good
+      {
+        source: "/assets/:path*",
+        has: [{ type: "query", key: "h" }],
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
+        source: "/bosses/:file(.+\\.(?:webp|png|jpg))",
+        has: [{ type: "query", key: "h" }],
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      // the picture store (public/sw.js): always checked for a new version
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }, { key: "Service-Worker-Allowed", value: "/" }] },
     ];
   },
 };

@@ -6,6 +6,7 @@
  * so the cache-busting versions live here and the screens take them from here.
  */
 import { ASSET_FILES } from "./asset-manifest.ts";
+import { versioned } from "./asset-version.ts";
 import { ROOM_BACKDROP, ROOM_BG } from "../content/home-scene.ts";
 
 /** cache-busting versions of redrawn art (bump when the picture changes) */
@@ -63,7 +64,9 @@ export function urlsFor(sections: Section[] | "all", look: LookLite | null): str
 }
 
 /** pictures the home screen does not need at once: they come in the background after the game shows */
-const LATER = ["/assets/ui/dossier-", "/assets/hero/tattoo/", "/assets/items/", "/assets/stash/", "/assets/talents/", "/assets/slots/", "/assets/upgrader/", "/assets/cards/", "/assets/chips/", "/assets/door/", "/assets/updates/"];
+/** other screens' own pictures (not on the home screen; ≈13 MB, the camps' ≈9): their screens load them, and warm() in the background */
+const SCREENS_OWN = ["/assets/raids/", "/assets/biz/", "/assets/bandit/", "/assets/masters/", "/assets/fortune/", "/assets/craft/", "/assets/guide/", "/assets/bossbox/"];
+const LATER = ["/assets/ui/dossier-", "/assets/hero/tattoo/", "/assets/items/", "/assets/stash/", "/assets/talents/", "/assets/slots/", "/assets/upgrader/", "/assets/cards/", "/assets/chips/", "/assets/door/", "/assets/updates/", ...SCREENS_OWN];
 /**
  * What the game waits for on entry: the hero, the interface and the home (+ today's «Что нового» pictures);
  * everything else (laterUrls) loads in the background — a section still opens only once its own pictures are there.
@@ -108,6 +111,25 @@ const ON_DEMAND = ["/assets/hero/tattoo/", "/assets/items/tat-", "/assets/update
 const BACKGROUND: Section[] = ["yard", "shop"];
 export function laterUrls(look: LookLite | null): string[] {
   return urlsFor(BACKGROUND, look).filter((u) => !done.has(u) && !ON_DEMAND.some((d) => u.startsWith(d)));
+}
+
+/**
+ * The bigger sections (the bosses' arenas, the locations, the cases…) downloaded quietly after the game has settled —
+ * downloaded only, not unpacked (no memory spent): a screen opened later finds them on the phone. Only on a good
+ * connection without «save data», one at a time; a picture already on the phone costs nothing.
+ */
+const WARM: Section[] = ["bosses", "locations"];
+export function warmUrls(look: LookLite | null): string[] {
+  const own = ASSET_FILES.filter((p) => SCREENS_OWN.some((d) => p.startsWith(d))).map(usedUrl);
+  return [...urlsFor(WARM, look), ...own].filter((u) => !done.has(u) && !ON_DEMAND.some((d) => u.startsWith(d)));
+}
+export async function warm(urls: string[]): Promise<void> {
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  if (c?.saveData || (c?.effectiveType && c.effectiveType !== "4g")) return;
+  for (const u of urls) {
+    if (document.hidden) await new Promise<void>((r) => document.addEventListener("visibilitychange", () => r(), { once: true }));
+    try { await fetch(versioned(u), { priority: "low" } as RequestInit); } catch { /* offline: the screen loads it itself */ }
+  }
 }
 
 const done = new Set<string>();

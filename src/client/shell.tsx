@@ -34,7 +34,12 @@ import { NAV_TABS } from "../content/nav.ts";
 import { haptic } from "./telegram.ts";
 import { LeadersStrip } from "./leaders.tsx";
 import { CountUp } from "./count-up.tsx";
-import { entryUrls, isLoaded, laterUrls, preload, sectionOfRoute, sectionUrls, type LookLite } from "./preload.ts";
+import { entryUrls, isLoaded, laterUrls, preload, sectionOfRoute, sectionUrls, warm, warmUrls, type LookLite } from "./preload.ts";
+import { installAssetVersions } from "./asset-version.ts";
+import { registerArtStore } from "./sw-register.ts";
+
+// the pictures' versioned addresses: before anything is drawn (asset-version.ts)
+installAssetVersions();
 import { mskDay } from "../content/updates.ts";
 
 const TABS = NAV_TABS;
@@ -393,7 +398,10 @@ function useArtReady(look: LookLite | null, room: string, active: boolean, route
       .then(() => {
         setReady(true);
         // the light, likely-next screens only, two at a time, after the home has settled
-        setTimeout(() => void preload(laterUrls(look), undefined, 2), 4000);
+        setTimeout(() => {
+          registerArtStore();
+          void preload(laterUrls(look), undefined, 2).then(() => warm(warmUrls(look)));
+        }, 4000);
       });
   }, [active, look]);
   return { ready, prog };
