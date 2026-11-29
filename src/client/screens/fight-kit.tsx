@@ -237,7 +237,7 @@ export function WeaponPanel({ tray, onClose }: { tray: Tray[]; onClose: () => vo
 /** the boosts in use, top left of the fight: a square with the weapon and +N% (the clan's «Сходняк» boost now; timed and
  * permanent ones later) */
 /** «Заначка»'s picture (the craft stash's chest) */
-const STASH_PIC = "/assets/ui/ach-stashbox.webp";
+const STASH_PIC = "/assets/ui/stash-tin.webp";
 
 export function BoostIcons() {
   const { state } = useGame();
