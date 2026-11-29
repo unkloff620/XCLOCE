@@ -54,9 +54,8 @@ export const SHOD_MAX_SLOTS = SHOD_FREE_SLOTS + SHOD_SLOT_PRICES.length;
 
 /** the «Сходняк» tattoo sets (prizes of the top 3 clans): the pieces go to the set one has most of first */
 export const SHOD_SETS = ["shod-domes", "shod-bear", "shod-raven"];
-/** tattoos by place (index 0 = 1st; the user 2026-11-20: 4, 3, 2, then 1 for 4th–10th); when one has the whole set — rubles instead of each */
+/** tattoos by place (index 0 = 1st; the user 2026-11-20: 4, 3, 2, then 1 for 4th–10th); one who has the whole sets gets none (no roubles instead, 2026-11-29) */
 export const SHOD_TATTOOS = [4, 3, 2, ...Array.from({ length: 7 }, () => 1)];
-export const SHOD_TATTOO_RUB = 15_000;
 
 /** every member of the top-10 clans, by the clan's place (index 0 = 1st) — the user's table (2026-11-20) */
 export const SHOD_PRIZES: Reward[] = [

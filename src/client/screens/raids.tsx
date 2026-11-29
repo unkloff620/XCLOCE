@@ -359,27 +359,30 @@ export function RaidBagsScreen() {
           </span>
           <b className="rb-name display">{RAID_YARDS[n].name}</b>
           {/* the game's gold button — the same on the bags of «Колесо удачи» */}
-          <button type="button" className="btn gold rb-open" disabled={!!busy || flags[n] < RAID_BAG_PRICES[n]}
+          {(() => {
+            // the whole set is his: the bag is closed (nothing instead)
+            const whole = !!v?.bags?.[n] && v.bags[n].have >= v.bags[n].of;
+            return (
+          <button type="button" className="btn gold rb-open" disabled={!!busy || whole || flags[n] < RAID_BAG_PRICES[n]}
             onClick={async () => {
               haptic.tap();
               const r = await act<RaidsView & { tattoo: string | null; reward: Granted }>("raid_bag", { n: n + 1 });
               if (r) { setV(r); setGot({ n, tattoo: r.tattoo, reward: r.reward }); }
             }}>
-            Открыть · <ItemArt id={flagId(n + 1)} size={22} /> {RAID_BAG_PRICES[n]}
+            {whole ? "Сет собран" : <>Открыть · <ItemArt id={flagId(n + 1)} size={22} /> {RAID_BAG_PRICES[n]}</>}
           </button>
+            );
+          })()}
         </div>
         <button type="button" className="rb-arrow" data-nosfx onClick={() => go(1)} aria-label="Следующая сумка">▶</button>
       </div>
       {got && (
         <Modal title={`Сумка «${RAID_YARDS[got.n].name}»`} onClose={() => setGot(null)}>
           <div className="col center" style={{ gap: 8, alignItems: "center" }}>
-            {got.tattoo ? <>
+            {got.tattoo && <>
               <ItemArt id={got.tattoo} size={120} />
               <b className="display">{tattooPiece(got.tattoo)?.name ?? "Наколка"}</b>
               <span className="muted small">Наколка в инвентаре — набить можно в редакторе героя</span>
-            </> : <>
-              <span className="muted small">Весь сет уже собран — вместо наколки:</span>
-              <GainLine r={got.reward} size={30} />
             </>}
             <button type="button" className="btn gold" onClick={() => setGot(null)}>Забрать</button>
           </div>

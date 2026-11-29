@@ -255,11 +255,10 @@ export const flagId = (n: number) => `raid-flag-${n}`;
 export const FLAG_IDS = [1, 2, 3, 4, 5].map(flagId);
 /**
  * «Сумки за флаги»: the bag of yard n is opened for RAID_BAG_PRICES[n-1] of its flags and gives one piece of its tattoo set
- * the player does not have yet; when the set is whole, roubles instead (RAID_BAG_RUB × n).
+ * the player does not have yet; when the set is whole, the bag is closed (no roubles instead, the user 2026-11-29).
  */
 export const RAID_BAG_SETS = ["garages", "industry", "market", "blocks", "oldtown"];
 export const RAID_BAG_PRICES = [20, 45, 75, 100, 140];
-export const RAID_BAG_RUB = 5_000;
 export const buildingById = (id: string) => {
   for (const y of RAID_YARDS) { const b = y.buildings.find((x) => x.id === id); if (b) return { yard: y, b }; }
   return null;

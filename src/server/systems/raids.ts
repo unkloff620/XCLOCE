@@ -19,7 +19,7 @@ import { weaponTalents } from "./home.ts";
 import { craftBonus } from "./craft.ts";
 import { yardReady } from "../../content/raids.ts";
 import { ARMBANDS, CAMP_BREAK, CAMP_JOIN_WAIT_MS, CAMP_LEVEL, CAMP_LOSS, CAMP_PROTECT_MS, CUT_HP_K, CUT_REWARD_K, FORTS, REBAR_FOR_LOSS, campDefMax, fortById, type RaidMode } from "../../content/raids.ts";
-import { FLAG_IDS, RAID_BAG_PRICES, RAID_BAG_RUB, RAID_BAG_SETS, RAID_YARDS, buildingById, buildingHp, buildingReward, buildingTake, buildingWins, yardReward, type RaidYard } from "../../content/raids.ts";
+import { FLAG_IDS, RAID_BAG_PRICES, RAID_BAG_SETS, RAID_YARDS, buildingById, buildingHp, buildingReward, buildingTake, buildingWins, yardReward, type RaidYard } from "../../content/raids.ts";
 
 export async function raidsOn(q: Queryable, pid: number, cfg: Config) {
   return cfg.raids.on || (await isAdminPlayer(q, pid, cfg));
@@ -386,19 +386,21 @@ export async function clanEvents(q: Queryable, clanId: number) {
   };
 }
 
-/** «Сумки за флаги»: the bag of yard n for RAID_BAG_PRICES[n-1] of its flags — a piece of its set not owned yet (or roubles) */
+/** «Сумки за флаги»: the bag of yard n for RAID_BAG_PRICES[n-1] of its flags — a piece of its set not owned yet (a whole set: closed) */
 export async function raidBagOpen(ctx: Ctx, n: number) {
   if (!Number.isInteger(n) || n < 1 || n > 5) throw new GameError("bad_request", "Нет такой сумки", 400);
   const flag = FLAG_IDS[n - 1];
   const price = RAID_BAG_PRICES[n - 1];
-  if ((await itemQty(ctx.q, ctx.pid, flag)) < price) throw new GameError("raid_no_flags", `Нужно ${price} повязок «${ARMBANDS[n - 1]}»`);
-  await takeItem(ctx, flag, price, `raid_bag:${n}`);
   const set = TATTOO_SETS.find((s) => s.id === RAID_BAG_SETS[n - 1])!;
   const all = set.pieces.map((p) => p.id);
   const own = new Set((await ctx.q.query<{ item_id: string }>("SELECT item_id FROM inventory WHERE player_id=$1 AND qty > 0 AND item_id = ANY($2)", [ctx.pid, all])).map((x) => x.item_id));
   const left = all.filter((x) => !own.has(x));
-  const tattoo = left.length ? left[Math.floor(ctx.rng() * left.length) % left.length] : null;
-  const reward = await grantReward(ctx, tattoo ? { items: [{ id: tattoo, qty: 1 }] } : { currencies: { RUB: RAID_BAG_RUB * n } }, `raid_bag:${n}`);
+  // the whole set is his: the bag gives nothing more (the user 2026-11-29: no roubles instead)
+  if (!left.length) throw new GameError("raid_bag_empty", "Весь сет этой сумки уже собран");
+  if ((await itemQty(ctx.q, ctx.pid, flag)) < price) throw new GameError("raid_no_flags", `Нужно ${price} повязок «${ARMBANDS[n - 1]}»`);
+  await takeItem(ctx, flag, price, `raid_bag:${n}`);
+  const tattoo = left[Math.floor(ctx.rng() * left.length) % left.length];
+  const reward = await grantReward(ctx, { items: [{ id: tattoo, qty: 1 }] }, `raid_bag:${n}`);
   return { bag: n, tattoo, reward, ...(await raidsView(ctx.q, ctx.pid, ctx.now)) };
 }
 

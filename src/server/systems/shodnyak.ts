@@ -3,7 +3,7 @@ import { moneyHooks, rewardHooks, takeMoney, weekKey, weekStart, nextWeekAt, typ
 import { OPEN_BOSSES } from "../../content/bosses.ts";
 import {
   SHOD_BOOST, SHOD_BOOST_DAYS, SHOD_BOOST_WEAPONS, SHOD_FREE_SLOTS, SHOD_MAX_SLOTS, SHOD_PRIZES, SHOD_SETS, SHOD_SLOT_PRICES,
-  SHOD_TASKS, SHOD_TATTOOS, SHOD_TATTOO_RUB, shodTaskById, type ShodTask, type ShodTaskKind,
+  SHOD_TASKS, SHOD_TATTOOS, shodTaskById, type ShodTask, type ShodTaskKind,
 } from "../../content/shodnyak.ts";
 import { TATTOO_SETS } from "../../content/tattoos.ts";
 import type { Reward } from "../../content/rewards.ts";
@@ -172,8 +172,6 @@ export async function settleShod(q: Queryable, now: number) {
         const left = order.flatMap(({ k }) => sets[k].filter((x) => !own.has(x)).sort((a, b) => hash(`${prev}:${m.id}:${a}`) - hash(`${prev}:${m.id}:${b}`)));
         const got = left.slice(0, want);
         reward.items = got.map((id) => ({ id, qty: 1 }));
-        const rub = (want - got.length) * SHOD_TATTOO_RUB;
-        if (rub) reward.currencies!.RUB = (reward.currencies!.RUB ?? 0) + rub;
       }
       if (!reward.items?.length) delete reward.items;
       await q.query("INSERT INTO prizes (player_id, title, reward, created_at) VALUES ($1,$2,$3,$4)", [
