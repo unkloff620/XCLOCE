@@ -2,7 +2,7 @@
 import { ROOM_SIDE, type RoomTab } from "./decorator.tsx";
 import { Icon } from "../art/icons.tsx";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useGame } from "../store.tsx";
 import { ItemArt } from "../art/items.tsx";
@@ -54,6 +54,7 @@ export function Stylist({ draft, setDraft, onClose, focus, setFocus, onRoom }: {
 }) {
   const { state, act, busy } = useGame();
   const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
   // «Наколки»: the tattoos tab (the hero is picked by body parts there too; no part — every tattoo)
   const [inkSet, setInkSet] = useState<string | null>(null);
   // a thing not owned yet, tapped once: tried on (not saved) — the second tap buys it
@@ -134,20 +135,26 @@ export function Stylist({ draft, setDraft, onClose, focus, setFocus, onRoom }: {
     }
   };
   const save = async () => {
+    // a second tap while saving does nothing (the state flag comes a render late)
+    if (savingRef.current) return;
+    savingRef.current = true;
     setSaving(true);
     let ok = true;
     for (const s of slotsChanged) {
       const id = draft.worn[s];
-      const r = await act(id ? "equip" : "unequip", id ? { itemId: id } : { slot: s });
+      // one sound for the whole save (each put-on thing played its own, on top of each other)
+      const r = await act(id ? "equip" : "unequip", id ? { itemId: id } : { slot: s }, undefined, true);
       if (r === null) ok = false;
     }
     if (lookChanged) {
-      const r = await act("look_set", { ...draft.look });
+      const r = await act("look_set", { ...draft.look }, undefined, true);
       if (r === null) ok = false;
     }
     setSaving(false);
+    savingRef.current = false;
     if (ok) {
       haptic.ok();
+      sfx(slotsChanged.some((x) => draft.worn[x]) ? "wear" : "tap");
       onClose();
     }
   };

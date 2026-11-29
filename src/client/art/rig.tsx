@@ -274,7 +274,7 @@ function Highlight({ edit }: { edit: RigEdit }) {
   const shapes = partShapes(edit, look, worn);
   return (
     <g pointerEvents="none" className="rig-hl-part">
-      {edit.part && edit.mode !== "body" && <PlacePic grid={edit.back ? "bzone" : edit.mode === "ink" ? "zone" : "slot"} id={edit.part} />}
+      {edit.part && edit.mode === "ink" && <PlacePic grid={edit.back ? "bzone" : edit.mode === "ink" ? "zone" : "slot"} id={edit.part} />}
       {/* all the pieces of the part (a jacket and both sleeves) under one ring: one whole outline, not one per piece */}
       <g filter="url(#rig-ring)">
         {shapes.map((sh, k) => {
@@ -1196,6 +1196,20 @@ function RigBody({ seat, look, worn, seatOnly, edit }: { seat?: boolean | number
       {/* the grid of the places: the tattoo places or the clothes places */}
       {edit && edit.mode !== "body" && (() => {
         const grid = <image className="rig-grid" href={`/assets/hero/tattoo/${edit.mode === "ink" ? "zones" : "slots"}.webp?v=${PLACE_ART_V}`} x={0} y={0} width={1000} height={1400} preserveAspectRatio="none" pointerEvents="none" />;
+        // the clothes: the place being dressed has no lines at all — they would hide the thing tried on (the user 2026-11-29)
+        const fit = edit.mode === "items" && !edit.back && edit.part ? (PLACES.slot.fit as Record<string, { x: number; y: number; w: number; h: number }>)[edit.part] : undefined;
+        if (fit) return (
+          <>
+            <defs>
+              <filter id="rig-slot-black"><feMorphology operator="dilate" radius={5} /><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" /></filter>
+              <mask id="rig-slot-cut" maskUnits="userSpaceOnUse" x={0} y={0} width={1000} height={1400}>
+                <rect x={0} y={0} width={1000} height={1400} fill="#fff" />
+                <image href={placeSrc("slot", edit.part!)} x={fit.x} y={fit.y} width={fit.w} height={fit.h} preserveAspectRatio="none" filter="url(#rig-slot-black)" />
+              </mask>
+            </defs>
+            <g mask="url(#rig-slot-cut)">{grid}</g>
+          </>
+        );
         // «Связка ключей»: the bare hand's lines are cut out of the tattoo grid (the hand with the keys draws its own)
         if (edit.mode !== "ink" || worn?.HAND !== KEYS_ID) return grid;
         const c = KEYS_PARTS.gridcut;

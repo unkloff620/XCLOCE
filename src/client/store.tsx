@@ -14,7 +14,8 @@ interface Game {
   /** server time offset: Date.now() + skew ≈ server now */
   skew: number;
   refresh: () => Promise<void>;
-  act: <T = unknown>(type: string, body?: Record<string, unknown>, ok?: string | ((r: T) => string | null)) => Promise<T | null>;
+  /** `quiet`: no sound of its own (a batch of actions that plays one sound at the end) */
+  act: <T = unknown>(type: string, body?: Record<string, unknown>, ok?: string | ((r: T) => string | null), quiet?: boolean) => Promise<T | null>;
   busy: string | null;
   toast: (text: ReactNode, kind?: Toast["kind"]) => void;
   setState: (s: GameState) => void;
@@ -90,13 +91,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, [setState]);
 
   const act = useCallback(
-    async <T,>(type: string, body: Record<string, unknown> = {}, ok?: string | ((r: T) => string | null)): Promise<T | null> => {
+    async <T,>(type: string, body: Record<string, unknown> = {}, ok?: string | ((r: T) => string | null), quiet = false): Promise<T | null> => {
       setBusy(type);
       try {
         const r = await api.action<T>(type, body);
         // a yard find has its own sound; other actions their usual one
         const picked = type === "yard_pick" ? (r.result as { picked?: string } | null)?.picked : undefined;
-        if (picked) yardSfx(picked);
+        if (quiet) { /* the caller plays one sound for the batch */ }
+        else if (picked) yardSfx(picked);
         else {
           const snd = ACTION_SFX[type];
           if (snd) sfx(snd);
