@@ -68,10 +68,9 @@ Every boss gets his own tattoo sets, things and chair.
 
 ## Tattoo sets
 
-A new set's ink is made ONLY by `python3 tools/rig/tattoo-ink.py <set>` from the image edits in `tools/rig/source/tattoo/_edits/`
-(`<set>-hq.png` on `_base/in.png`, `<set>-head.png`, `<set>-hand.png`), then `python3 tools/rig/build-tattoos.py`.
-The script fits the edit onto the hero, fills the holes and the outline strip and fails if more than 4% of the skin stays bare.
-The base `_base/in.png` is HEADLESS: edit it with the mask `_base/skin-mask.png` and a prompt that keeps the figure headless (never "keep his head") — a drawn head squeezes the body and the ink smears; the script stops on such an edit.
+A new set's ink is made ONLY by `python3 tools/rig/tattoo-ink.py --sparse <set>` (and `--sparse --back <set>`) from the image edits in `tools/rig/source/tattoo/_edits/`, then `ONLY=<set> python3 tools/rig/build-tattoos.py`.
+The FRONT is made like the back (the user 2026-11-29): an edit of `_base/in-head.png` (the game's own render of the whole hero WITH his head) with the mask `_base/skin-mask-head.png` (body skin only — no head, no shorts), saved as `_edits/<set>-front.png`; the edit keeps the figure (overlap ≈0.99), so nothing is stretched and the front is as sharp as the back. The old headless `_base/in.png` + `<set>-hq.png` edits drifted (figure 106–108 %) and smeared — don't make new ones.
+The back: an edit of `_back/in.png` with `_back/skin-mask.png`, the front edit as the second image, saved as `_edits/<set>-back.png`.
 Before release, look at the set on the hero next to the edit: the colours must match and no bare stripes may show.
 Every set has 21 pieces, one per place of the artist's tattoo rig `tools/rig/source/tattoo/_zones/<place>.png` (neck, traps, chest, belly, shoulders, biceps, forearms, left hand, thighs, knees, shins, feet — no face, no right hand); `build-tattoos.py` cuts every set's `full-ink.png` by them, so the `-head`/`-hand` edits are no longer needed.
 

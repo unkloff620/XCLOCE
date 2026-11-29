@@ -253,7 +253,11 @@ def shins_apart(ta, tb, b0, b, bm, back=True):
 
 def main(sid, sparse=False, back=False):
     base = os.path.join(T, "_back" if back else "_base")
-    a = prep(os.path.join(base, "in.png"))
+    # the front made like the back (the user 2026-11-29): one picture of the whole hero WITH his head (_base/in-head.png,
+    # the game's own render) edited with _base/skin-mask-head.png — the edit keeps the figure, so nothing is stretched
+    # and the ink stays as sharp as the back's. Such an edit is _edits/<set>-front.png; the old headless ones -hq.png
+    front = not back and os.path.exists(os.path.join(T, "_edits", f"{sid}-front.png"))
+    a = prep(os.path.join(base, "in-head.png" if front else "in.png"))
     body = np.array(Image.open(os.path.join(base, "full.png")))[..., 3] > 128
     # rule 3: the skin that may carry ink — the body minus the shorts (their dark navy cloth), a little inside the outline
     shorts = body & (a[..., 2] > a[..., 0] + 6) & (a.max(2) < 110)
@@ -263,7 +267,7 @@ def main(sid, sparse=False, back=False):
         sz = ndimage.sum(shorts, lab, range(1, n + 1))
         shorts = ndimage.binary_dilation(lab == (np.argmax(sz) + 1), iterations=3)
     skin = body & ~shorts & (ndimage.distance_transform_edt(body) > 3)
-    b0 = prep(os.path.join(T, "_edits", f"{sid}-back.png" if back else f"{sid}-hq.png"))
+    b0 = prep(os.path.join(T, "_edits", f"{sid}-back.png" if back else f"{sid}-front.png" if front else f"{sid}-hq.png"))
     # both figures by the same rule (holes between the arms and the body filled), so the outlines compare like for like
     # the base is HEADLESS: an edit that drew a head (or squeezed the body) cannot be fitted — the ink would smear
     ta, tb = figure(a), figure(b0)
@@ -277,7 +281,7 @@ def main(sid, sparse=False, back=False):
     if (abs(hb / ha - 1) > (0.06 if iou >= 0.92 else 0.10) or (iou < 0.92 and iou_fit < 0.94)) and "--force" not in sys.argv:  # --force: the old sets made before the mask
         raise SystemExit(f"{sid}: the edit's figure is {hb / ha:.0%} of the base's height, overlap {iou:.2f} — it drew a head or moved the body; "
                          "redo the edit of the headless _base/in.png (with the skin mask), never ask to keep a head")
-    b, bm = warp_onto(ta, tb, b0, with_mask=True, rigid_core=back)
+    b, bm = warp_onto(ta, tb, b0, with_mask=True, rigid_core=True)
     # the lower legs on their own, front and back (the user 2026-11-29: «Семёрки» back, «Новогодняя зона» front)
     if back:
         b, bm = shins_apart(ta, tb, b0, b, bm, back)

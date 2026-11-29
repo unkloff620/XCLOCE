@@ -27344,150 +27344,150 @@ export const TATTOO_FIT: Record<string, { part: string; x: number; y: number; w:
  },
  "tat-dl-novogodka-neck": {
   "part": "upper",
-  "x": 441.0,
-  "y": 252.0,
-  "w": 118.0,
-  "h": 155.0
+  "x": 442.0,
+  "y": 283.0,
+  "w": 117.0,
+  "h": 124.0
  },
  "tat-dl-novogodka-trap-l": {
   "part": "upper",
-  "x": 324.0,
-  "y": 295.0,
-  "w": 126.0,
-  "h": 159.0
+  "x": 325.0,
+  "y": 301.0,
+  "w": 127.0,
+  "h": 150.0
  },
  "tat-dl-novogodka-trap-r": {
   "part": "upper",
-  "x": 543.0,
-  "y": 295.0,
-  "w": 137.0,
-  "h": 169.0
+  "x": 538.0,
+  "y": 300.0,
+  "w": 140.0,
+  "h": 158.0
  },
  "tat-dl-novogodka-chest-l": {
   "part": "upper",
-  "x": 349.0,
-  "y": 364.0,
-  "w": 159.0,
-  "h": 174.0
+  "x": 348.0,
+  "y": 362.0,
+  "w": 160.0,
+  "h": 177.0
  },
  "tat-dl-novogodka-chest-r": {
   "part": "upper",
   "x": 500.0,
-  "y": 361.0,
-  "w": 160.0,
-  "h": 177.0
+  "y": 363.0,
+  "w": 159.0,
+  "h": 174.0
  },
  "tat-dl-novogodka-belly": {
   "part": "upper",
-  "x": 327.0,
-  "y": 452.0,
-  "w": 345.0,
-  "h": 282.0
+  "x": 336.0,
+  "y": 471.0,
+  "w": 327.0,
+  "h": 263.0
  },
  "tat-dl-novogodka-shoulder-l": {
   "part": "upper",
-  "x": 230.0,
-  "y": 347.0,
-  "w": 119.0,
-  "h": 131.0
+  "x": 231.0,
+  "y": 346.0,
+  "w": 117.0,
+  "h": 133.0
  },
  "tat-dl-novogodka-shoulder-r": {
   "part": "upper",
   "x": 644.0,
   "y": 348.0,
-  "w": 137.0,
-  "h": 120.0
+  "w": 136.0,
+  "h": 124.0
  },
  "tat-dl-novogodka-biceps-l": {
   "part": "upper",
-  "x": 132.0,
-  "y": 446.0,
-  "w": 178.0,
-  "h": 139.0
+  "x": 136.0,
+  "y": 449.0,
+  "w": 170.0,
+  "h": 136.0
  },
  "tat-dl-novogodka-biceps-r": {
   "part": "upper",
   "x": 698.0,
   "y": 446.0,
-  "w": 170.0,
-  "h": 129.0
+  "w": 168.0,
+  "h": 142.0
  },
  "tat-dl-novogodka-forearm-l": {
   "part": "upper",
   "x": 124.0,
   "y": 566.0,
-  "w": 140.0,
-  "h": 176.0
+  "w": 139.0,
+  "h": 174.0
  },
  "tat-dl-novogodka-forearm-r": {
   "part": "upper",
-  "x": 705.0,
+  "x": 701.0,
   "y": 563.0,
-  "w": 181.0,
+  "w": 184.0,
   "h": 221.0
  },
  "tat-dl-novogodka-hand-l": {
   "part": "upper",
-  "x": 224.0,
+  "x": 225.0,
   "y": 716.0,
-  "w": 138.0,
-  "h": 84.0
+  "w": 136.0,
+  "h": 87.0
  },
  "tat-dl-novogodka-thigh-l": {
   "part": "torso",
   "x": 173.0,
-  "y": 758.0,
-  "w": 173.0,
+  "y": 756.0,
+  "w": 172.0,
   "h": 158.0
  },
  "tat-dl-novogodka-thigh-r": {
   "part": "torso",
-  "x": 652.0,
-  "y": 763.0,
-  "w": 203.0,
-  "h": 153.0
+  "x": 646.0,
+  "y": 759.0,
+  "w": 212.0,
+  "h": 154.0
  },
  "tat-dl-novogodka-knee-l": {
   "part": "torso",
   "x": 90.0,
-  "y": 767.0,
-  "w": 158.0,
-  "h": 156.0
+  "y": 766.0,
+  "w": 155.0,
+  "h": 157.0
  },
  "tat-dl-novogodka-knee-r": {
   "part": "torso",
-  "x": 761.0,
+  "x": 764.0,
   "y": 774.0,
-  "w": 154.0,
+  "w": 151.0,
   "h": 132.0
  },
  "tat-dl-novogodka-shin-l": {
   "part": "torso",
-  "x": 114.0,
-  "y": 896.0,
-  "w": 226.0,
-  "h": 295.0
+  "x": 118.0,
+  "y": 899.0,
+  "w": 221.0,
+  "h": 292.0
  },
  "tat-dl-novogodka-shin-r": {
   "part": "torso",
-  "x": 664.0,
-  "y": 889.0,
-  "w": 230.0,
-  "h": 306.0
+  "x": 675.0,
+  "y": 890.0,
+  "w": 217.0,
+  "h": 305.0
  },
  "tat-dl-novogodka-foot-l": {
   "part": "torso",
   "x": 115.0,
-  "y": 1176.0,
-  "w": 259.0,
-  "h": 142.0
+  "y": 1178.0,
+  "w": 258.0,
+  "h": 140.0
  },
  "tat-dl-novogodka-foot-r": {
   "part": "torso",
   "x": 630.0,
-  "y": 1183.0,
-  "w": 242.0,
-  "h": 148.0
+  "y": 1186.0,
+  "w": 244.0,
+  "h": 140.0
  },
  "tat-dl-novogodka-b-crown": {
   "part": "back",
