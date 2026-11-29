@@ -94,7 +94,7 @@ export const STASH_SETS: StashSet[] = [
     items: [
       { id: "stash-wif-beanie", name: "Розовая шапка WIF", description: "Dog wif hat. Без собаки." },
       { id: "stash-wif-dog", name: "Пёс в шапке", description: "Тот самый. В очках и при шапке." },
-      { id: "stash-wif-can", name: "Банка WIF", description: "Энергетик для тех, кто холдит до утра." },
+      { id: "stash-wif-can", name: "Банка WIF", description: "Кофе для тех, кто холдит до утра." },
       { id: "stash-wif-tag", name: "Жетон WIF", description: "Розовый жетон с лапкой — пропуск в стаю." },
     ],
   },

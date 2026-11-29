@@ -1,7 +1,7 @@
 """
 «Взлом»: the artist's box (the user 2026-11-28), its layers on one 887×750 canvas in tools/heist/source/box/:
-body (the open box from the front), lid (closed), lid-mid (opening, its underside seen), lid-open (standing up, its
-inside seen — the loot is laid on it), hasp (the latch on the lid's front), lock (the padlock's body), shackle (its
+body (the open box from the front), lid (closed), lid-open (standing up, its inside seen — the loot is laid on it;
+the artist's narrower box of 2026-11-29: the closed lid swells and the open one grows up out of it, no lid-mid), hasp (the latch on the lid's front), lock (the padlock's body), shackle (its
 bow), ring (the staple the bow goes through: drawn over the bow).
 The wooden parts are recoloured for each kind of box (bronze — as drawn, silver, gold, diamond); the iron ones stay.
 → public/assets/heist/box/<kind>-<part>.webp, the iron parts once (<part>.webp), <kind>-closed.webp (the still picture
@@ -16,7 +16,7 @@ O = "public/assets/heist/box"
 os.makedirs(O, exist_ok=True)
 W, H = 887, 750
 K = 0.72  # the big chest is ~230 css px wide: ×2 for the screen's density
-WOOD = ["body", "lid", "lid-mid", "lid-open"]
+WOOD = ["body", "lid", "lid-open"]
 IRON = ["hasp", "lock", "shackle", "ring"]
 L = {n: np.array(Image.open(f"{S}/{n}.png").convert("RGBA")) for n in WOOD + IRON}
 

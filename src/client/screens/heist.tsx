@@ -34,7 +34,7 @@ export function heistReady(h: Heist, now: number) {
 }
 
 const BX = "/assets/heist/box";
-type Part = keyof typeof HEIST_BOX & ("body" | "lid" | "lid-mid" | "lid-open" | "hasp" | "lock" | "shackle" | "ring");
+type Part = keyof typeof HEIST_BOX & ("body" | "lid" | "lid-open" | "hasp" | "lock" | "shackle" | "ring");
 const at = (n: Part, rel?: { x: number; y: number; w: number; h: number }) => {
   const b = HEIST_BOX[n];
   // a part placed in the canvas, or inside another box (`rel`, e.g. the padlock's group)
@@ -64,7 +64,7 @@ const SEEN = new Map<number, number>();
 /** the padlocks' places along the lid's edge: each its own latch, ring and padlock, this far apart (% of the canvas) */
 const LOCK_GAP = 17;
 
-function Chest({ slot, kind, locks, done, live, onLock, face, open, loot }: {
+export function Chest({ slot, kind, locks, done, live, onLock, face, open, loot }: {
   slot?: number; kind: HeistKind; locks: number; done: number; live?: boolean; onLock?: () => void; face?: ReactNode; open?: boolean; loot?: ReactNode;
 }) {
   // the padlocks that came off since this box was last seen fall now; the older ones are gone already
@@ -75,7 +75,6 @@ function Chest({ slot, kind, locks, done, live, onLock, face, open, loot }: {
   return (
     <div className={`hb ${open ? "open" : ""}`}>
       <Img className="hb-p hb-lid-open" src={`${BX}/${kind}-lid-open.webp`} style={at("lid-open")} />
-      <Img className="hb-p hb-lid-mid" src={`${BX}/${kind}-lid-mid.webp`} style={at("lid-mid")} />
       <Img className="hb-p hb-body" src={`${BX}/${kind}-body.webp`} style={at("body")} />
       <Img className="hb-p hb-lid" src={`${BX}/${kind}-lid.webp`} style={at("lid")} />
       {Array.from({ length: locks }, (_, i) => {

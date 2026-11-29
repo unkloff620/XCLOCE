@@ -53,7 +53,7 @@ const STEPS: Step[] = [
     text: "Наноси урон боссам, получай таланты, улучшай оружие.",
   },
   {
-    target: ".energy-chip", title: "Энергия", pics: [ui("energy-can"), item("energy-drink", "кофе")],
+    target: ".energy-chip", title: "Энергия", pics: [item("energy-drink", "кофе")],
     text: "Тратится на задания и сама восстанавливается: +1 каждые 5 минут. Кофе сразу заполняет энергию до лимита (сверх лимита — нельзя).",
   },
   {

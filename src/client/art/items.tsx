@@ -20,9 +20,9 @@ const RASTER_ITEMS = new Set([
 /** does the item have its own picture (not the fallback chest) */
 export const hasItemArt = (id: string) => RASTER_ITEMS.has(id);
 
-/** picture of an energy offer: +50 a crate, +100 a box, +500 a pile of cans (the energy icon for other amounts) */
-export function EnergyArt({ amount, size = 40 }: { amount: number; size?: number }) {
-  return RASTER_ITEMS.has(`energy-${amount}`) ? <ItemArt id={`energy-${amount}`} size={size} /> : <Icon name="energy" size={size} />;
+/** picture of an energy offer: the energy's own icon — a mug of coffee (the user 2026-11-29: no energy drinks, coffee is the energy) */
+export function EnergyArt({ size = 40 }: { amount?: number; size?: number }) {
+  return <Icon name="energy" size={size} />;
 }
 
 /** a boss pass (item key-<boss>): the key of the boss it opens (pass-key-<next>.webp), or for the last five a pass card */

@@ -4,7 +4,7 @@
  * level's bonuses. Nothing piles up: the stock not spent today is gone tomorrow. What a boss cannot take of it stays
  * for the next one. A new level over an active one starts its 30 days anew and can be collected at once; the same
  * level again adds 30 days to what is left.
- * The user's own list, our things in place of theirs: мыло → Золотые слитки, чифир → Энергетик, сахар → Зубы,
+ * The user's own list, our things in place of theirs: мыло → Золотые слитки, чифир → Кофе, сахар → Зубы,
  * финки → Нож, яд → Rug Pull Gun, самопалы → Пистолет.
  */
 import type { Reward } from "./rewards.ts";
