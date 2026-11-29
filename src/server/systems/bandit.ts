@@ -38,11 +38,13 @@ export async function banditSpinAction(ctx: Ctx, body: { bet?: unknown }) {
   const r = await row(ctx.q, ctx.pid);
   if (Number(r.roul_left) > 0) throw new GameError("roulette_open", "Сначала доиграй русскую рулетку");
   const free = Number(r.free) > 0;
-  const bet = free ? Number(r.free_bet) : Number(body.bet);
-  if (!Number.isInteger(bet) || bet < BANDIT_BET_MIN || bet > BANDIT_BET_MAX) throw new GameError("bad_bet", `Ставка — от ${BANDIT_BET_MIN} до ${BANDIT_BET_MAX} рублей`);
-  // no bells' free spin: a free attempt (one every 2 hours) goes before the roubles
+  // no bells' free spin: a free attempt (one every 2 hours) goes before the roubles — always at the bet of 1 (the user 2026-11-29)
   const g = giftsOf(r, ctx.now);
   const gift = !free && g.have > 0;
+  const asked = Number(body.bet);
+  if (!free && (!Number.isInteger(asked) || asked < BANDIT_BET_MIN || asked > BANDIT_BET_MAX)) throw new GameError("bad_bet", `Ставка — от ${BANDIT_BET_MIN} до ${BANDIT_BET_MAX} рублей`);
+  const bet = free ? Number(r.free_bet) : gift ? BANDIT_BET_MIN : asked;
+  if (!Number.isInteger(bet) || bet < BANDIT_BET_MIN || bet > BANDIT_BET_MAX) throw new GameError("bad_bet", `Ставка — от ${BANDIT_BET_MIN} до ${BANDIT_BET_MAX} рублей`);
   if (gift) {
     // one less; its clock: from where it was (the whole periods passed) or, when it was full, from now
     await ctx.q.query(
@@ -58,7 +60,7 @@ export async function banditSpinAction(ctx: Ctx, body: { bet?: unknown }) {
     `INSERT INTO bandit_state (player_id, free, free_bet, carry, spins, won, xp, boxes, bet) VALUES ($1,$2,$3,$4,1,$5,$6,$5,$7)
      ON CONFLICT (player_id) DO UPDATE SET free=$2, free_bet=$3, carry=$4, spins=bandit_state.spins+1, won=bandit_state.won+$5, xp=bandit_state.xp+$6, boxes=bandit_state.boxes+$5,
        bet=CASE WHEN $8 THEN bandit_state.bet ELSE $7 END`,
-    [ctx.pid, freeLeft, freeLeft > 0 ? bet : 0, total - pay, pay, (free || gift ? 0 : bet) + s.xpGot, bet, free],
+    [ctx.pid, freeLeft, freeLeft > 0 ? bet : 0, total - pay, pay, (free || gift ? 0 : bet) + s.xpGot, bet, free || gift],
   );
   // 3+ revolvers: the roulette opens, the round in a chamber 1…6
   if (s.roulette) {

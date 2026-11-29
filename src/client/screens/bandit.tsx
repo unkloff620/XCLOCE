@@ -144,7 +144,9 @@ export function BanditScreen() {
     return res.wins.some((w) => w.row === row && r < w.n);
   };
   const anyWin = shown && !!res && (res.wins.length > 0 || res.bells > 0 || res.roulette);
-  const shownBet = free > 0 ? v?.freeBet ?? bet : bet;
+  // a free attempt (the gifts) is always played at the bet of 1
+  const giftOn = free === 0 && (v?.gifts ?? 0) > 0;
+  const shownBet = free > 0 ? v?.freeBet ?? bet : giftOn ? BANDIT_BET_MIN : bet;
 
   const u = (b: { x: number; y: number; w: number; h: number }) => ({ left: `${(b.x / 20).toFixed(3)}%`, top: `${((b.y / CH) * 100).toFixed(3)}%`, width: `${(b.w / 20).toFixed(3)}%`, height: `${((b.h / CH) * 100).toFixed(3)}%` });
   const art = (name: keyof typeof UI.boxes) => `/assets/bandit/ui/${name}.webp${V}`;
@@ -213,12 +215,12 @@ export function BanditScreen() {
         <b className="bd-val num" style={u(up(UI.boxes["balance-box"]))}><Icon name="RUB" size={18} />{v ? fmt(v.rub) : "…"}</b>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="bd-l" style={u(up(UI.boxes["bet-box"]))} src={art("bet-box")} alt="" draggable={false} />
-        <b className={`bd-val num ${free > 0 ? "free" : ""}`} style={u(up(UI.boxes["bet-box"]))}>{shownBet}</b>
-        <button type="button" className="bd-btn" style={u(up(UI.boxes.minus))} disabled={spinning || free > 0 || bet <= BANDIT_BET_MIN} onClick={() => { haptic.tap(); setBet((b) => Math.max(BANDIT_BET_MIN, b - 1)); }} aria-label="Ставка меньше">
+        <b className={`bd-val num ${free > 0 || giftOn ? "free" : ""}`} style={u(up(UI.boxes["bet-box"]))}>{shownBet}</b>
+        <button type="button" className="bd-btn" style={u(up(UI.boxes.minus))} disabled={spinning || free > 0 || giftOn || bet <= BANDIT_BET_MIN} onClick={() => { haptic.tap(); setBet((b) => Math.max(BANDIT_BET_MIN, b - 1)); }} aria-label="Ставка меньше">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={art("minus")} alt="" draggable={false} />
         </button>
-        <button type="button" className="bd-btn" style={u(up(UI.boxes.plus))} disabled={spinning || free > 0 || bet >= BANDIT_BET_MAX} onClick={() => { haptic.tap(); setBet((b) => Math.min(BANDIT_BET_MAX, b + 1)); }} aria-label="Ставка больше">
+        <button type="button" className="bd-btn" style={u(up(UI.boxes.plus))} disabled={spinning || free > 0 || giftOn || bet >= BANDIT_BET_MAX} onClick={() => { haptic.tap(); setBet((b) => Math.min(BANDIT_BET_MAX, b + 1)); }} aria-label="Ставка больше">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={art("plus")} alt="" draggable={false} />
         </button>

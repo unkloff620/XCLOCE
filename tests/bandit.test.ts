@@ -79,8 +79,15 @@ describe("«Бандитский фарт»", () => {
     const p = await newPlayer(db);
     await setMoney(db, p, "RUB", 100);
     await expect(act(db, p, "bandit_spin", { bet: 11 })).rejects.toMatchObject({ code: "bad_bet" });
+    // a free attempt goes at the bet of 1 whatever bet is set, and the set bet stays
+    const g = await act(db, p, "bandit_spin", { bet: 10 });
+    expect(g.result).toMatchObject({ wasGift: true, bet: 1, paid: 0 });
+    expect(g.result.bet).toBe(1);
+    expect(await wallet(db, p, "RUB")).toBe(100);
+    await setMoney(db, p, "RUB", 100);
+    await db.query("UPDATE bandit_state SET roul_left=0, free=0 WHERE player_id=$1", [p]);
     // no free attempts left (they go before the roubles)
-    await db.query("INSERT INTO bandit_state (player_id, gifts, gifts_at) VALUES ($1, 0, now())", [p]);
+    await db.query("UPDATE bandit_state SET gifts=0, gifts_at=now() WHERE player_id=$1", [p]);
     const r = await act(db, p, "bandit_spin", { bet: 10 });
     expect(r.result.paid).toBe(10);
     expect(await wallet(db, p, "RUB")).toBe(90);
