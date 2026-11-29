@@ -34,6 +34,8 @@ describe("«Сходняк»", () => {
     await shodTick({ q: db, pid: b.p, now: T } as never, "damage", 10_000);
     const [pa] = await db.query<{ n: number }>("SELECT COUNT(*)::int AS n FROM shod_tasks WHERE player_id=$1 AND done_at IS NOT NULL", [a.p]);
     expect(Number(pa.n)).toBe(2);
+    // the migration marks the week before the day the tests run as settled: it may be this test's week
+    await db.query("DELETE FROM weeks_settled");
     await settleWeeks(db, NEXT);
     const prizes = await db.query<{ player_id: number; title: string; reward: { xp: number; items?: { id: string }[] } }>("SELECT player_id, title, reward FROM prizes WHERE title LIKE 'Сходняк%' ORDER BY player_id");
     expect(prizes.find((x) => Number(x.player_id) === a.p)!.title).toContain("1 место");

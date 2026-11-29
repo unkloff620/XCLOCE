@@ -109,8 +109,8 @@ describe("achievements and someone's profile", () => {
     const dealt = prof.achievements.find((a) => a.id === "damage-1")!;
     expect(dealt.done).toBe(false);
     expect(dealt.progress).toBeGreaterThan(0);
-    // 1 000 damage dealt in all: the first position, not the second
-    await db.query("UPDATE player_stats SET total_damage = 1000 WHERE player_id=$1", [p]);
+    // 1 000 damage in one fight (the «Урон» positions count the best single fight): the first position, not the second
+    await db.query("UPDATE fights SET my_damage = 1000 WHERE player_id=$1", [p]);
     await expect(act(db, p, "achievement_claim", { id: "damage-2" }, T0)).rejects.toMatchObject({ code: "achievement_not_done" });
     // counted by itself with the next game state, its point with it
     const before = await pts();
