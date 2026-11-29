@@ -18,7 +18,7 @@ import { talentExtras } from "../../content/talents.ts";
 import { weaponTalents } from "./home.ts";
 import { craftBonus } from "./craft.ts";
 import { yardReady } from "../../content/raids.ts";
-import { ARMBANDS, CAMP_DEF_MAX, CAMP_JOIN_WAIT_MS, CAMP_LEVEL, CAMP_LOSS, CAMP_PROTECT_MS, CUT_HP_K, CUT_REWARD_K, FORTS, REBAR_FOR_LOSS, fortById, type RaidMode } from "../../content/raids.ts";
+import { ARMBANDS, CAMP_BREAK, CAMP_DEF_MAX, CAMP_JOIN_WAIT_MS, CAMP_LEVEL, CAMP_LOSS, CAMP_PROTECT_MS, CUT_HP_K, CUT_REWARD_K, FORTS, REBAR_FOR_LOSS, fortById, type RaidMode } from "../../content/raids.ts";
 import { FLAG_IDS, RAID_BAG_PRICES, RAID_BAG_RUB, RAID_BAG_SETS, RAID_YARDS, buildingById, buildingHp, buildingReward, buildingTake, buildingWins, yardReward, type RaidYard } from "../../content/raids.ts";
 
 export async function raidsOn(q: Queryable, pid: number, cfg: Config) {
@@ -32,30 +32,33 @@ async function myClan(q: Queryable, pid: number): Promise<number | null> {
 
 interface Hold { building_id: string; yard_id: string; clan_id: number; taken_at: Date; defense: number; protect_until: Date | null }
 /** who holds each building (all the camps) */
-/** the buildings the clans hold (the main buildings are nobody's: every clan takes its own way up to them) */
+/** the buildings the clans hold */
 async function holdsOf(q: Queryable) {
-  const rows = await q.query<Hold>("SELECT building_id, yard_id, clan_id, taken_at, defense, protect_until FROM raid_holds WHERE building_id NOT LIKE '%-main'");
+  const rows = await q.query<Hold>("SELECT building_id, yard_id, clan_id, taken_at, defense, protect_until FROM raid_holds");
   return new Map(rows.map((r) => [r.building_id, { ...r, clan_id: Number(r.clan_id), defense: Number(r.defense) }]));
 }
 type Holds = Awaited<ReturnType<typeof holdsOf>>;
 /** the clan's wins over the buildings it is taking now */
 async function winsOf(q: Queryable, clanId: number) {
-  const rows = await q.query<{ building_id: string; wins: number; wins_cut: number; started_at: Date }>("SELECT building_id, wins, wins_cut, started_at FROM raid_progress WHERE clan_id=$1", [clanId]);
-  return new Map(rows.map((r) => [r.building_id, { wins: Number(r.wins), cut: Number(r.wins_cut), from: new Date(r.started_at) }]));
+  const rows = await q.query<{ building_id: string; wins: number; wins_cut: number; breaks: number; started_at: Date }>("SELECT building_id, wins, wins_cut, breaks, started_at FROM raid_progress WHERE clan_id=$1", [clanId]);
+  return new Map(rows.map((r) => [r.building_id, { wins: Number(r.wins), cut: Number(r.wins_cut), breaks: Number(r.breaks ?? 0), from: new Date(r.started_at) }]));
 }
 /** the КПП (the first point) is every clan's own from the start */
 const isGate = (y: RaidYard, buildingId: string) => y.buildings[0]?.id === buildingId;
 const mine = (y: RaidYard, h: Holds, clanId: number | null, buildingId: string) => isGate(y, buildingId) || (!!clanId && h.get(buildingId)?.clan_id === clanId);
-/** a building another clan holds can be attacked unless it is still protected or fully fortified */
+/** a building another clan holds can be attacked unless it is still protected (its barricade only takes more wins) */
 const shielded = (hold: Hold | undefined, clanId: number | null, now: number) =>
-  !!hold && hold.clan_id !== clanId && (hold.defense >= CAMP_DEF_MAX || (!!hold.protect_until && new Date(hold.protect_until).getTime() > now));
+  !!hold && hold.clan_id !== clanId && !!hold.protect_until && new Date(hold.protect_until).getTime() > now;
+/** the wins a building takes: the camp's count, and one more per CAMP_BREAK of the barricade of another clan's one
+ *  (those already broken by this clan included: its counter shows them as done) */
+const needOf = (y: RaidYard, hold: Hold | undefined, clanId: number | null, breaks: number) =>
+  buildingWins(y) + breaks + (hold && hold.clan_id !== clanId ? Math.ceil(hold.defense / CAMP_BREAK) : 0);
 /** the building to attack in a camp now: the first one up the route the clan does not hold and can attack */
 const targetOf = (y: RaidYard, h: Holds, clanId: number | null, now: number) =>
   y.buildings.find((b) => !mine(y, h, clanId, b.id) && !shielded(h.get(b.id), clanId, now)) ?? null;
 /**
- * The camp is taken (the user 2026-11-29: every clan can go up to the main building): the clan took its main building
- * since its leader picked the camp. The main building is never held — no clan can lock it for the others with
- * barricades; on the way up, the buildings others hold shielded are passed by.
+ * The camp is taken (the user 2026-11-29: every clan can go from the КПП up to the main building): the clan took the
+ * main building since its leader picked the camp. Any building can be taken — its barricade only takes more wins.
  */
 async function campFinished(q: Queryable, clanId: number | null, yardId: string, since: Date | null) {
   if (!clanId) return false;
@@ -63,6 +66,7 @@ async function campFinished(q: Queryable, clanId: number | null, yardId: string,
   return !!r && (!since || new Date(r.taken_at).getTime() >= new Date(since).getTime());
 }
 const isMain = (buildingId: string) => buildingId.endsWith("-main");
+
 
 /** a raid fight whose time is over is lost (like a boss fight: the damage done is gone) */
 async function expireRaid(q: Queryable, pid: number, now: number) {
@@ -74,7 +78,7 @@ export async function raidsView(q: Queryable, pid: number, now = Date.now()) {
   await expireRaid(q, pid, now);
   const clanId = await myClan(q, pid);
   const h = await holdsOf(q);
-  const wins = clanId ? await winsOf(q, clanId) : new Map<string, { wins: number; cut: number; from: Date }>();
+  const wins = clanId ? await winsOf(q, clanId) : new Map<string, { wins: number; cut: number; breaks: number; from: Date }>();
   const [me] = await q.query<{ role: string }>("SELECT role FROM clan_members WHERE player_id=$1", [pid]);
   const [f] = await q.query<{ id: number; building_id: string; hp_max: number; damage: number; hits: number; ends_at: Date | null; mode: string }>(
     "SELECT id, building_id, hp_max, damage, hits, ends_at, mode FROM raid_fights WHERE player_id=$1 AND status='active'", [pid]);
@@ -123,7 +127,7 @@ export async function raidsView(q: Queryable, pid: number, now = Date.now()) {
           const hd = h.get(b.id);
           const own = mine(y, h, clanId, b.id);
           return {
-            id: b.id, wins: wins.get(b.id)?.wins ?? 0, need: buildingWins(y), taken: own,
+            id: b.id, wins: (wins.get(b.id)?.wins ?? 0) + (wins.get(b.id)?.breaks ?? 0), need: needOf(y, hd, clanId, wins.get(b.id)?.breaks ?? 0), taken: own,
             /** the clan that holds it (null: nobody, or the КПП) */
             holder: hd && !isGate(y, b.id) ? clanOf(hd.clan_id) : null,
             defense: hd ? hd.defense : 0,
@@ -170,10 +174,9 @@ export async function raidCamp(ctx: Ctx, yardId: string) {
     const cur = RAID_YARDS.find((x) => x.id === c.raid_camp);
     if (cur && !(await campFinished(ctx.q, clanId, cur.id, c.raid_camp_at))) throw new GameError("camp_busy", `Бригада уже захватывает «${cur.name}»`);
   }
-  // a camp taken before can be taken again from the start of its route (its main building anew)
+  // a camp taken before can be taken again (the main building — it is held by someone again, or by us: then the next pick)
   if (c.raid_camp === y.id && !(await campFinished(ctx.q, clanId, y.id, c.raid_camp_at))) return raidsView(ctx.q, ctx.pid, ctx.now);
   await ctx.q.query("UPDATE clans SET raid_camp=$2, raid_camp_at=$3 WHERE id=$1", [clanId, y.id, new Date(ctx.now)]);
-  await ctx.q.query("DELETE FROM raid_progress WHERE clan_id=$1 AND building_id=$2", [clanId, `${y.id}-main`]);
   return raidsView(ctx.q, ctx.pid, ctx.now);
 }
 
@@ -235,6 +238,15 @@ export async function raidAttack(ctx: Ctx, weaponId: string, want = 1, rush = fa
   const won = () => ({ ...base, status: "won" as const, hp: 0, hpMax: Number(f.hp_max), reward, buildingTaken, yardTaken });
   // taken by the clan meanwhile, or shielded since: the win's own reward only
   if (mine(y, h0, clanId, b.id) || shielded(h0.get(b.id), clanId, ctx.now)) return { ...won(), view: await raidsView(ctx.q, ctx.pid, ctx.now) };
+  // another clan's barricade: the win breaks CAMP_BREAK of it first (counted as the clan's «break» — its counter shows it)
+  const hold0 = h0.get(b.id);
+  if (hold0 && hold0.clan_id !== clanId && hold0.defense > 0) {
+    const [d] = await ctx.q.query<{ defense: number }>("UPDATE raid_holds SET defense = GREATEST(0, defense - $2) WHERE building_id=$1 RETURNING defense", [b.id, CAMP_BREAK]);
+    await ctx.q.query(
+      `INSERT INTO raid_progress (clan_id, building_id, wins, wins_cut, breaks, started_at) VALUES ($1,$2,0,0,1,$3)
+       ON CONFLICT (clan_id, building_id) DO UPDATE SET breaks = raid_progress.breaks + 1`, [clanId, b.id, new Date(ctx.now)]);
+    return { ...won(), barricade: Number(d?.defense ?? 0), view: await raidsView(ctx.q, ctx.pid, ctx.now) };
+  }
   const [pr] = await ctx.q.query<{ wins: number; wins_cut: number; started_at: Date }>(
     `INSERT INTO raid_progress (clan_id, building_id, wins, wins_cut, started_at) VALUES ($1,$2,1,$3,$4)
      ON CONFLICT (clan_id, building_id) DO UPDATE SET wins = raid_progress.wins + 1, wins_cut = raid_progress.wins_cut + EXCLUDED.wins_cut
@@ -244,15 +256,14 @@ export async function raidAttack(ctx: Ctx, weaponId: string, want = 1, rush = fa
     const cutMost = Number(pr.wins_cut) * 2 > Number(pr.wins);
     const prev = h0.get(b.id);
     const main = isMain(b.id);
-    // an ordinary building becomes the clan's (its emblem on it); the main one stays nobody's (only this clan's wins go)
-    if (main) await ctx.q.query("DELETE FROM raid_progress WHERE clan_id=$1 AND building_id=$2", [clanId, b.id]);
-    else await ctx.q.query(
+    // the building becomes the clan's (its emblem on it), the main one too
+    await ctx.q.query(
       `INSERT INTO raid_holds (building_id, yard_id, clan_id, taken_at, defense, protect_until) VALUES ($1,$2,$3,$4,0,$5)
        ON CONFLICT (building_id) DO UPDATE SET clan_id=EXCLUDED.clan_id, taken_at=EXCLUDED.taken_at, defense=0, protect_until=EXCLUDED.protect_until`,
       [b.id, y.id, clanId, new Date(ctx.now), new Date(ctx.now + CAMP_PROTECT_MS)]);
-    if (!main) await ctx.q.query("DELETE FROM raid_progress WHERE building_id=$1", [b.id]);
+    await ctx.q.query("DELETE FROM raid_progress WHERE building_id=$1", [b.id]);
     // the clan it was taken from: 2% of its influence there, rebar when it was taken by «Атаковать актив», the news
-    if (!main && prev && prev.clan_id !== clanId) {
+    if (prev && prev.clan_id !== clanId) {
       await ctx.q.query("UPDATE raid_influence SET influence = influence - FLOOR(influence * $3::float8)::bigint WHERE clan_id=$1 AND yard_id=$2", [prev.clan_id, y.id, CAMP_LOSS]);
       if (!cutMost) await ctx.q.query("UPDATE clans SET rebar = rebar + $2 WHERE id=$1", [prev.clan_id, REBAR_FOR_LOSS]);
       await ctx.q.query("INSERT INTO clan_events (clan_id, at, kind, other_clan, yard_id, building_id) VALUES ($1,$2,'lost',$3,$4,$5)",
@@ -311,7 +322,7 @@ export async function raidClaim(ctx: Ctx, claimId: number) {
   return { ...(await raidsView(ctx.q, ctx.pid, ctx.now)), claim: Number(c.id), building: c.building_id, yard: c.yard_id, whole: c.whole, clanXp: Number(c.clan_xp), influence: Number(c.influence), flag: c.flag, armbands: Number(c.flags), players: (c.players ?? []).length, got: mineGot };
 }
 
-/** a barricade on the clan's building: defense points (to CAMP_DEF_MAX — then it cannot be taken) and the clan's experience */
+/** a barricade on the clan's building: defense points (to CAMP_DEF_MAX; every CAMP_BREAK of them takes one more win to break) and the clan's experience */
 export async function raidFort(ctx: Ctx, buildingId: string, kind: string) {
   const clanId = await myClan(ctx.q, ctx.pid);
   if (!clanId) throw new GameError("no_clan", "Ты не в бригаде");

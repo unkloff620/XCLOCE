@@ -284,6 +284,11 @@ export const CUT_REWARD_K = 1.5;
 export const CAMP_LEVEL = [1, 3, 6, 10, 15];
 export const CAMP_PROTECT_MS = 4 * 3_600_000;
 export const CAMP_DEF_MAX = 10_000;
+/**
+ * A fortified building can always be taken (the user 2026-11-29): each win over it first breaks CAMP_BREAK of its
+ * defense, and only with the barricade down do the wins count for the capture — 10 000 defense means 100 more wins.
+ */
+export const CAMP_BREAK = 100;
 /** what the holders lose of their influence in the camp when a building is taken from them */
 export const CAMP_LOSS = 0.02;
 /** the rebar the holders get when a building is taken from them by «Атаковать актив» */

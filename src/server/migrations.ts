@@ -1993,6 +1993,6 @@ ON CONFLICT (player_id, item_id) DO UPDATE SET qty = GREATEST(inventory.qty, 1);
     id: "v2-154-camp-at",
     sql: `ALTER TABLE clans ADD COLUMN IF NOT EXISTS raid_camp_at TIMESTAMPTZ;
     UPDATE clans SET raid_camp_at = now() WHERE raid_camp IS NOT NULL AND raid_camp_at IS NULL;
-    DELETE FROM raid_holds WHERE building_id LIKE '%-main';`,
+    ALTER TABLE raid_progress ADD COLUMN IF NOT EXISTS breaks INT NOT NULL DEFAULT 0;`,
   },
 ];

@@ -897,7 +897,7 @@ function MedalWindow({ c, onClose }: { c: ClaimDone; onClose: () => void }) {
   );
 }
 
-/** the barricade of the clan's building: its defense (to CAMP_DEF_MAX — then nobody can take it), the protection's time
+/** the barricade of the clan's building: its defense (to CAMP_DEF_MAX: each CAMP_BREAK of it is one more win for the attackers), the protection's time
  *  left, and the five ways to fortify it */
 function FortWindow({ v, buildingId, onDone, onClose }: { v: RaidsView; buildingId: string; onDone: (v: RaidsView) => void; onClose: () => void }) {
   const { act, busy, state } = useGame();
@@ -916,7 +916,7 @@ function FortWindow({ v, buildingId, onDone, onClose }: { v: RaidsView; building
       <div className="col center rd-fort">
         <div className="rd-fort-bar"><Bar value={bv.defense} max={CAMP_DEF_MAX} /><b className="num">{bv.defense.toLocaleString("ru-RU")}/{CAMP_DEF_MAX.toLocaleString("ru-RU")}</b></div>
         {bv.protectUntil > now && <span className="small">Временная защита закончится через <b className="num">{clock(bv.protectUntil - now)}</b></span>}
-        {full && <span className="small"><b>Укреплено полностью — отбить нельзя</b></span>}
+        {full && <span className="small"><b>Укреплено полностью</b></span>}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="rd-medal-pic" src={`${A}/${y.art ? `${y.art}/` : ""}b-${b.pic ?? b.kind}.webp?v=${ART_V}`} alt="" draggable={false} />
         <div className="rd-fort-row">
