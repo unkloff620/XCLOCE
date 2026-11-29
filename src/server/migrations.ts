@@ -2011,4 +2011,11 @@ ON CONFLICT (player_id, item_id) DO UPDATE SET qty = GREATEST(inventory.qty, 1);
     id: "v2-157-jackpot-2500",
     sql: `UPDATE fortune_global SET jackpot = GREATEST(jackpot, 2500) WHERE id='_all';`,
   },
+  {
+    // a fight's health past 2 147 483 647 (Солнце in «Авторитетный» — 6 000 000 000) did not fit the INT column:
+    // «Что-то пошло не так» on the door
+    id: "v2-158-fight-hp-bigint",
+    sql: `ALTER TABLE fights ALTER COLUMN hp_max TYPE BIGINT;
+    ALTER TABLE raid_fights ALTER COLUMN hp_max TYPE BIGINT;`,
+  },
 ];
