@@ -80,7 +80,7 @@ export function WeaponPanel({ tray, onClose }: { tray: Tray[]; onClose: () => vo
   const [closing, setClosing] = useState(false);
   const start = useRef<{ x: number; y: number } | null>(null);
   const boost = state?.player.boost;
-  const crafts = state?.player.craftBoosts ?? [];
+  const stash = state?.player.stashBoost;
   const tick = useNow();
 
   const put = (i: number, s: FightSlot) => {
@@ -181,39 +181,45 @@ export function WeaponPanel({ tray, onClose }: { tray: Tray[]; onClose: () => vo
             </div>
           </>
         ) : (
+          // two columns (the user 2026-11-29): «Постоянные» (more of them later) and «Временные» — «Заначка», the clan's «Сходняк»
           <div className="wpanel-boost">
-            {/* the level-3 craft things in the stash: +damage to their weapon for 8 hours, then a reload */}
-            {crafts.map((c) => {
-              const on = tick < c.until, ready = !on && tick >= c.readyAt;
-              return (
-                <div key={c.id} className={`wboost ${on ? "on" : ""}`}>
-                  <ItemArt id={c.id} size={48} />
+            <div className="wboost-col">
+              <b className="wboost-h">Постоянные</b>
+            </div>
+            <div className="wboost-col">
+              <b className="wboost-h">Временные</b>
+              {/* «Заначка»: every level-3 thing in the stash adds to its weapon, for 8 hours, then a reload */}
+              {stash && Object.keys(stash.dmg).length > 0 && (() => {
+                const on = tick < stash.until, ready = !on && tick >= stash.readyAt;
+                return (
+                  <div className={`wboost ${on ? "on" : ""}`}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img className="wboost-pic" src={STASH_PIC} alt="" draggable={false} />
+                    <span className="wboost-t">
+                      <b>Заначка</b>
+                      {Object.entries(stash.dmg).map(([w, v]) => <small key={w} className="wboost-dmg">+{full(v)} урона: {itemById(w)?.name}</small>)}
+                    </span>
+                    <button type="button" className={`btn sm num ${ready ? "gold" : ""}`} disabled={!ready} onClick={() => act("stash_boost_on", {}, "Заначка включена")}>
+                      {on ? clock(stash.until - tick) : ready ? `${stash.hours} ч.` : clock(stash.readyAt - tick)}
+                    </button>
+                  </div>
+                );
+              })()}
+              {boost && (boost.weapon === null ? (
+                <p className="wpanel-hint">Клан взял 1 место «Сходняка»! Выбери оружие для усиления на странице Сходняка в клане.</p>
+              ) : (
+                <div className={`wboost ${boost.on ? "on" : ""}`}>
+                  <ItemArt id={boost.weapon} size={48} />
                   <span className="wboost-t">
-                    <b>{itemById(c.weapon)?.name}: +{full(c.damage)} урона</b>
-                    <small>{itemById(c.id)?.name}{on ? ` · ещё ${clock(c.until - tick)}` : ready ? "" : ` · перезарядка ${clock(c.readyAt - tick)}`}</small>
+                    <b>{itemById(boost.weapon)?.name}: +{boost.pct}% урона</b>
+                    <small>Сходняк · ещё {clock(Math.max(0, (boost.until ?? 0) - Date.now()))}</small>
                   </span>
-                  <button type="button" className={`btn sm ${ready ? "gold" : ""}`} disabled={!ready} onClick={() => act("craft_boost_on", { id: c.id }, "Усиление включено")}>
-                    {on ? "Работает" : ready ? "Включить" : "Ждёт"}
+                  <button type="button" className={`btn sm ${boost.on ? "gold" : ""}`} onClick={() => act("shod_boost_on", { on: !boost.on }, boost.on ? "Усиление выключено" : "Усиление включено")}>
+                    {boost.on ? "Вкл" : "Выкл"}
                   </button>
                 </div>
-              );
-            })}
-            {!boost ? (!crafts.length && (
-              <p className="wpanel-hint">Усилений пока нет. Клан на 1 месте «Сходняка» получает усиление оружия на неделю: Пушка или Видеокарта.</p>
-            )) : boost.weapon === null ? (
-              <p className="wpanel-hint">Клан взял 1 место «Сходняка»! Выбери оружие для усиления на странице Сходняка в клане.</p>
-            ) : (
-              <div className={`wboost ${boost.on ? "on" : ""}`}>
-                <ItemArt id={boost.weapon} size={48} />
-                <span className="wboost-t">
-                  <b>{itemById(boost.weapon)?.name}: +{boost.pct}% урона</b>
-                  <small>Сходняк · ещё {clock(Math.max(0, (boost.until ?? 0) - Date.now()))}</small>
-                </span>
-                <button type="button" className={`btn sm ${boost.on ? "gold" : ""}`} onClick={() => act("shod_boost_on", { on: !boost.on }, boost.on ? "Усиление выключено" : "Усиление включено")}>
-                  {boost.on ? "Вкл" : "Выкл"}
-                </button>
-              </div>
-            )}
+              ))}
+            </div>
           </div>
         )}
       </div>
@@ -230,6 +236,9 @@ export function WeaponPanel({ tray, onClose }: { tray: Tray[]; onClose: () => vo
 
 /** the boosts in use, top left of the fight: a square with the weapon and +N% (the clan's «Сходняк» boost now; timed and
  * permanent ones later) */
+/** «Заначка»'s picture (the craft stash's chest) */
+const STASH_PIC = "/assets/ui/ach-stashbox.webp";
+
 export function BoostIcons() {
   const { state } = useGame();
   const now = useNow();
@@ -237,9 +246,10 @@ export function BoostIcons() {
   // just under the boss's time bar
   const [top, setTop] = useState<number | null>(null);
   const shod = !!(b && b.weapon && b.on);
-  // the craft things' boosts switched on (+300 to a weapon)
-  const crafts = (state?.player.craftBoosts ?? []).filter((c) => now < c.until);
-  const on = shod || crafts.length > 0;
+  // «Заначка» switched on: its icon darkens clockwise as its hours go, and goes when they are over
+  const st = state?.player.stashBoost;
+  const stashOn = !!st && now < st.until && Object.keys(st.dmg).length > 0;
+  const on = shod || stashOn;
   useLayoutEffect(() => {
     if (!on) return;
     const t = document.querySelector(".arena-time")?.getBoundingClientRect().bottom;
@@ -254,12 +264,19 @@ export function BoostIcons() {
           <b className="num">+{b.pct}%</b>
         </span>
       )}
-      {crafts.map((c) => (
-        <span key={c.id} className="fboost" title={`${itemById(c.weapon)?.name}: +${c.damage} урона (${itemById(c.id)?.name}), ещё ${clock(c.until - now)}`}>
-          <ItemArt id={c.weapon} size={28} />
-          <b className="num">+{c.damage}</b>
-        </span>
-      ))}
+      {stashOn && st && (() => {
+        const total = Object.values(st.dmg).reduce((a, b) => a + b, 0);
+        const gone = Math.min(1, Math.max(0, 1 - (st.until - now) / (st.hours * 3_600_000)));
+        return (
+          <span className="fboost fboost-stash" title={`Заначка: ${Object.entries(st.dmg).map(([w, v]) => `+${full(v)} ${itemById(w)?.name}`).join(", ")}, ещё ${clock(st.until - now)}`}>
+            <i className="fboost-pic" style={{ ["--gone" as string]: `${(gone * 360).toFixed(1)}deg` }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={STASH_PIC} alt="" draggable={false} />
+            </i>
+            <b className="num">+{full(total)}</b>
+          </span>
+        );
+      })()}
     </div>
   );
 }

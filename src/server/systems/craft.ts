@@ -216,29 +216,33 @@ export async function craftPresetApply(ctx: Ctx, id: number) {
 }
 
 /*
- * The level-3 things' timed boosts (the user 2026-11-29): a thing in the stash can be switched on in a fight («Усиление»):
- * +CRAFT_BOOST.damage to its weapon for CRAFT_BOOST.hours, then it reloads CRAFT_BOOST.reloadHours (from the end).
- * Counter "craftBoost:<id>" = when the boost ends (ms).
+ * «Заначка» (the user 2026-11-29): one timed boost for the whole stash, switched on in a fight («Усиление»): every level-3
+ * thing lying in the stash adds CRAFT_BOOST.damage to its weapon (12 «Медвежий рынок» — +3 600 to the Пушка) for
+ * CRAFT_BOOST.hours, then it reloads CRAFT_BOOST.reloadHours (from the end). What it adds goes by the stash as it is now.
+ * Counter "craftBoost:stash" = when it ends (ms).
  */
 const HOUR = 3_600_000;
-export interface CraftBoostView { id: string; weapon: string; damage: number; until: number; readyAt: number; on: boolean }
-export async function craftBoostsView(q: Queryable, pid: number, now: number): Promise<CraftBoostView[]> {
-  const boxes = new Set((await craftBoxes(q, pid)).filter(Boolean));
-  const c = await countersOf(q, pid);
-  return CRAFT_ITEMS_3.filter((d) => d.boost && boxes.has(d.id)).map((d) => {
-    const until = c[`craftBoost:${d.id}`] ?? 0;
-    return { id: d.id, weapon: d.boost!.weapon, damage: d.boost!.damage, until, readyAt: until ? until + CRAFT_BOOST.reloadHours * HOUR : 0, on: now < until };
-  });
+const STASH_KEY = "craftBoost:stash";
+export interface StashBoostView { dmg: Record<string, number>; until: number; readyAt: number; on: boolean; hours: number }
+export async function stashBoostView(q: Queryable, pid: number, now: number): Promise<StashBoostView> {
+  const dmg: Record<string, number> = {};
+  for (const id of await craftBoxes(q, pid)) {
+    const b = id ? CRAFT_ITEMS_3.find((d) => d.id === id)?.boost : undefined;
+    if (b) dmg[b.weapon] = (dmg[b.weapon] ?? 0) + b.damage;
+  }
+  const until = (await countersOf(q, pid))[STASH_KEY] ?? 0;
+  return { dmg, until, readyAt: until ? until + CRAFT_BOOST.reloadHours * HOUR : 0, on: now < until, hours: CRAFT_BOOST.hours };
 }
-/** the flat damage the switched-on boosts add to a weapon now */
+/** the flat damage «Заначка» adds to a weapon now */
 export async function craftBoostFlat(q: Queryable, pid: number, weaponId: string, now: number): Promise<number> {
-  return (await craftBoostsView(q, pid, now)).filter((b) => b.on && b.weapon === weaponId).reduce((s, b) => s + b.damage, 0);
+  const v = await stashBoostView(q, pid, now);
+  return v.on ? v.dmg[weaponId] ?? 0 : 0;
 }
-export async function craftBoostOn(ctx: Ctx, id: string) {
-  const b = (await craftBoostsView(ctx.q, ctx.pid, ctx.now)).find((x) => x.id === id);
-  if (!b) throw new GameError("not_in_stash", "Эта вещь должна лежать в заныке");
-  if (b.on) throw new GameError("boost_on", "Усиление уже работает");
-  if (ctx.now < b.readyAt) throw new GameError("boost_reload", "Усиление ещё перезаряжается");
-  await setTo(ctx.q, ctx.pid, `craftBoost:${id}`, ctx.now + CRAFT_BOOST.hours * HOUR);
-  return { boosts: await craftBoostsView(ctx.q, ctx.pid, ctx.now) };
+export async function stashBoostOn(ctx: Ctx) {
+  const v = await stashBoostView(ctx.q, ctx.pid, ctx.now);
+  if (!Object.keys(v.dmg).length) throw new GameError("not_in_stash", "Положи в занык вещь 3 уровня");
+  if (v.on) throw new GameError("boost_on", "Заначка уже работает");
+  if (ctx.now < v.readyAt) throw new GameError("boost_reload", "Заначка ещё перезаряжается");
+  await setTo(ctx.q, ctx.pid, STASH_KEY, ctx.now + CRAFT_BOOST.hours * HOUR);
+  return { stashBoost: await stashBoostView(ctx.q, ctx.pid, ctx.now) };
 }

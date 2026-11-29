@@ -34,8 +34,8 @@ export interface GameState {
     fightSlots?: ({ w: string; n: number } | null)[];
     /** the clan's boost (the 1st place of «Сходняк»): weapon null — still to pick */
     boost?: { weapon: string | null; until: number | null; on: boolean; pct: number } | null;
-    /** the level-3 craft things' timed boosts: on till `until`, again from `readyAt` */
-    craftBoosts?: { id: string; weapon: string; damage: number; until: number; readyAt: number; on: boolean }[];
+    /** «Заначка»: the level-3 craft things' timed boost — damage per weapon, on till `until`, again from `readyAt` */
+    stashBoost?: { dmg: Record<string, number>; until: number; readyAt: number; on: boolean; hours: number };
   };
   weaponTalents: WeaponTalents;
   wallet: Record<Currency, number>;
