@@ -106,15 +106,22 @@ describe("«Бандитский фарт»", () => {
     await expect(act(db, p, "bandit_spin", { bet: 1 })).rejects.toMatchObject({ code: "no_money" });
   });
 
-  it("the chest: 500 matchboxes — the machine's own sets (none yet) all got: 500 papirosы and 500 teeth", async () => {
+  it("the chest: 500 matchboxes — a piece of the machine's own sets; all of them got — 500 papirosы and 500 teeth", async () => {
     const db = await freshDb();
     const p = await newPlayer(db);
     await expect(act(db, p, "bandit_chest")).rejects.toMatchObject({ code: "no_boxes" });
-    await db.query("INSERT INTO bandit_state (player_id, boxes) VALUES ($1, 600)", [p]);
-    const pap = await wallet(db, p, "PAP"), tooth = await wallet(db, p, "TOOTH");
+    await db.query("INSERT INTO bandit_state (player_id, boxes) VALUES ($1, 1200)", [p]);
     const r = await act(db, p, "bandit_chest");
-    expect(r.result.tattoo).toBeNull();
-    expect(r.result.boxes).toBe(100);
+    expect(r.result.tattoo).toMatch(/^tat-bd-/);
+    expect(r.result.boxes).toBe(700);
+    expect(await qty(db, p, r.result.tattoo)).toBe(1);
+    // every piece of the three sets owned: papirosы and teeth
+    const { TATTOO_SETS } = await import("../src/content/tattoos.ts");
+    for (const s of TATTOO_SETS.filter((x) => x.boss === "bandit")) for (const pc of s.pieces)
+      await db.query("INSERT INTO inventory (player_id, item_id, qty) VALUES ($1,$2,1) ON CONFLICT (player_id, item_id) DO UPDATE SET qty=1", [p, pc.id]);
+    const pap = await wallet(db, p, "PAP"), tooth = await wallet(db, p, "TOOTH");
+    const d = await act(db, p, "bandit_chest");
+    expect(d.result.tattoo).toBeNull();
     expect(await wallet(db, p, "PAP")).toBe(pap + 500);
     expect(await wallet(db, p, "TOOTH")).toBe(tooth + 500);
   });

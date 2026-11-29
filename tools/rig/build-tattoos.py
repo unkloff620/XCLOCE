@@ -39,7 +39,9 @@ SOLID = ["ice", "king", "taiga", "roots", "shark", "kraken", "cash", "gold", "ri
          "zr-sakura", "zr-ghost", "zr-wings", "zr-crest", "zr-katana", "zr-clock", "zr-amphora", "zr-abyss", "zr-anchor",
          "zr-plague", "zr-jaguar", "zr-peak", "zr-chronicle", "zr-fog", "zr-corsair", "zr-heaven", "zr-grin", "zr-ball",
          # the mentors and Фокус (2026-11-27): Фокус «Дискета», «Паутина»; Химик «Яд», «Формула»; Псих «Порезы», «Безумие»
-         "disketa", "pautina", "yad", "formula", "porezy", "bezumie"]
+         "disketa", "pautina", "yad", "formula", "porezy", "bezumie",
+         # «Бандитский фарт» (the user 2026-11-29): the machine's own sets from its chest — light, the motifs tied by lines
+         "bd-semerki", "bd-kozyr", "bd-ruletka"]
 _body = np.array(Image.open(os.path.join(ROOT, "tools", "rig", "source", "v2", "torso.png")).convert("RGBA").resize((1000, 1400), Image.LANCZOS))[..., 3] > 20
 UPPER_BODY = np.array(Image.open(os.path.join(ROOT, "tools", "rig", "source", "v2", "body.png")).convert("RGBA").resize((1000, 1400), Image.LANCZOS))[..., 3] > 40
 _layer = {z: np.array(Image.open(os.path.join(SRC, "_zones", f"{z}.png")).convert("L").resize((1000, 1400), Image.LANCZOS)) > 127 for z in ZONE_IDS}

@@ -25283,5 +25283,887 @@ export const TATTOO_FIT: Record<string, { part: string; x: number; y: number; w:
   "y": 1166.0,
   "w": 252.0,
   "h": 118.0
+ },
+ "tat-bd-semerki-neck": {
+  "part": "upper",
+  "x": 441.0,
+  "y": 252.0,
+  "w": 120.0,
+  "h": 155.0
+ },
+ "tat-bd-semerki-trap-l": {
+  "part": "upper",
+  "x": 324.0,
+  "y": 297.0,
+  "w": 141.0,
+  "h": 156.0
+ },
+ "tat-bd-semerki-trap-r": {
+  "part": "upper",
+  "x": 545.0,
+  "y": 295.0,
+  "w": 139.0,
+  "h": 169.0
+ },
+ "tat-bd-semerki-chest-l": {
+  "part": "upper",
+  "x": 344.0,
+  "y": 362.0,
+  "w": 165.0,
+  "h": 177.0
+ },
+ "tat-bd-semerki-chest-r": {
+  "part": "upper",
+  "x": 500.0,
+  "y": 361.0,
+  "w": 160.0,
+  "h": 177.0
+ },
+ "tat-bd-semerki-belly": {
+  "part": "upper",
+  "x": 327.0,
+  "y": 452.0,
+  "w": 339.0,
+  "h": 282.0
+ },
+ "tat-bd-semerki-shoulder-l": {
+  "part": "upper",
+  "x": 226.0,
+  "y": 347.0,
+  "w": 130.0,
+  "h": 132.0
+ },
+ "tat-bd-semerki-shoulder-r": {
+  "part": "upper",
+  "x": 644.0,
+  "y": 348.0,
+  "w": 141.0,
+  "h": 125.0
+ },
+ "tat-bd-semerki-biceps-l": {
+  "part": "upper",
+  "x": 132.0,
+  "y": 445.0,
+  "w": 178.0,
+  "h": 139.0
+ },
+ "tat-bd-semerki-biceps-r": {
+  "part": "upper",
+  "x": 697.0,
+  "y": 446.0,
+  "w": 170.0,
+  "h": 142.0
+ },
+ "tat-bd-semerki-forearm-l": {
+  "part": "upper",
+  "x": 120.0,
+  "y": 567.0,
+  "w": 144.0,
+  "h": 173.0
+ },
+ "tat-bd-semerki-forearm-r": {
+  "part": "upper",
+  "x": 705.0,
+  "y": 563.0,
+  "w": 181.0,
+  "h": 221.0
+ },
+ "tat-bd-semerki-hand-l": {
+  "part": "upper",
+  "x": 226.0,
+  "y": 716.0,
+  "w": 136.0,
+  "h": 86.0
+ },
+ "tat-bd-semerki-thigh-l": {
+  "part": "torso",
+  "x": 172.0,
+  "y": 756.0,
+  "w": 174.0,
+  "h": 154.0
+ },
+ "tat-bd-semerki-thigh-r": {
+  "part": "torso",
+  "x": 653.0,
+  "y": 760.0,
+  "w": 206.0,
+  "h": 151.0
+ },
+ "tat-bd-semerki-knee-l": {
+  "part": "torso",
+  "x": 90.0,
+  "y": 766.0,
+  "w": 159.0,
+  "h": 157.0
+ },
+ "tat-bd-semerki-knee-r": {
+  "part": "torso",
+  "x": 759.0,
+  "y": 774.0,
+  "w": 156.0,
+  "h": 132.0
+ },
+ "tat-bd-semerki-shin-l": {
+  "part": "torso",
+  "x": 114.0,
+  "y": 898.0,
+  "w": 227.0,
+  "h": 293.0
+ },
+ "tat-bd-semerki-shin-r": {
+  "part": "torso",
+  "x": 663.0,
+  "y": 889.0,
+  "w": 229.0,
+  "h": 306.0
+ },
+ "tat-bd-semerki-foot-l": {
+  "part": "torso",
+  "x": 115.0,
+  "y": 1175.0,
+  "w": 259.0,
+  "h": 146.0
+ },
+ "tat-bd-semerki-foot-r": {
+  "part": "torso",
+  "x": 627.0,
+  "y": 1182.0,
+  "w": 249.0,
+  "h": 148.0
+ },
+ "tat-bd-semerki-b-crown": {
+  "part": "back",
+  "x": 406.0,
+  "y": 38.0,
+  "w": 196.0,
+  "h": 113.0
+ },
+ "tat-bd-semerki-b-nape": {
+  "part": "back",
+  "x": 384.0,
+  "y": 120.0,
+  "w": 237.0,
+  "h": 156.0
+ },
+ "tat-bd-semerki-b-upper": {
+  "part": "back",
+  "x": 322.0,
+  "y": 254.0,
+  "w": 361.0,
+  "h": 281.0
+ },
+ "tat-bd-semerki-b-middle": {
+  "part": "back",
+  "x": 337.0,
+  "y": 514.0,
+  "w": 329.0,
+  "h": 131.0
+ },
+ "tat-bd-semerki-b-lower": {
+  "part": "back",
+  "x": 366.0,
+  "y": 630.0,
+  "w": 272.0,
+  "h": 110.0
+ },
+ "tat-bd-semerki-b-delt-l": {
+  "part": "back",
+  "x": 227.0,
+  "y": 344.0,
+  "w": 131.0,
+  "h": 134.0
+ },
+ "tat-bd-semerki-b-delt-r": {
+  "part": "back",
+  "x": 654.0,
+  "y": 346.0,
+  "w": 127.0,
+  "h": 135.0
+ },
+ "tat-bd-semerki-b-triceps-l": {
+  "part": "back",
+  "x": 138.0,
+  "y": 438.0,
+  "w": 174.0,
+  "h": 156.0
+ },
+ "tat-bd-semerki-b-triceps-r": {
+  "part": "back",
+  "x": 690.0,
+  "y": 443.0,
+  "w": 170.0,
+  "h": 152.0
+ },
+ "tat-bd-semerki-b-elbow-l": {
+  "part": "back",
+  "x": 113.0,
+  "y": 554.0,
+  "w": 91.0,
+  "h": 93.0
+ },
+ "tat-bd-semerki-b-elbow-r": {
+  "part": "back",
+  "x": 798.0,
+  "y": 548.0,
+  "w": 93.0,
+  "h": 87.0
+ },
+ "tat-bd-semerki-b-forearm-l": {
+  "part": "back",
+  "x": 137.0,
+  "y": 597.0,
+  "w": 157.0,
+  "h": 169.0
+ },
+ "tat-bd-semerki-b-forearm-r": {
+  "part": "back",
+  "x": 709.0,
+  "y": 601.0,
+  "w": 165.0,
+  "h": 166.0
+ },
+ "tat-bd-semerki-b-hip-l": {
+  "part": "back",
+  "x": 85.0,
+  "y": 777.0,
+  "w": 143.0,
+  "h": 136.0
+ },
+ "tat-bd-semerki-b-thigh-l": {
+  "part": "back",
+  "x": 139.0,
+  "y": 758.0,
+  "w": 146.0,
+  "h": 167.0
+ },
+ "tat-bd-semerki-b-thigh-r": {
+  "part": "back",
+  "x": 717.0,
+  "y": 759.0,
+  "w": 162.0,
+  "h": 167.0
+ },
+ "tat-bd-semerki-b-hip-r": {
+  "part": "back",
+  "x": 798.0,
+  "y": 789.0,
+  "w": 122.0,
+  "h": 116.0
+ },
+ "tat-bd-semerki-b-calf-l": {
+  "part": "back",
+  "x": 103.0,
+  "y": 897.0,
+  "w": 230.0,
+  "h": 301.0
+ },
+ "tat-bd-semerki-b-calf-r": {
+  "part": "back",
+  "x": 683.0,
+  "y": 892.0,
+  "w": 221.0,
+  "h": 285.0
+ },
+ "tat-bd-semerki-b-foot-l": {
+  "part": "back",
+  "x": 136.0,
+  "y": 1180.0,
+  "w": 216.0,
+  "h": 103.0
+ },
+ "tat-bd-semerki-b-foot-r": {
+  "part": "back",
+  "x": 653.0,
+  "y": 1166.0,
+  "w": 220.0,
+  "h": 113.0
+ },
+ "tat-bd-kozyr-neck": {
+  "part": "upper",
+  "x": 441.0,
+  "y": 251.0,
+  "w": 116.0,
+  "h": 132.0
+ },
+ "tat-bd-kozyr-trap-l": {
+  "part": "upper",
+  "x": 324.0,
+  "y": 297.0,
+  "w": 138.0,
+  "h": 164.0
+ },
+ "tat-bd-kozyr-trap-r": {
+  "part": "upper",
+  "x": 543.0,
+  "y": 296.0,
+  "w": 141.0,
+  "h": 168.0
+ },
+ "tat-bd-kozyr-chest-l": {
+  "part": "upper",
+  "x": 341.0,
+  "y": 362.0,
+  "w": 166.0,
+  "h": 177.0
+ },
+ "tat-bd-kozyr-chest-r": {
+  "part": "upper",
+  "x": 504.0,
+  "y": 361.0,
+  "w": 156.0,
+  "h": 177.0
+ },
+ "tat-bd-kozyr-belly": {
+  "part": "upper",
+  "x": 327.0,
+  "y": 450.0,
+  "w": 346.0,
+  "h": 284.0
+ },
+ "tat-bd-kozyr-shoulder-l": {
+  "part": "upper",
+  "x": 226.0,
+  "y": 348.0,
+  "w": 130.0,
+  "h": 131.0
+ },
+ "tat-bd-kozyr-shoulder-r": {
+  "part": "upper",
+  "x": 644.0,
+  "y": 349.0,
+  "w": 137.0,
+  "h": 124.0
+ },
+ "tat-bd-kozyr-biceps-l": {
+  "part": "upper",
+  "x": 132.0,
+  "y": 445.0,
+  "w": 179.0,
+  "h": 140.0
+ },
+ "tat-bd-kozyr-biceps-r": {
+  "part": "upper",
+  "x": 697.0,
+  "y": 447.0,
+  "w": 171.0,
+  "h": 142.0
+ },
+ "tat-bd-kozyr-forearm-l": {
+  "part": "upper",
+  "x": 120.0,
+  "y": 566.0,
+  "w": 143.0,
+  "h": 175.0
+ },
+ "tat-bd-kozyr-forearm-r": {
+  "part": "upper",
+  "x": 705.0,
+  "y": 563.0,
+  "w": 181.0,
+  "h": 221.0
+ },
+ "tat-bd-kozyr-hand-l": {
+  "part": "upper",
+  "x": 224.0,
+  "y": 716.0,
+  "w": 138.0,
+  "h": 86.0
+ },
+ "tat-bd-kozyr-thigh-l": {
+  "part": "torso",
+  "x": 171.0,
+  "y": 757.0,
+  "w": 174.0,
+  "h": 151.0
+ },
+ "tat-bd-kozyr-thigh-r": {
+  "part": "torso",
+  "x": 654.0,
+  "y": 760.0,
+  "w": 205.0,
+  "h": 149.0
+ },
+ "tat-bd-kozyr-knee-l": {
+  "part": "torso",
+  "x": 90.0,
+  "y": 766.0,
+  "w": 157.0,
+  "h": 157.0
+ },
+ "tat-bd-kozyr-knee-r": {
+  "part": "torso",
+  "x": 759.0,
+  "y": 774.0,
+  "w": 156.0,
+  "h": 132.0
+ },
+ "tat-bd-kozyr-shin-l": {
+  "part": "torso",
+  "x": 115.0,
+  "y": 898.0,
+  "w": 226.0,
+  "h": 293.0
+ },
+ "tat-bd-kozyr-shin-r": {
+  "part": "torso",
+  "x": 662.0,
+  "y": 889.0,
+  "w": 230.0,
+  "h": 306.0
+ },
+ "tat-bd-kozyr-foot-l": {
+  "part": "torso",
+  "x": 115.0,
+  "y": 1175.0,
+  "w": 259.0,
+  "h": 145.0
+ },
+ "tat-bd-kozyr-foot-r": {
+  "part": "torso",
+  "x": 628.0,
+  "y": 1182.0,
+  "w": 247.0,
+  "h": 149.0
+ },
+ "tat-bd-kozyr-b-crown": {
+  "part": "back",
+  "x": 409.0,
+  "y": 38.0,
+  "w": 188.0,
+  "h": 111.0
+ },
+ "tat-bd-kozyr-b-nape": {
+  "part": "back",
+  "x": 387.0,
+  "y": 127.0,
+  "w": 232.0,
+  "h": 149.0
+ },
+ "tat-bd-kozyr-b-upper": {
+  "part": "back",
+  "x": 323.0,
+  "y": 254.0,
+  "w": 359.0,
+  "h": 281.0
+ },
+ "tat-bd-kozyr-b-middle": {
+  "part": "back",
+  "x": 337.0,
+  "y": 514.0,
+  "w": 329.0,
+  "h": 131.0
+ },
+ "tat-bd-kozyr-b-lower": {
+  "part": "back",
+  "x": 366.0,
+  "y": 631.0,
+  "w": 272.0,
+  "h": 109.0
+ },
+ "tat-bd-kozyr-b-delt-l": {
+  "part": "back",
+  "x": 226.0,
+  "y": 344.0,
+  "w": 131.0,
+  "h": 132.0
+ },
+ "tat-bd-kozyr-b-delt-r": {
+  "part": "back",
+  "x": 654.0,
+  "y": 347.0,
+  "w": 127.0,
+  "h": 134.0
+ },
+ "tat-bd-kozyr-b-triceps-l": {
+  "part": "back",
+  "x": 144.0,
+  "y": 436.0,
+  "w": 160.0,
+  "h": 158.0
+ },
+ "tat-bd-kozyr-b-triceps-r": {
+  "part": "back",
+  "x": 704.0,
+  "y": 445.0,
+  "w": 154.0,
+  "h": 150.0
+ },
+ "tat-bd-kozyr-b-elbow-l": {
+  "part": "back",
+  "x": 111.0,
+  "y": 553.0,
+  "w": 93.0,
+  "h": 92.0
+ },
+ "tat-bd-kozyr-b-elbow-r": {
+  "part": "back",
+  "x": 798.0,
+  "y": 550.0,
+  "w": 93.0,
+  "h": 84.0
+ },
+ "tat-bd-kozyr-b-forearm-l": {
+  "part": "back",
+  "x": 138.0,
+  "y": 598.0,
+  "w": 156.0,
+  "h": 168.0
+ },
+ "tat-bd-kozyr-b-forearm-r": {
+  "part": "back",
+  "x": 709.0,
+  "y": 601.0,
+  "w": 164.0,
+  "h": 166.0
+ },
+ "tat-bd-kozyr-b-hip-l": {
+  "part": "back",
+  "x": 85.0,
+  "y": 777.0,
+  "w": 143.0,
+  "h": 136.0
+ },
+ "tat-bd-kozyr-b-thigh-l": {
+  "part": "back",
+  "x": 139.0,
+  "y": 758.0,
+  "w": 139.0,
+  "h": 155.0
+ },
+ "tat-bd-kozyr-b-thigh-r": {
+  "part": "back",
+  "x": 725.0,
+  "y": 759.0,
+  "w": 154.0,
+  "h": 155.0
+ },
+ "tat-bd-kozyr-b-hip-r": {
+  "part": "back",
+  "x": 798.0,
+  "y": 788.0,
+  "w": 121.0,
+  "h": 117.0
+ },
+ "tat-bd-kozyr-b-calf-l": {
+  "part": "back",
+  "x": 103.0,
+  "y": 897.0,
+  "w": 244.0,
+  "h": 300.0
+ },
+ "tat-bd-kozyr-b-calf-r": {
+  "part": "back",
+  "x": 666.0,
+  "y": 892.0,
+  "w": 237.0,
+  "h": 291.0
+ },
+ "tat-bd-kozyr-b-foot-l": {
+  "part": "back",
+  "x": 136.0,
+  "y": 1180.0,
+  "w": 233.0,
+  "h": 104.0
+ },
+ "tat-bd-kozyr-b-foot-r": {
+  "part": "back",
+  "x": 636.0,
+  "y": 1166.0,
+  "w": 237.0,
+  "h": 113.0
+ },
+ "tat-bd-ruletka-neck": {
+  "part": "upper",
+  "x": 441.0,
+  "y": 251.0,
+  "w": 114.0,
+  "h": 156.0
+ },
+ "tat-bd-ruletka-trap-l": {
+  "part": "upper",
+  "x": 333.0,
+  "y": 297.0,
+  "w": 132.0,
+  "h": 161.0
+ },
+ "tat-bd-ruletka-trap-r": {
+  "part": "upper",
+  "x": 538.0,
+  "y": 307.0,
+  "w": 146.0,
+  "h": 146.0
+ },
+ "tat-bd-ruletka-chest-l": {
+  "part": "upper",
+  "x": 342.0,
+  "y": 362.0,
+  "w": 165.0,
+  "h": 177.0
+ },
+ "tat-bd-ruletka-chest-r": {
+  "part": "upper",
+  "x": 500.0,
+  "y": 361.0,
+  "w": 158.0,
+  "h": 177.0
+ },
+ "tat-bd-ruletka-belly": {
+  "part": "upper",
+  "x": 334.0,
+  "y": 455.0,
+  "w": 337.0,
+  "h": 279.0
+ },
+ "tat-bd-ruletka-shoulder-l": {
+  "part": "upper",
+  "x": 231.0,
+  "y": 348.0,
+  "w": 125.0,
+  "h": 131.0
+ },
+ "tat-bd-ruletka-shoulder-r": {
+  "part": "upper",
+  "x": 644.0,
+  "y": 348.0,
+  "w": 141.0,
+  "h": 124.0
+ },
+ "tat-bd-ruletka-biceps-l": {
+  "part": "upper",
+  "x": 135.0,
+  "y": 446.0,
+  "w": 175.0,
+  "h": 138.0
+ },
+ "tat-bd-ruletka-biceps-r": {
+  "part": "upper",
+  "x": 696.0,
+  "y": 447.0,
+  "w": 171.0,
+  "h": 131.0
+ },
+ "tat-bd-ruletka-forearm-l": {
+  "part": "upper",
+  "x": 120.0,
+  "y": 566.0,
+  "w": 144.0,
+  "h": 176.0
+ },
+ "tat-bd-ruletka-forearm-r": {
+  "part": "upper",
+  "x": 707.0,
+  "y": 563.0,
+  "w": 179.0,
+  "h": 221.0
+ },
+ "tat-bd-ruletka-hand-l": {
+  "part": "upper",
+  "x": 223.0,
+  "y": 715.0,
+  "w": 137.0,
+  "h": 87.0
+ },
+ "tat-bd-ruletka-thigh-l": {
+  "part": "torso",
+  "x": 176.0,
+  "y": 757.0,
+  "w": 170.0,
+  "h": 159.0
+ },
+ "tat-bd-ruletka-thigh-r": {
+  "part": "torso",
+  "x": 652.0,
+  "y": 761.0,
+  "w": 203.0,
+  "h": 155.0
+ },
+ "tat-bd-ruletka-knee-l": {
+  "part": "torso",
+  "x": 90.0,
+  "y": 769.0,
+  "w": 158.0,
+  "h": 152.0
+ },
+ "tat-bd-ruletka-knee-r": {
+  "part": "torso",
+  "x": 759.0,
+  "y": 774.0,
+  "w": 156.0,
+  "h": 132.0
+ },
+ "tat-bd-ruletka-shin-l": {
+  "part": "torso",
+  "x": 113.0,
+  "y": 900.0,
+  "w": 220.0,
+  "h": 291.0
+ },
+ "tat-bd-ruletka-shin-r": {
+  "part": "torso",
+  "x": 674.0,
+  "y": 890.0,
+  "w": 220.0,
+  "h": 305.0
+ },
+ "tat-bd-ruletka-foot-l": {
+  "part": "torso",
+  "x": 115.0,
+  "y": 1180.0,
+  "w": 250.0,
+  "h": 140.0
+ },
+ "tat-bd-ruletka-foot-r": {
+  "part": "torso",
+  "x": 635.0,
+  "y": 1185.0,
+  "w": 241.0,
+  "h": 146.0
+ },
+ "tat-bd-ruletka-b-crown": {
+  "part": "back",
+  "x": 401.0,
+  "y": 38.0,
+  "w": 201.0,
+  "h": 114.0
+ },
+ "tat-bd-ruletka-b-nape": {
+  "part": "back",
+  "x": 385.0,
+  "y": 121.0,
+  "w": 235.0,
+  "h": 155.0
+ },
+ "tat-bd-ruletka-b-upper": {
+  "part": "back",
+  "x": 323.0,
+  "y": 255.0,
+  "w": 359.0,
+  "h": 280.0
+ },
+ "tat-bd-ruletka-b-middle": {
+  "part": "back",
+  "x": 337.0,
+  "y": 514.0,
+  "w": 329.0,
+  "h": 131.0
+ },
+ "tat-bd-ruletka-b-lower": {
+  "part": "back",
+  "x": 366.0,
+  "y": 630.0,
+  "w": 272.0,
+  "h": 110.0
+ },
+ "tat-bd-ruletka-b-delt-l": {
+  "part": "back",
+  "x": 226.0,
+  "y": 345.0,
+  "w": 131.0,
+  "h": 133.0
+ },
+ "tat-bd-ruletka-b-delt-r": {
+  "part": "back",
+  "x": 654.0,
+  "y": 346.0,
+  "w": 124.0,
+  "h": 135.0
+ },
+ "tat-bd-ruletka-b-triceps-l": {
+  "part": "back",
+  "x": 139.0,
+  "y": 437.0,
+  "w": 173.0,
+  "h": 157.0
+ },
+ "tat-bd-ruletka-b-triceps-r": {
+  "part": "back",
+  "x": 691.0,
+  "y": 446.0,
+  "w": 169.0,
+  "h": 149.0
+ },
+ "tat-bd-ruletka-b-elbow-l": {
+  "part": "back",
+  "x": 112.0,
+  "y": 554.0,
+  "w": 92.0,
+  "h": 94.0
+ },
+ "tat-bd-ruletka-b-elbow-r": {
+  "part": "back",
+  "x": 798.0,
+  "y": 548.0,
+  "w": 93.0,
+  "h": 87.0
+ },
+ "tat-bd-ruletka-b-forearm-l": {
+  "part": "back",
+  "x": 137.0,
+  "y": 597.0,
+  "w": 157.0,
+  "h": 169.0
+ },
+ "tat-bd-ruletka-b-forearm-r": {
+  "part": "back",
+  "x": 709.0,
+  "y": 601.0,
+  "w": 165.0,
+  "h": 166.0
+ },
+ "tat-bd-ruletka-b-hip-l": {
+  "part": "back",
+  "x": 85.0,
+  "y": 779.0,
+  "w": 143.0,
+  "h": 134.0
+ },
+ "tat-bd-ruletka-b-thigh-l": {
+  "part": "back",
+  "x": 142.0,
+  "y": 758.0,
+  "w": 143.0,
+  "h": 166.0
+ },
+ "tat-bd-ruletka-b-thigh-r": {
+  "part": "back",
+  "x": 719.0,
+  "y": 760.0,
+  "w": 160.0,
+  "h": 164.0
+ },
+ "tat-bd-ruletka-b-hip-r": {
+  "part": "back",
+  "x": 798.0,
+  "y": 789.0,
+  "w": 123.0,
+  "h": 116.0
+ },
+ "tat-bd-ruletka-b-calf-l": {
+  "part": "back",
+  "x": 103.0,
+  "y": 897.0,
+  "w": 244.0,
+  "h": 300.0
+ },
+ "tat-bd-ruletka-b-calf-r": {
+  "part": "back",
+  "x": 662.0,
+  "y": 892.0,
+  "w": 242.0,
+  "h": 293.0
+ },
+ "tat-bd-ruletka-b-foot-l": {
+  "part": "back",
+  "x": 136.0,
+  "y": 1180.0,
+  "w": 234.0,
+  "h": 104.0
+ },
+ "tat-bd-ruletka-b-foot-r": {
+  "part": "back",
+  "x": 635.0,
+  "y": 1166.0,
+  "w": 237.0,
+  "h": 113.0
  }
 };
