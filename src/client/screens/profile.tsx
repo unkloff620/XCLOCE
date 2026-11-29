@@ -749,7 +749,7 @@ export function ProfileScreen() {
             <b className="ellipsis">{p.name}</b>
             <small><span className="pr-lvl num">Уровень {p.level}</span>{p.clan && <span className="pr-tag">[{p.clan.tag}]</span>}</small>
             {/* his authority */}
-            <small className="pr-auth"><Icon name="xp" size={13} /><b className="num">{full(p.xp)}</b> авторитета</small>
+            <small className="pr-auth" title="Авторитет"><Icon name="xp" size={13} /><b className="num">{full(p.xp)}</b></small>
           </span>
           {/* friends (the user 2026-11-29): a round button by the name — + adds, − takes him out */}
           {!p.self && p.friend && (
