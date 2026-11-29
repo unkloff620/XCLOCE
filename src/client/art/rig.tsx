@@ -798,6 +798,8 @@ const KNIFE_ID = "knife-psih";
  * settles (springs). In between the fingers lift and drop and the thumb rubs, each on its own beat. The knife is always
  * behind the whole hand (its own layer under the fingers and the palm).
  */
+const KNIFE_FIT = { scale: 1.07, down: 8 };
+
 function KnifeHand() {
   const { skin } = useContext(LookCtx);
   const handRef = useRef<SVGGElement>(null), knifeRef = useRef<SVGGElement>(null);
@@ -870,12 +872,15 @@ function KnifeHand() {
     return <image href={src(part, tinted)} x={b.x} y={b.y} width={b.w} height={b.h} preserveAspectRatio="none" />;
   };
   return (
-    <g className="rig-hand rig-knife" ref={handRef}>
-      <g ref={knifeRef}>{img("knife")}</g>
-      <g ref={thumbRef}>{img("thumb", true)}</g>
-      {img("hand", true)}
-      <g ref={backRef}>{img("finger-back", true)}</g>
-      <g ref={frontRef}>{img("finger-front", true)}</g>
+    // a bit bigger (about the wrist) and a bit lower than drawn (the user 2026-11-29)
+    <g transform={`translate(0 ${KNIFE_FIT.down}) translate(${P.wrist[0]} ${P.wrist[1]}) scale(${KNIFE_FIT.scale}) translate(${-P.wrist[0]} ${-P.wrist[1]})`}>
+      <g className="rig-hand rig-knife" ref={handRef}>
+        <g ref={knifeRef}>{img("knife")}</g>
+        <g ref={thumbRef}>{img("thumb", true)}</g>
+        {img("hand", true)}
+        <g ref={backRef}>{img("finger-back", true)}</g>
+        <g ref={frontRef}>{img("finger-front", true)}</g>
+      </g>
     </g>
   );
 }

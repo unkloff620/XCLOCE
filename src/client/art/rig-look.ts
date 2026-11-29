@@ -204,10 +204,10 @@ export const WEAR_FIT = {
   },
   "santa-hat": {
     "slot": "HEAD",
-    "x": 341.0,
-    "y": -30.5,
-    "w": 368,
-    "h": 226
+    "x": 358.0,
+    "y": -29.0,
+    "w": 365,
+    "h": 221
   },
   "laser-eyes": {
     "slot": "FACE",

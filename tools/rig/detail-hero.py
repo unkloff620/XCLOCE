@@ -28,8 +28,15 @@ TILES = [(0, 60, 2000, 1393), (0, 1340, 2000, 2673)]
 BG = (255, 0, 255)
 
 
+# the artist's own (not yet detailed) parts: kept in v2/pre-detail once v2 got the detailed ones
+ORIG = os.path.join(SRC, "pre-detail") if os.path.isdir(os.path.join(SRC, "pre-detail")) else SRC
+
+
+def raw(p): return np.array(Image.open(os.path.join(ORIG, p + ".png")).convert("RGBA"))
+
+
 def load(p):
-    a = np.array(Image.open(os.path.join(SRC, p + ".png")).convert("RGBA"))
+    a = raw(p)
     a[a[..., 3] < 40] = 0
     return a
 
@@ -86,9 +93,14 @@ def apply():
     keep = diff - cv2.GaussianBlur(diff, (0, 0), 40)
     keep[..., 1:] *= 0.6
     for i, p in enumerate(ORDER):
-        part = L[p].copy()
+        part = raw(p)
         seen = (top == i).astype(np.float32)
-        seen = cv2.GaussianBlur(cv2.erode(seen, np.ones((5, 5), np.uint8)), (0, 0), 2)[..., None]
+        # not next to a part drawn over it either: the hands and forearms move and get swapped (a hand with a knife), and
+        # the edit's own outline of them would stay printed on what lies under (the thigh under the hand)
+        over = np.zeros((H, W), np.uint8)
+        for q in ORDER[i + 1:]: over |= (L[q][..., 3] > 20).astype(np.uint8)
+        seen *= 1 - cv2.dilate(over, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41))).astype(np.float32)
+        seen = cv2.GaussianBlur(cv2.erode(seen, np.ones((5, 5), np.uint8)), (0, 0), 6)[..., None]
         pl = lab(part[..., :3])
         new = np.clip(pl + keep * seen, 0, 255).astype(np.uint8)
         part[..., :3] = cv2.cvtColor(new, cv2.COLOR_LAB2RGB)
