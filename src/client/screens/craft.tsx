@@ -20,10 +20,10 @@ import { full } from "../format.ts";
 import { itemById } from "../../content/items.ts";
 import { BicepsArt } from "./profile.tsx";
 import { StashWishWindow } from "./stash-swap.tsx";
-import { CRAFT_ALL, CRAFT_BLOCK_BONUS, CRAFT_BOXES, CRAFT_BOX_PRICES, CRAFT_BOX_TALENTS, CRAFT_LEVEL_NAME, craftBonusOf, craftById, craftBoxesOpen, type CraftBonus, type CraftDef } from "../../content/craft.ts";
+import { CRAFT_ALL, CRAFT_BOOST, CRAFT_BLOCK_BONUS, CRAFT_BOXES, CRAFT_BOX_PRICES, CRAFT_BOX_TALENTS, CRAFT_LEVEL_NAME, craftBonusOf, craftById, craftBoxesOpen, type CraftBonus, type CraftDef } from "../../content/craft.ts";
 import { talentsForDamage } from "../../content/talents.ts";
 
-type Filter = "all" | "mine" | 0 | 1 | 2 | 3;
+type Filter = "all" | "mine" | 0 | 1 | 2 | 3 | 4;
 
 /** a bonus as lines: an icon and «+N …»; `on` — it works now (the thing lies in the stash) */
 function BonusLines({ b, on }: { b: CraftBonus; on?: boolean }) {
@@ -220,18 +220,19 @@ export function CraftScreen() {
           {total.power > 0 ? <BonusLines b={total} /> : <span className="tiny cf-sub">Удерживай карточку и перетащи в ячейку — бонус заработает.</span>}
           <span className="cf-power">Крутизна: <b className="num">{full(total.power)}</b></span>
         </div>
+        {/* the filters: all, mine, then by level (4 — soon); fixed with the stash (the user 2026-11-29) */}
+        <div className="cf-tabs">
+          {(["all", "mine", ...levels, 4] as Filter[]).map((f) => (
+            <button key={String(f)} type="button" className={`cf-tab ${filter === f ? "on" : ""}`} onClick={() => setFilter(f)}>
+              {f === "all" ? "Все" : f === "mine" ? "Мои" : f === 0 ? "Детали" : `${f} ур.`}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* the filters: all, mine, then by level */}
-      <div className="cf-tabs">
-        {(["all", "mine", ...levels] as Filter[]).map((f) => (
-          <button key={String(f)} type="button" className={`cf-tab ${filter === f ? "on" : ""}`} onClick={() => setFilter(f)}>
-            {f === "all" ? "Все" : f === "mine" ? "Мои" : f === 0 ? "Детали" : `${f} ур.`}
-          </button>
-        ))}
-      </div>
 
       <div className="cf-grid">
+        {filter === 4 && <div className="cf-soon display">Скоро</div>}
         {list.map((c) => {
           const have = qty.get(c.id) ?? 0;
           const boxed = inBox.get(c.id) ?? 0;
@@ -247,6 +248,10 @@ export function CraftScreen() {
                 </span>
               </div>
               <BonusLines b={c.bonus} on={boxed > 0} />
+              {c.boost && (
+                // the timed boost: switched on in a fight («Усиление»)
+                <span className="cf-bonus cf-boost"><span><ItemArt id={c.boost.weapon} size={16} /><span className="grow">+{c.boost.damage} урона: {itemById(c.boost.weapon)?.name} · {CRAFT_BOOST.hours} ч в бою</span></span></span>
+              )}
               <span className="tiny cf-sub">Крутизна +{c.power}</span>
             </div>
           );

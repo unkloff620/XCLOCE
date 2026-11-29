@@ -10,7 +10,7 @@ import { addItem, ledger, moscowDay, takeItem, takeMoney, type Ctx } from "../co
 import { TOOLBOX_DISC_GRACE, TOOLBOX_DISC_MS, rollToolbox, rollToolboxDiscount, toolboxPrice } from "../../content/toolbox.ts";
 import { countersOf, setTo } from "./counters.ts";
 import { DEALER_STOCK, PART_TOKEN, dealerParts } from "../../content/craft-drops.ts";
-import { CRAFT_BOXES, CRAFT_BOX_PRICES, CRAFT_BOX_TALENTS, craftBonusOf, craftById, craftBoxesOpen } from "../../content/craft.ts";
+import { CRAFT_BOXES, CRAFT_BOX_PRICES, CRAFT_BOX_TALENTS, CRAFT_BOOST, CRAFT_ITEMS_3, craftBonusOf, craftById, craftBoxesOpen } from "../../content/craft.ts";
 import { talentsForDamage } from "../../content/talents.ts";
 import { syncTalentExtras } from "./home.ts";
 
@@ -213,4 +213,32 @@ export async function craftPresetApply(ctx: Ctx, id: number) {
   }
   await syncTalentExtras(ctx.q, ctx.pid);
   return { id, name: p.name, missing };
+}
+
+/*
+ * The level-3 things' timed boosts (the user 2026-11-29): a thing in the stash can be switched on in a fight («Усиление»):
+ * +CRAFT_BOOST.damage to its weapon for CRAFT_BOOST.hours, then it reloads CRAFT_BOOST.reloadHours (from the end).
+ * Counter "craftBoost:<id>" = when the boost ends (ms).
+ */
+const HOUR = 3_600_000;
+export interface CraftBoostView { id: string; weapon: string; damage: number; until: number; readyAt: number; on: boolean }
+export async function craftBoostsView(q: Queryable, pid: number, now: number): Promise<CraftBoostView[]> {
+  const boxes = new Set((await craftBoxes(q, pid)).filter(Boolean));
+  const c = await countersOf(q, pid);
+  return CRAFT_ITEMS_3.filter((d) => d.boost && boxes.has(d.id)).map((d) => {
+    const until = c[`craftBoost:${d.id}`] ?? 0;
+    return { id: d.id, weapon: d.boost!.weapon, damage: d.boost!.damage, until, readyAt: until ? until + CRAFT_BOOST.reloadHours * HOUR : 0, on: now < until };
+  });
+}
+/** the flat damage the switched-on boosts add to a weapon now */
+export async function craftBoostFlat(q: Queryable, pid: number, weaponId: string, now: number): Promise<number> {
+  return (await craftBoostsView(q, pid, now)).filter((b) => b.on && b.weapon === weaponId).reduce((s, b) => s + b.damage, 0);
+}
+export async function craftBoostOn(ctx: Ctx, id: string) {
+  const b = (await craftBoostsView(ctx.q, ctx.pid, ctx.now)).find((x) => x.id === id);
+  if (!b) throw new GameError("not_in_stash", "Эта вещь должна лежать в заныке");
+  if (b.on) throw new GameError("boost_on", "Усиление уже работает");
+  if (ctx.now < b.readyAt) throw new GameError("boost_reload", "Усиление ещё перезаряжается");
+  await setTo(ctx.q, ctx.pid, `craftBoost:${id}`, ctx.now + CRAFT_BOOST.hours * HOUR);
+  return { boosts: await craftBoostsView(ctx.q, ctx.pid, ctx.now) };
 }

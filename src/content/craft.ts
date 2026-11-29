@@ -23,6 +23,8 @@ export interface CraftDef {
   power: number;
   /** what it is made of (собранные вещи) */
   recipe?: { id: string; qty: number }[];
+  /** вещь 3 ур.: the timed boost to a weapon, switched on in a fight («Усиление»): CRAFT_BOOST_HOURS on, then CRAFT_BOOST_RELOAD_HOURS */
+  boost?: { weapon: string; damage: number };
   /** вещь 3 ур.: оружие (permanent, its own reload) */
   weapon?: { damage: number; cooldownMin: number; animation: "fist" | "mouse" | "candle" | "keyboard" | "gpu" | "rugpull" | "flame"; action: string };
 }
@@ -175,16 +177,21 @@ export const CRAFT_ITEMS_2: CraftDef[] = [
   item2("fire-show", "Огненное шоу", [["craft-molotov", 3], ["craft-torch", 1], ["craft-water-gun", 1], ["part-sulfur", 10], ["part-pump", 10]], { dmg: { "red-candle": 50 } }, "Свечи горят красиво. Красные."),
 ];
 
-/** вещи 3 уровня (3): пока только бонус к урону в заныке — новым оружием они больше не становятся (переработаем позже;
- * их оружейные данные — в последнем аргументе — не используются) */
-const item3 = (id: string, name: string, recipe: [string, number][], bonus: CraftBonus, description: string, _weapon: CraftDef["weapon"]): CraftDef =>
-  ({ id: `craft3-${id}`, name, level: 3, rarity: "legendary", bonus, power: 1000, description, recipe: recipe.map(([rid, qty]) => ({ id: rid, qty })) });
+/**
+ * вещи 3 уровня (3), в заныке (the user 2026-11-29): постоянно +150 урона к своему оружию и временное усиление +300 к нему же —
+ * включается в бою во вкладке «Усиление»: работает CRAFT_BOOST_HOURS, потом перезаряжается CRAFT_BOOST_RELOAD_HOURS.
+ * Новым оружием они больше не становятся (их оружейные данные — в последнем аргументе — не используются).
+ */
+export const CRAFT3_DMG = 150;
+export const CRAFT_BOOST = { damage: 300, hours: 8, reloadHours: 12 };
+const item3 = (id: string, name: string, recipe: [string, number][], weapon: string, description: string, _weapon: CraftDef["weapon"]): CraftDef =>
+  ({ id: `craft3-${id}`, name, level: 3, rarity: "legendary", bonus: { dmg: { [weapon]: CRAFT3_DMG } }, boost: { weapon, damage: CRAFT_BOOST.damage }, power: 1000, description, recipe: recipe.map(([rid, qty]) => ({ id: rid, qty })) });
 export const CRAFT_ITEMS_3: CraftDef[] = [
-  item3("railgun", "Рельсотрон из майнинг-фермы", [["craft2-mining-rig", 3], ["craft2-tesla-glove", 1], ["craft-laser-gun", 3], ["part-neodym", 20], ["part-quartz", 20]], { dmg: { gpu: 150 } },
+  item3("railgun", "Рельсотрон из майнинг-фермы", [["craft2-mining-rig", 3], ["craft2-tesla-glove", 1], ["craft-laser-gun", 3], ["part-neodym", 20], ["part-quartz", 20]], "gpu",
     "Разгоняет видеокарты до скорости света и швыряет в босса.", { damage: 1200, cooldownMin: 360, animation: "gpu", action: "Выстрелить из рельсотрона" }),
-  item3("bear-market", "Огнемёт «Медвежий рынок»", [["craft2-fuel-crossbow", 3], ["craft2-fire-show", 1], ["craft-samopal", 3], ["part-carbon", 20], ["part-pump", 20]], { dmg: { "rug-pull-gun": 150 } },
+  item3("bear-market", "Огнемёт «Медвежий рынок»", [["craft2-fuel-crossbow", 3], ["craft2-fire-show", 1], ["craft-samopal", 3], ["part-carbon", 20], ["part-pump", 20]], "rug-pull-gun",
     "Выжигает всё зелёное. Остаются только красные свечи.", { damage: 2000, cooldownMin: 480, animation: "flame", action: "Залить босса огнём" }),
-  item3("mech-fist", "Кулак экзоскелета", [["craft2-exoskeleton", 3], ["craft2-chainsaw", 1], ["craft-knuckles", 3], ["part-titanium", 20], ["part-gyro", 20]], { dmg: { fist: 15 }, biceps: 1000 },
+  item3("mech-fist", "Кулак экзоскелета", [["craft2-exoskeleton", 3], ["craft2-chainsaw", 1], ["craft-knuckles", 3], ["part-titanium", 20], ["part-gyro", 20]], "keyboard",
     "Гидравлика, титан и злость. Один удар — и босс в нокауте.", { damage: 3000, cooldownMin: 720, animation: "fist", action: "Врезать кулаком экзоскелета" }),
 ];
 

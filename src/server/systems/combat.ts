@@ -21,7 +21,7 @@ import { CRIT_MULT_MAX, critChanceOf, reloadMin, talentExtras, weaponTalentBonus
 import { playerBonus, weaponTalents } from "./home.ts";
 import { setBonuses } from "./collection.ts";
 import { heistDrop } from "./heist.ts";
-import { craftBonus } from "./craft.ts";
+import { craftBonus, craftBoostFlat } from "./craft.ts";
 import { CRAFT_WEAPONS } from "../../content/craft.ts";
 import { fightMode, type FightMode } from "../../content/medals.ts";
 import { tattooSetsOfBoss } from "../../content/tattoos.ts";
@@ -329,7 +329,9 @@ export async function weaponHitDamage(q: Queryable, pid: number, weaponId: strin
   const setFlat = (await setBonuses(q, pid))[w.id] ?? 0;
   // «Сходняк»: the 1st clan of the week picks a weapon that hits harder for a week
   const shod = await shodBoostMult(q, pid, w.id, now);
-  return Math.round((w.weapon.damage + wt.flat + roomFlat + setFlat) * (1 + bonus.damage) * shod);
+  // a level-3 craft thing's timed boost switched on in the fight («Усиление»)
+  const craftFlat = await craftBoostFlat(q, pid, w.id, now);
+  return Math.round((w.weapon.damage + wt.flat + roomFlat + setFlat + craftFlat) * (1 + bonus.damage) * shod);
 }
 
 export async function attack(ctx: Ctx, weaponId: string, idem?: string, want = 1, rush = false): Promise<HitResult> {

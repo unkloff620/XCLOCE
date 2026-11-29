@@ -35,7 +35,7 @@ import { framesFor, prizesView, settleWeeks } from "./rating.ts";
 import { vanView } from "./van.ts";
 import { pigeonsView, settleGameWeeks, settleZonkDay } from "./minigame-extras.ts";
 import { casesView, setBonuses } from "./collection.ts";
-import { craftBoxes, craftBoxesBought, craftPresets, dealerView } from "./craft.ts";
+import { craftBoostsView, craftBoxes, craftBoxesBought, craftPresets, dealerView } from "./craft.ts";
 import { clanBossView } from "./clan-boss.ts";
 import { duelsView, expireDuels } from "./duels.ts";
 import { newsView, notesView, socialView } from "./social.ts";
@@ -83,6 +83,8 @@ export async function gameState(ctx: Ctx) {
       // the fight's six weapon cells (content/fight-slots.ts) and the clan boost (the panel's «Усиление»)
       fightSlots: fightSlots((p as PlayerRow & { fight_slots?: unknown }).fight_slots ?? null),
       boost: await myBoost(ctx.q, ctx.pid, ctx.now),
+      // the level-3 craft things' timed boosts (the panel's «Усиление»)
+      craftBoosts: await craftBoostsView(ctx.q, ctx.pid, ctx.now),
       // the talent counter: boss damage of all time
       talentDamage: await talentDamageOf(ctx.q, ctx.pid),
     },

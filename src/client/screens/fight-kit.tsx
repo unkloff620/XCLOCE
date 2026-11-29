@@ -80,6 +80,8 @@ export function WeaponPanel({ tray, onClose }: { tray: Tray[]; onClose: () => vo
   const [closing, setClosing] = useState(false);
   const start = useRef<{ x: number; y: number } | null>(null);
   const boost = state?.player.boost;
+  const crafts = state?.player.craftBoosts ?? [];
+  const tick = useNow();
 
   const put = (i: number, s: FightSlot) => {
     setSlots((old) => {
@@ -180,9 +182,25 @@ export function WeaponPanel({ tray, onClose }: { tray: Tray[]; onClose: () => vo
           </>
         ) : (
           <div className="wpanel-boost">
-            {!boost ? (
+            {/* the level-3 craft things in the stash: +damage to their weapon for 8 hours, then a reload */}
+            {crafts.map((c) => {
+              const on = tick < c.until, ready = !on && tick >= c.readyAt;
+              return (
+                <div key={c.id} className={`wboost ${on ? "on" : ""}`}>
+                  <ItemArt id={c.id} size={48} />
+                  <span className="wboost-t">
+                    <b>{itemById(c.weapon)?.name}: +{full(c.damage)} урона</b>
+                    <small>{itemById(c.id)?.name}{on ? ` · ещё ${clock(c.until - tick)}` : ready ? "" : ` · перезарядка ${clock(c.readyAt - tick)}`}</small>
+                  </span>
+                  <button type="button" className={`btn sm ${ready ? "gold" : ""}`} disabled={!ready} onClick={() => act("craft_boost_on", { id: c.id }, "Усиление включено")}>
+                    {on ? "Работает" : ready ? "Включить" : "Ждёт"}
+                  </button>
+                </div>
+              );
+            })}
+            {!boost ? (!crafts.length && (
               <p className="wpanel-hint">Усилений пока нет. Клан на 1 месте «Сходняка» получает усиление оружия на неделю: Пушка или Видеокарта.</p>
-            ) : boost.weapon === null ? (
+            )) : boost.weapon === null ? (
               <p className="wpanel-hint">Клан взял 1 место «Сходняка»! Выбери оружие для усиления на странице Сходняка в клане.</p>
             ) : (
               <div className={`wboost ${boost.on ? "on" : ""}`}>
@@ -214,22 +232,34 @@ export function WeaponPanel({ tray, onClose }: { tray: Tray[]; onClose: () => vo
  * permanent ones later) */
 export function BoostIcons() {
   const { state } = useGame();
+  const now = useNow();
   const b = state?.player.boost;
   // just under the boss's time bar
   const [top, setTop] = useState<number | null>(null);
-  const on = !!(b && b.weapon && b.on);
+  const shod = !!(b && b.weapon && b.on);
+  // the craft things' boosts switched on (+300 to a weapon)
+  const crafts = (state?.player.craftBoosts ?? []).filter((c) => now < c.until);
+  const on = shod || crafts.length > 0;
   useLayoutEffect(() => {
     if (!on) return;
     const t = document.querySelector(".arena-time")?.getBoundingClientRect().bottom;
     if (t) setTop(t + 8);
   }, [on]);
-  if (!b || !b.weapon || !b.on) return null;
+  if (!on) return null;
   return (
     <div className="fboosts" style={top !== null ? { top } : undefined}>
-      <span className="fboost" title={`${itemById(b.weapon)?.name}: +${b.pct}% урона (Сходняк), ещё ${clock(Math.max(0, (b.until ?? 0) - Date.now()))}`}>
-        <ItemArt id={b.weapon} size={28} />
-        <b className="num">+{b.pct}%</b>
-      </span>
+      {shod && b && b.weapon && (
+        <span className="fboost" title={`${itemById(b.weapon)?.name}: +${b.pct}% урона (Сходняк), ещё ${clock(Math.max(0, (b.until ?? 0) - Date.now()))}`}>
+          <ItemArt id={b.weapon} size={28} />
+          <b className="num">+{b.pct}%</b>
+        </span>
+      )}
+      {crafts.map((c) => (
+        <span key={c.id} className="fboost" title={`${itemById(c.weapon)?.name}: +${c.damage} урона (${itemById(c.id)?.name}), ещё ${clock(c.until - now)}`}>
+          <ItemArt id={c.weapon} size={28} />
+          <b className="num">+{c.damage}</b>
+        </span>
+      ))}
     </div>
   );
 }

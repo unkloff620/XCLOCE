@@ -8820,3 +8820,10 @@ html.eco .rig-flask-bub { animation-iteration-count: 1; }
 @media (prefers-reduced-motion: reduce) { .sty-set { animation: none; } }
 .bd-chest-cur { flex-direction: row; gap: 18px; }
 .bd-chest-cur b { display: inline-flex; align-items: center; gap: 4px; font-size: 22px; }
+.wpanel-boost { display: flex; flex-direction: column; gap: 8px; }
+/* the craft's level tabs ride in the stash (fixed on the screen); level 4 — soon */
+.cf-stash .cf-tabs { margin-top: 2px; }
+.cf-soon { grid-column: 1 / -1; padding: 28px 0; text-align: center; font-size: 22px; color: #ffe6a8; opacity: 0.85; }
+.cf-boost > span { color: #8a4b00; }
+.cf-stash .cf-tabs { width: 100%; }
+.cf-stash .cf-tab { flex: 1 1 auto; padding: 7px 4px; font-size: 11px; letter-spacing: 0.02em; white-space: nowrap; }
