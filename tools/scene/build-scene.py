@@ -53,7 +53,7 @@ CHAIRS = {}
 CHAIR_LIFT = {"chair-knyaz": 70, "chair-vadim": -30, "chair-botsman": -40}  # rig units (negative — lower)
 CHAIR_DX = {"chair-vadim": 18}
 # a low seat (no tall back: Утилизатор's barrel) is drawn smaller, its bottom on the same floor line: the lid under the hips
-CHAIR_SCALE = {}
+CHAIR_SCALE = {"chair-1": 0.86, "chair-2": 0.86}  # the office and gamer chairs a size smaller (the user 2026-11-29)
 # chairs the artist drew in place on the 2000×2800 character canvas (Утилизатор's lying barrel): kept where they are
 CHAIR_INPLACE = {"chair-utilizator"}  # rig units, a nudge to the right where a picture sits off-centre
 CHAIR_BOX = (122, -60, 1877, 2733)  # where a chair stands on the 2000×2800 character canvas: the wheels on the floor line, the back up past the top of the head

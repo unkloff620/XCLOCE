@@ -172,6 +172,28 @@ def fill_gaps(out, skin, lines, sparse=False):
     return out
 
 
+SHIN_Y = 880  # the lower legs from about the knees down (the 1000×1400 canvas)
+
+
+def shins_apart(ta, tb, b0, b, bm):
+    """each lower leg fitted on its own: the edit often stands them straighter or wider than the hero, and one flow for
+    the whole figure left the calves' pattern pushed to one side with a bare strip (the user 2026-11-29, «Семёрки»)"""
+    H, W = ta.shape
+    yy, xx = np.mgrid[0:H, 0:W]
+    low = yy >= SHIN_Y
+    b, bm = b.copy(), bm.copy()
+    for side in (xx < W // 2, xx >= W // 2):
+        t, m = ta & low & side, tb & low & side
+        if t.sum() < 500 or m.sum() < 500:
+            continue
+        img, mm = warp_onto(t, m, b0, with_mask=True)
+        w = np.clip((yy - SHIN_Y) / 30, 0, 1) * cv2.GaussianBlur(ndimage.binary_dilation(t, iterations=12).astype(np.float32), (0, 0), 4)
+        w = w[..., None]
+        b = b * (1 - w) + img * w
+        bm = np.where(w[..., 0] > 0.5, mm, bm)
+    return b, bm
+
+
 def main(sid, sparse=False, back=False):
     base = os.path.join(T, "_back" if back else "_base")
     a = prep(os.path.join(base, "in.png"))
@@ -199,6 +221,8 @@ def main(sid, sparse=False, back=False):
         raise SystemExit(f"{sid}: the edit's figure is {hb / ha:.0%} of the base's height, overlap {iou:.2f} — it drew a head or moved the body; "
                          "redo the edit of the headless _base/in.png (with the skin mask), never ask to keep a head")
     b, bm = warp_onto(ta, tb, b0, with_mask=True, rigid_core=back)
+    if back:
+        b, bm = shins_apart(ta, tb, b0, b, bm)
     if sparse:
         # a light set leaves bare skin, and the edit often draws that skin a shade darker (tanned): matched to the hero's
         # own skin first, or the whole body gets a thin brown film of «ink» (the user 2026-11-26: the skin must show)
