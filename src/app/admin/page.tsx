@@ -2030,6 +2030,22 @@ function Watch() {
     </Box>
   );
 }
+/** where a resource came from, in words (the ledger's reason: «game:poker», «quest:q-damage», «fight:1234»…) */
+const SOURCE_NAMES: Record<string, string> = {
+  game: "Мини-игры", quest: "Задания дня", fight: "Победа над боссом", win: "Победа над боссом", ach: "Достижения", bandit: "Бандитский фарт", yard: "Двор",
+  heist_open: "Взлом: ящик", heist_rush: "Взлом", fortune_spin: "Колесо удачи", fortune_cup: "Колесо: чашки", fortune_jackpot: "Колесо: джекпот", fortune_bag: "Колесо: сумка",
+  fortune_prize_take: "Колесо: приз", pigeon: "Голуби", obshak: "Общак", prize: "Призы недели", newbie: "Подарки новичку", tosya: "Тося", "stash-set": "Нычки: набор",
+  "task-done": "Локации", combo: "Комбо", slots: "Автомат 777", van_exchange: "Барыга", van: "Барыга", exchange: "Обменник", sell: "Продажа", donate: "Покупка за звёзды",
+  buy: "Магазин", business: "Бизнес", master: "Мастера", dealer: "Барыга деталей", toolbox: "Строительный ящик", "first-steps": "Обучение", raid: "Лагеря",
+  shod: "Сходняк", zarub: "Зарубы", monthly: "Делюги", duel: "Дуэль", bj: "Блэкджек", "up-take": "Апгрейдер", upgrade: "Апгрейдер", craft: "Крафт", "craft-split": "Крафт: разбор",
+};
+const SOURCE_SUB: Record<string, string> = { poker: "покер", zonk: "зонк", chest: "сундук", level: "уровень", all: "все", win: "выигрыш", spin: "прокрут", refund: "возврат" };
+function sourceName(reason: unknown) {
+  const [a = "", b] = String(reason).split(":");
+  const name = SOURCE_NAMES[a] ?? a;
+  if (!b || /^\d+$/.test(b)) return name;
+  return `${name} · ${SOURCE_SUB[b] ?? b}`;
+}
 const FARM_NAMES: [string, string][] = [["RUB", "Рубли"], ["PAP", "Папиросы"], ["TOOTH", "Зубы"], ["TOKEN", "Жетоны"], ["GOLD", "Слитки"], ["weapons", "Оружие"], ["parts", "Детали"]];
 type FarmRow = Row & { id: number; got: number; times: number; perHour: number; flag: boolean; banned: boolean };
 function Farm() {
@@ -2037,8 +2053,10 @@ function Farm() {
   const [hours, setHours] = useState(24);
   const [open, setOpen] = useState<number | null>(null);
   const { data, err } = useLoad(() => admin<{ rows: FarmRow[]; median: number; hours: number; sources: { reason: string; got: number }[] }>("farm", { key, hours }), [key, hours]);
+  const pickPlayer = (id: number) => { setOpen(open === id ? null : id); if (open !== id) setTimeout(() => document.getElementById("farm-player")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50); };
   return (
     <>
+      {open !== null && <div id="farm-player"><FarmPlayer id={open} hours={hours} onClose={() => setOpen(null)} /></div>}
       <Box title="🌾 Топ по фарму" right={
         <select className="adm-in" value={hours} onChange={(e) => setHours(Number(e.target.value))}>
           <option value={1}>за 1 час</option><option value={6}>за 6 часов</option><option value={24}>за 24 часа</option><option value={72}>за 3 дня</option><option value={168}>за неделю</option>
@@ -2046,7 +2064,7 @@ function Farm() {
         <div className="row" style={{ gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
           {FARM_NAMES.map(([k, n]) => <button key={k} className={`adm-btn ${key === k ? "on" : ""}`} onClick={() => setKey(k)}>{n}</button>)}
         </div>
-        <p className="muted tiny">Сколько пришло игроку (без выдачи из админки). 🚩 — в 5+ раз больше обычного (медиана: {data ? fmt(data.median) : "…"}). Нажми на игрока справа — всё, что он нафармил и откуда.</p>
+        <p className="muted tiny">Сколько пришло игроку (без выдачи из админки). 🚩 — в 5+ раз больше обычного (медиана: {data ? fmt(data.median) : "…"}). «Всё» — что игрок получил за этот период и откуда (откроется сверху).</p>
         <Err e={err} />
         <Table rows={data?.rows ?? []} empty={data ? "Никто не получал" : "Загрузка…"} cols={[
           ["#", (r) => fmt(((data?.rows as Row[] | undefined)?.indexOf(r) ?? 0) + 1)],
@@ -2055,26 +2073,25 @@ function Farm() {
           ["Получил", (r) => <b className={r.flag ? "bad" : undefined}>{fmt(r.got)}</b>, "r"],
           ["Раз", (r) => fmt(r.times), "r"],
           ["В час", (r) => fmt(r.perHour), "r"],
-          ["", (r) => <button className="adm-btn" onClick={() => setOpen(open === Number(r.id) ? null : Number(r.id))}>{open === Number(r.id) ? "Скрыть" : "Всё"}</button>],
+          ["", (r) => <button className="adm-btn" onClick={() => pickPlayer(Number(r.id))}>{open === Number(r.id) ? "Скрыть" : "Всё"}</button>],
         ]} />
       </Box>
-      {open !== null && <FarmPlayer id={open} hours={hours} />}
       {!!data?.sources.length && (
         <Box title="Откуда это пришло (все игроки)">
-          <Table rows={data.sources as unknown as Row[]} cols={[["Источник", (r) => String(r.reason)], ["Всего", (r) => fmt(r.got), "r"]]} />
+          <Table rows={data.sources as unknown as Row[]} cols={[["Источник", (r) => <span title={String(r.reason)}>{sourceName(r.reason)}</span>], ["Всего", (r) => fmt(r.got), "r"]]} />
         </Box>
       )}
     </>
   );
 }
-function FarmPlayer({ id, hours }: { id: number; hours: number }) {
-  const { data, err } = useLoad(() => admin<{ rows: Row[] }>("farm_player", { id, hours }), [id, hours]);
+function FarmPlayer({ id, hours, onClose }: { id: number; hours: number; onClose: () => void }) {
+  const { data, err } = useLoad(() => admin<{ rows: Row[]; name?: string }>("farm_player", { id, hours }), [id, hours]);
   return (
-    <Box title={<>Всё, что нафармил <a href={`#player/${id}`}>игрок #{id}</a></>}>
+    <Box title={<>Что получил <a href={`#player/${id}`}>{data?.name ?? `игрок #${id}`}</a> и откуда</>} right={<button className="adm-btn" onClick={onClose}>Закрыть</button>}>
       <Err e={err} />
       <Table rows={data?.rows ?? []} empty={data ? "Ничего" : "Загрузка…"} cols={[
         ["Что", (r) => (r.kind === "item" ? <span className="row" style={{ gap: 6 }}><ItemArt id={String(r.key)} size={22} />{itemById(String(r.key))?.name ?? String(r.key)}</span> : String(r.key))],
-        ["Откуда", (r) => String(r.reason)],
+        ["Откуда", (r) => <span title={String(r.reason)}>{sourceName(r.reason)}</span>],
         ["Сколько", (r) => fmt(r.got), "r"],
         ["Раз", (r) => fmt(r.times), "r"],
       ]} />

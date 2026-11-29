@@ -18,8 +18,8 @@ describe("admin «Слежка»", () => {
     const f = await farmTop(db, "RUB", 24);
     expect(f.rows[0]).toMatchObject({ id: bot, got: 9000, flag: true });
     expect(f.rows.find((r) => r.id === ppl[1])?.got).toBe(100); // the admin's grant does not count
-    expect(f.sources[0]).toMatchObject({ reason: "bandit", got: 9000 });
+    expect(f.sources[0]).toMatchObject({ reason: "bandit:win", got: 9000 });
     const one = await farmPlayer(db, bot, 24);
-    expect(one.rows[0]).toMatchObject({ key: "RUB", reason: "bandit", got: 9000 });
+    expect(one.rows[0]).toMatchObject({ key: "RUB", reason: "bandit:win", got: 9000 });
   });
 });

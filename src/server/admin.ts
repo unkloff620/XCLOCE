@@ -771,7 +771,7 @@ export async function farmTop(db: Db, key: (typeof FARM_KEYS)[number], hours = 2
   });
   // the biggest sources of it in the window (what it was farmed with)
   const by = await db.query<{ reason: string; got: string }>(
-    `SELECT split_part(l.reason, ':', 1) AS reason, SUM(l.delta) AS got FROM ledger l
+    `SELECT regexp_replace(l.reason, '^([^:]+(:[^:]+)?).*$', '\\1') AS reason, SUM(l.delta) AS got FROM ledger l
      WHERE ${filter} AND l.delta > 0 AND l.created_at > now() - make_interval(hours => $1) AND l.reason NOT LIKE 'admin%' GROUP BY 1 ORDER BY 2 DESC LIMIT 12`, [h]);
   return { rows: out, median, hours: h, sources: by.map((x) => ({ reason: x.reason, got: Number(x.got) })) };
 }
@@ -779,8 +779,9 @@ export async function farmTop(db: Db, key: (typeof FARM_KEYS)[number], hours = 2
 export async function farmPlayer(db: Db, pid: number, hours = 24) {
   const h = Math.min(168, Math.max(1, Math.round(hours)));
   const rows = await db.query<{ kind: string; key: string; reason: string; got: string; times: number }>(
-    `SELECT kind, key, split_part(reason, ':', 1) AS reason, SUM(delta) AS got, COUNT(*)::int AS times FROM ledger
+    `SELECT kind, key, regexp_replace(reason, '^([^:]+(:[^:]+)?).*$', '\\1') AS reason, SUM(delta) AS got, COUNT(*)::int AS times FROM ledger
      WHERE player_id=$1 AND delta > 0 AND kind IN ('currency','item') AND created_at > now() - make_interval(hours => $2)
      GROUP BY 1, 2, 3 ORDER BY 1, 2, 4 DESC`, [pid, h]);
-  return { rows: rows.map((r) => ({ kind: r.kind, key: r.key, reason: r.reason, got: Number(r.got), times: Number(r.times) })), hours: h };
+  const [p] = await db.query<{ display_name: string }>("SELECT display_name FROM players WHERE id=$1", [pid]);
+  return { name: p?.display_name, rows: rows.map((r) => ({ kind: r.kind, key: r.key, reason: r.reason, got: Number(r.got), times: Number(r.times) })), hours: h };
 }
