@@ -563,7 +563,7 @@ export async function pokerStand(ctx: Ctx) {
  *  the set all got — ZONK_BAG_DONE papirosы and teeth */
 export async function zonkBagOpen(ctx: Ctx, id: string) {
   const bag = ZONK_BAGS.find((b) => b.id === id);
-  if (!bag) throw new GameError("bad_request", "Нет такого сидора", 400);
+  if (!bag) throw new GameError("bad_request", "Нет такого мешочка", 400);
   if ((await itemQty(ctx.q, ctx.pid, ZONK_MATCHES)) < bag.price) throw new GameError("no_matches", `Нужно ${bag.price} спичек`);
   await takeItem(ctx, ZONK_MATCHES, bag.price, `zonk_bag:${bag.id}`);
   const set = TATTOO_SETS.find((s) => s.id === bag.set);

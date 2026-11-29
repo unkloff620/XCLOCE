@@ -455,9 +455,9 @@ function ZonkBags({ onClose }: { onClose: () => void }) {
       onTouchMove={(e) => { if (touch.current != null) setDrag(e.touches[0].clientX - touch.current); }}
       onTouchEnd={(e) => { const x0 = touch.current; touch.current = null; setDrag(0); if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); }}>
       <div className="fo-bags-head">
-        <button type="button" className="back-btn" onClick={onClose} aria-label="Назад">‹</button>
-        <b>{b.name}</b>
         <span className="fo-chip"><ItemArt id={ZONK_MATCHES} size={20} /><b className="num">{full(matches)}</b></span>
+        <b>{b.name}</b>
+        <button type="button" className="zbags-x" onClick={onClose} aria-label="Закрыть">×</button>
       </div>
       <div className="fo-bags-dots">{ZONK_BAGS.map((x, k) => <i key={x.id} className={k === i ? "on" : ""} />)}</div>
       <div className="fo-bags-stage">

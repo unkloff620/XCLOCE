@@ -200,8 +200,8 @@ export const ZONK_MATCHES = "matches";
 /** the zonk's bags (the user 2026-11-29): matches for a TATTOO_CHANCE of a piece of the bag's set not got yet; the set
  *  all got — ZONK_BAG_DONE papirosы and teeth each opening */
 export const ZONK_BAGS = [
-  { id: "kosti", name: "Сидор «Кости»", set: "zk-kosti", price: 1000, img: "/assets/zonk/bag-1.webp" },
-  { id: "chifir", name: "Сидор «Чифир»", set: "zk-chifir", price: 1500, img: "/assets/zonk/bag-2.webp" },
+  { id: "kosti", name: "Мешочек «Кости»", set: "zk-kosti", price: 1000, img: "/assets/zonk/bag-1.webp" },
+  { id: "chifir", name: "Мешочек «Чифир»", set: "zk-chifir", price: 1500, img: "/assets/zonk/bag-2.webp" },
 ] as const;
 export const ZONK_BAG_TATTOO_CHANCE = 0.3;
 /** every opening besides (the user 2026-11-29): authority, papirosы and нычки in these ranges */
