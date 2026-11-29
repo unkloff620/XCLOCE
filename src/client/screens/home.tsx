@@ -203,7 +203,7 @@ export function HomeScreen() {
               { key: "PAP", icon: <Icon name="PAP" size={40} />, name: CURRENCY_DEFS.PAP.name, hint: "Главная валюта: падают с боссов и с заданий в локациях. Комнаты, бизнес и многое другое." },
               { key: "TOOTH", icon: <Icon name="TOOTH" size={40} />, name: CURRENCY_DEFS.TOOTH.name, hint: "Падают с боссов. Для событий («Взлом») и обмена." },
               { key: "RUB", icon: <Icon name="RUB" size={40} />, name: CURRENCY_DEFS.RUB.name, hint: "Оружие в магазине, блэкджек, зонк, дуэли, автомат 777, колесо удачи." },
-              { key: "TOKEN", icon: <Icon name="TOKEN" size={40} />, name: CURRENCY_DEFS.TOKEN.name, hint: "Детали для крафта и «Ударить сейчас» без перезарядки." },
+              { key: "TOKEN", icon: <Icon name="TOKEN" size={40} />, name: CURRENCY_DEFS.TOKEN.name, hint: "Детали для крафта и удар крафтовым оружием без перезарядки." },
               { key: "GOLD", icon: <Icon name="GOLD" size={40} />, name: CURRENCY_DEFS.GOLD.name, hint: "Редкая валюта: покер, Тося, выкуп дня в календаре, ячейки сходняка." },
               { key: "xp", icon: <Icon name="xp" size={40} />, name: "Авторитет", hint: "Опыт за задания, боссов и бонусы. Полоса вверху — прогресс до следующего уровня." },
               { key: "en", icon: <Icon name="energy" size={40} />, name: "Энергия", hint: "Тратится на задания в локациях и сама восстанавливается. Нажми на неё, чтобы докупить." },

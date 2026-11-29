@@ -36,7 +36,7 @@ export const GUIDE: { currency: Currency; uses: GuideUse[] }[] = [
   {
     currency: "TOOTH",
     uses: [
-      { title: "Взлом", why: "Открыть замок ящика сразу", href: "/event/heist", when: "heist" },
+      { title: "События", why: "Ивенты слева в хате: за зубы там открывают сразу", href: "/" },
       { title: "Обменник", why: "Поменять на нужную валюту", href: "/exchange", when: "exchange" },
     ],
   },
@@ -44,7 +44,7 @@ export const GUIDE: { currency: Currency; uses: GuideUse[] }[] = [
     currency: "TOKEN",
     uses: [
       { title: "Детали у барыги", why: "Детали для крафта", href: "/craft" },
-      { title: "«Ударить сейчас»", why: "Удар по боссу без перезарядки", href: "/bosses" },
+      { title: "Удар без перезарядки", why: "В бою с боссом: крафтовым оружием можно ударить, пока оно перезаряжается", href: "/bosses" },
     ],
   },
   {
@@ -53,8 +53,8 @@ export const GUIDE: { currency: Currency; uses: GuideUse[] }[] = [
       { title: "Покер", why: "Раздачи после бесплатных: фишки и кейсы", href: "/yard" },
       { title: "Общак", why: "Подписка: каждый день награда и урон Иглы", href: "/" },
       { title: "Тося", why: "Пирожки с наградами", href: "/event/tosya", when: "tosya" },
-      { title: "Взлом", why: "Замки за слитки — награда ящика больше", href: "/event/heist", when: "heist" },
       { title: "Зарубы", why: "Пропустить задание", href: "/zarub" },
+      { title: "События", why: "Ивенты слева в хате: за слитки там награда больше", href: "/" },
       { title: "Сходняк", why: "Лишние ячейки в клане", href: "/clans" },
     ],
   },

@@ -35,7 +35,7 @@ export function GuideButton() {
     <>
       <button className={`menu-toggle ${glow ? "glow" : ""}`} onClick={() => { setOpen(true); setSeen(true); try { localStorage.setItem(SEEN, today()); } catch { /* blocked */ } }} aria-label="Путеводитель" title="Путеводитель: куда потратить и поддержка">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/assets/ui/guide.webp" alt="" draggable={false} style={{ objectFit: "contain" }} />
+        <img src="/assets/ui/guide.webp" alt="" draggable={false} width={40} height={40} style={{ width: 40, height: 40, objectFit: "contain" }} />
         {answers > 0 ? <span className="msg-count num">{answers}</span> : glow && <i className="side-dot" />}
       </button>
       {open && <GuideWindow onClose={() => setOpen(false)} startTab={answers > 0 ? "support" : "spend"} />}
@@ -58,6 +58,8 @@ function GuideWindow({ onClose, startTab }: { onClose: () => void; startTab: "sp
 
 function Spend({ onGo }: { onGo: () => void }) {
   const { state } = useGame();
+  // one currency open at a time (the first — the most piled up — at the start)
+  const [open, setOpen] = useState<string | null>(null);
   if (!state) return null;
   const on = {
     heist: !!state.heist?.on,
@@ -70,21 +72,25 @@ function Spend({ onGo }: { onGo: () => void }) {
     .sort((a, b) => b.have / PILE[b.currency] - a.have / PILE[a.currency]);
   return (
     <div className="guide-list">
-      {list.map((g) => (
-        <section key={g.currency} className={`guide-cur ${g.have >= PILE[g.currency] ? "piled" : ""}`}>
-          <header>
+      {list.map((g) => {
+        const shown = (open ?? list[0]?.currency) === g.currency;
+        return (
+        <section key={g.currency} className={`guide-cur ${g.have >= PILE[g.currency] ? "piled" : ""} ${shown ? "on" : ""}`}>
+          <button type="button" className="guide-head" onClick={() => setOpen(shown ? "" : g.currency)} aria-expanded={shown}>
             <Icon name={g.currency} size={26} />
             <b>{CURRENCY_DEFS[g.currency].name}</b>
             <span className="num">{full(g.have)}</span>
-          </header>
-          {g.uses.map((u) => (
+            <i aria-hidden="true">▾</i>
+          </button>
+          {shown && g.uses.map((u) => (
             <Link key={u.title} href={u.href} className="guide-use" onClick={onGo}>
               <span><b>{u.title}</b><small>{u.why}</small></span>
               <i aria-hidden="true">›</i>
             </Link>
           ))}
         </section>
-      ))}
+        );
+      })}
     </div>
   );
 }
