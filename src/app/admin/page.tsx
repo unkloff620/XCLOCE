@@ -144,11 +144,11 @@ type View =
   | { tab: "combo" }
   | { tab: "support" };
 type LiveSub = "works" | "news" | "tosya" | "bosses" | "events" | "exchange" | "fortune" | "raids";
-type StatsSub = "funnel" | "items" | "actions";
+type StatsSub = "funnel" | "items" | "actions" | "watch" | "farm";
 const LIVE: [LiveSub, string, string][] = [
   ["works", "🛠", "Тех. работы"], ["news", "📣", "Рассылка"], ["tosya", "🥟", "Тося"], ["bosses", "👹", "Боссы"], ["events", "🎉", "События"], ["exchange", "💱", "Обменник"], ["fortune", "🎡", "Колесо удачи"], ["raids", "🚩", "Захват"],
 ];
-const STATS: [StatsSub, string, string][] = [["funnel", "🧭", "Воронка новичков"], ["items", "📦", "Предметы у игроков"], ["actions", "⚡", "Действия за 24 ч"]];
+const STATS: [StatsSub, string, string][] = [["funnel", "🧭", "Воронка новичков"], ["items", "📦", "Предметы у игроков"], ["actions", "⚡", "Действия за 24 ч"], ["watch", "🕵️", "Слежка: активность"], ["farm", "🌾", "Слежка: фарм"]];
 const NAV: [View["tab"], string, string][] = [["dash", "📊", "Обзор"], ["live", "🎮", "Игра"], ["players", "👥", "Игроки"], ["stats", "📈", "Аналитика"], ["log", "📜", "Журнал"], ["costs", "💸", "Расходы"], ["combo", "🥊", "Комбо"], ["support", "✉️", "Поддержка"]];
 
 function parseHash(): View {
@@ -660,7 +660,9 @@ function Stats({ sub }: { sub: StatsSub }) {
     <>
       <SubTabs items={STATS} value={sub} href={(k) => `#stats/${k}`} />
       {sub === "funnel" && <Funnel />}
-      {sub !== "funnel" && <DashTables sub={sub} />}
+      {sub === "watch" && <Watch />}
+      {sub === "farm" && <Farm />}
+      {(sub === "items" || sub === "actions") && <DashTables sub={sub} />}
     </>
   );
 }
@@ -2002,6 +2004,80 @@ function ExchangeEvent() {
           </div>
         </form>
       )}
+    </Box>
+  );
+}
+
+// ---------------- «Слежка» (the user 2026-11-29): bots and too-fast farming ----------------
+type WatchRow = Row & { id: number; actions: number; hours: number; run: number; strip: string; flag: boolean; banned: boolean };
+function Watch() {
+  const { data, err, reload } = useLoad(() => admin<{ rows: WatchRow[]; limits: { many: number; run: number } }>("watch"), []);
+  return (
+    <Box title="🕵️ Активность за 24 часа" right={<button className="adm-btn" onClick={reload}>Обновить</button>}>
+      <p className="muted tiny">
+        Человек спит. 🚩 — играл {data?.limits.many ?? 18}+ часов из 24 или {data?.limits.run ?? 12}+ часов подряд без перерыва: так играют боты.
+        Полоска — 24 часа (слева сутки назад, справа сейчас), закрашены часы, когда игрок что-то делал.
+      </p>
+      <Err e={err} />
+      <Table rows={data?.rows ?? []} empty={data ? "Никто не играл" : "Загрузка…"} cols={[
+        ["", (r) => (r.flag ? <span title="похоже на бота">🚩</span> : "")],
+        ["Игрок", (r) => <><PlayerLink r={r} />{r.banned ? <span className="tag bad">бан</span> : null}</>],
+        ["Часов из 24", (r) => <b className={r.flag ? "bad" : undefined}>{fmt(r.hours)}</b>, "r"],
+        ["Подряд", (r) => fmt(r.run), "r"],
+        ["Действий", (r) => <a href={actionsHref({ player: Number(r.id), since: 24 })}>{fmt(r.actions)}</a>, "r"],
+        ["Сутки", (r) => <span className="adm-strip">{String(r.strip).split("").map((c, i) => <i key={i} className={c === "1" ? "on" : ""} />)}</span>],
+      ]} />
+    </Box>
+  );
+}
+const FARM_NAMES: [string, string][] = [["RUB", "Рубли"], ["PAP", "Папиросы"], ["TOOTH", "Зубы"], ["TOKEN", "Жетоны"], ["GOLD", "Слитки"], ["weapons", "Оружие"], ["parts", "Детали"]];
+type FarmRow = Row & { id: number; got: number; times: number; perHour: number; flag: boolean; banned: boolean };
+function Farm() {
+  const [key, setKey] = useState("RUB");
+  const [hours, setHours] = useState(24);
+  const [open, setOpen] = useState<number | null>(null);
+  const { data, err } = useLoad(() => admin<{ rows: FarmRow[]; median: number; hours: number; sources: { reason: string; got: number }[] }>("farm", { key, hours }), [key, hours]);
+  return (
+    <>
+      <Box title="🌾 Топ по фарму" right={
+        <select className="adm-in" value={hours} onChange={(e) => setHours(Number(e.target.value))}>
+          <option value={1}>за 1 час</option><option value={6}>за 6 часов</option><option value={24}>за 24 часа</option><option value={72}>за 3 дня</option><option value={168}>за неделю</option>
+        </select>}>
+        <div className="row" style={{ gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
+          {FARM_NAMES.map(([k, n]) => <button key={k} className={`adm-btn ${key === k ? "on" : ""}`} onClick={() => setKey(k)}>{n}</button>)}
+        </div>
+        <p className="muted tiny">Сколько пришло игроку (без выдачи из админки). 🚩 — в 5+ раз больше обычного (медиана: {data ? fmt(data.median) : "…"}). Нажми на игрока справа — всё, что он нафармил и откуда.</p>
+        <Err e={err} />
+        <Table rows={data?.rows ?? []} empty={data ? "Никто не получал" : "Загрузка…"} cols={[
+          ["#", (r) => fmt(((data?.rows as Row[] | undefined)?.indexOf(r) ?? 0) + 1)],
+          ["", (r) => (r.flag ? <span title="слишком быстро">🚩</span> : "")],
+          ["Игрок", (r) => <><PlayerLink r={r} />{r.banned ? <span className="tag bad">бан</span> : null}</>],
+          ["Получил", (r) => <b className={r.flag ? "bad" : undefined}>{fmt(r.got)}</b>, "r"],
+          ["Раз", (r) => fmt(r.times), "r"],
+          ["В час", (r) => fmt(r.perHour), "r"],
+          ["", (r) => <button className="adm-btn" onClick={() => setOpen(open === Number(r.id) ? null : Number(r.id))}>{open === Number(r.id) ? "Скрыть" : "Всё"}</button>],
+        ]} />
+      </Box>
+      {open !== null && <FarmPlayer id={open} hours={hours} />}
+      {!!data?.sources.length && (
+        <Box title="Откуда это пришло (все игроки)">
+          <Table rows={data.sources as unknown as Row[]} cols={[["Источник", (r) => String(r.reason)], ["Всего", (r) => fmt(r.got), "r"]]} />
+        </Box>
+      )}
+    </>
+  );
+}
+function FarmPlayer({ id, hours }: { id: number; hours: number }) {
+  const { data, err } = useLoad(() => admin<{ rows: Row[] }>("farm_player", { id, hours }), [id, hours]);
+  return (
+    <Box title={<>Всё, что нафармил <a href={`#player/${id}`}>игрок #{id}</a></>}>
+      <Err e={err} />
+      <Table rows={data?.rows ?? []} empty={data ? "Ничего" : "Загрузка…"} cols={[
+        ["Что", (r) => (r.kind === "item" ? <span className="row" style={{ gap: 6 }}><ItemArt id={String(r.key)} size={22} />{itemById(String(r.key))?.name ?? String(r.key)}</span> : String(r.key))],
+        ["Откуда", (r) => String(r.reason)],
+        ["Сколько", (r) => fmt(r.got), "r"],
+        ["Раз", (r) => fmt(r.times), "r"],
+      ]} />
     </Box>
   );
 }

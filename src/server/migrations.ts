@@ -2023,4 +2023,9 @@ ON CONFLICT (player_id, item_id) DO UPDATE SET qty = GREATEST(inventory.qty, 1);
     id: "v2-159-hit-damage-bigint",
     sql: `ALTER TABLE boss_hits ALTER COLUMN damage TYPE BIGINT;`,
   },
+  {
+    // the admin's «Слежка»: the last 24 hours of the ledger by time
+    id: "v2-160-ledger-at",
+    sql: `CREATE INDEX IF NOT EXISTS ledger_at ON ledger (created_at);`,
+  },
 ];

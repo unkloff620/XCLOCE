@@ -718,3 +718,69 @@ export async function funnel(db: Db, days = 30) {
     steps, lastBeforeQuit: last.map((x) => ({ type: x.type, n: Number(x.n) })),
   };
 }
+
+/*
+ * «Слежка» (the user 2026-11-29): who plays like a script — the activity of the last 24 hours by hours (a person sleeps:
+ * 18+ hours a day or 12+ hours in a row without a gap look like a bot) — and who farms too fast: the top of what came in
+ * over the last 24 hours, per resource, with a flag on those far above the usual.
+ */
+const WATCH_HOURS = { many: 18, run: 12 };
+export async function watchActivity(db: Db) {
+  const rows = await db.query<{ id: number; display_name: string; username: string | null; photo_url: string | null; banned: boolean; actions: number; hours: number[] }>(
+    `SELECT p.id, p.display_name, p.username, p.photo_url, p.banned_at IS NOT NULL AS banned, COUNT(*)::int AS actions,
+       ARRAY_AGG(DISTINCT FLOOR(EXTRACT(EPOCH FROM now() - a.at) / 3600)::int) AS hours
+     FROM action_log a JOIN players p ON p.id = a.player_id
+     WHERE a.ok AND a.at > now() - interval '24 hours'
+     GROUP BY p.id, p.display_name, p.username, p.photo_url, p.banned_at`);
+  const out = rows.map((r) => {
+    const hs = [...new Set((r.hours ?? []).map(Number))].filter((h) => h >= 0 && h < 24).sort((a, b) => a - b);
+    // the longest run of hours in a row with something done
+    let run = 0, best = 0, prev = -2;
+    for (const h of hs) { run = h === prev + 1 ? run + 1 : 1; best = Math.max(best, run); prev = h; }
+    // the 24 hours as a strip, the oldest first: 1 — something done in that hour
+    const strip = Array.from({ length: 24 }, (_, i) => (hs.includes(23 - i) ? 1 : 0)).join("");
+    return { id: Number(r.id), display_name: r.display_name, username: r.username, photo_url: r.photo_url, banned: r.banned, actions: Number(r.actions), hours: hs.length, run: best, strip,
+      flag: hs.length >= WATCH_HOURS.many || best >= WATCH_HOURS.run };
+  });
+  out.sort((a, b) => Number(b.flag) - Number(a.flag) || b.hours - a.hours || b.run - a.run || b.actions - a.actions);
+  return { rows: out.slice(0, 100), limits: WATCH_HOURS };
+}
+
+/** the resources of the farm top: the currencies, then the weapons and the craft parts all together */
+export const FARM_KEYS = ["RUB", "PAP", "TOOTH", "TOKEN", "GOLD", "weapons", "parts"] as const;
+export async function farmTop(db: Db, key: (typeof FARM_KEYS)[number], hours = 24) {
+  const h = Math.min(168, Math.max(1, Math.round(hours)));
+  const filter = key === "weapons" ? `l.kind='item' AND l.key IN ('keyboard','gpu','rug-pull-gun')`
+    : key === "parts" ? `l.kind='item' AND l.key LIKE 'part-%'`
+    : `l.kind='currency' AND l.key = '${key}'`;
+  const rows = await db.query<{ id: number; display_name: string; username: string | null; photo_url: string | null; banned: boolean; got: string; times: number; first_at: Date; last_at: Date }>(
+    `SELECT p.id, p.display_name, p.username, p.photo_url, p.banned_at IS NOT NULL AS banned, SUM(l.delta) AS got, COUNT(*)::int AS times,
+       MIN(l.created_at) AS first_at, MAX(l.created_at) AS last_at
+     FROM ledger l JOIN players p ON p.id = l.player_id
+     WHERE ${filter} AND l.delta > 0 AND l.created_at > now() - make_interval(hours => $1)
+       AND l.reason NOT LIKE 'admin%'
+     GROUP BY p.id, p.display_name, p.username, p.photo_url, p.banned_at ORDER BY SUM(l.delta) DESC LIMIT 100`, [h]);
+  const got = rows.map((r) => Number(r.got)).sort((a, b) => a - b);
+  // «far above the usual»: 5× the median of those who got any (and not a tiny amount), the top 3 % at least
+  const median = got.length ? got[Math.floor(got.length / 2)] : 0;
+  const out = rows.map((r) => {
+    const g = Number(r.got);
+    const span = Math.max(1, (new Date(r.last_at).getTime() - new Date(r.first_at).getTime()) / 3_600_000);
+    return { id: Number(r.id), display_name: r.display_name, username: r.username, photo_url: r.photo_url, banned: r.banned, got: g, times: Number(r.times), perHour: Math.round(g / span),
+      flag: got.length >= 5 && g >= median * 5 && g > 0 };
+  });
+  // the biggest sources of it in the window (what it was farmed with)
+  const by = await db.query<{ reason: string; got: string }>(
+    `SELECT split_part(l.reason, ':', 1) AS reason, SUM(l.delta) AS got FROM ledger l
+     WHERE ${filter} AND l.delta > 0 AND l.created_at > now() - make_interval(hours => $1) AND l.reason NOT LIKE 'admin%' GROUP BY 1 ORDER BY 2 DESC LIMIT 12`, [h]);
+  return { rows: out, median, hours: h, sources: by.map((x) => ({ reason: x.reason, got: Number(x.got) })) };
+}
+/** one player's whole take of the window: every resource that came in, and from where */
+export async function farmPlayer(db: Db, pid: number, hours = 24) {
+  const h = Math.min(168, Math.max(1, Math.round(hours)));
+  const rows = await db.query<{ kind: string; key: string; reason: string; got: string; times: number }>(
+    `SELECT kind, key, split_part(reason, ':', 1) AS reason, SUM(delta) AS got, COUNT(*)::int AS times FROM ledger
+     WHERE player_id=$1 AND delta > 0 AND kind IN ('currency','item') AND created_at > now() - make_interval(hours => $2)
+     GROUP BY 1, 2, 3 ORDER BY 1, 2, 4 DESC`, [pid, h]);
+  return { rows: rows.map((r) => ({ kind: r.kind, key: r.key, reason: r.reason, got: Number(r.got), times: Number(r.times) })), hours: h };
+}

@@ -6,7 +6,7 @@ import { costs, costsSave } from "../../../server/costs.ts";
 import { combosAdmin } from "../../../server/systems/combo.ts";
 import { supportAdmin, supportReply } from "../../../server/systems/support.ts";
 
-const OPS = ["me", "dashboard", "players", "player", "actions", "admin_log", "edit", "events", "event_save", "event_delete", "exchange_schedule", "exchange_schedule_save", "event_bosses", "event_boss_set", "boss_limit_reset_all", "maintenance", "maintenance_set", "fortune", "fortune_set", "monthly", "monthly_set", "raids", "raids_set", "combos", "tosya", "tosya_set", "broadcast", "funnel", "costs", "costs_save", "support", "support_reply", "wipe_preview", "wipe"] as const;
+const OPS = ["me", "dashboard", "players", "player", "actions", "admin_log", "edit", "events", "event_save", "event_delete", "exchange_schedule", "exchange_schedule_save", "event_bosses", "event_boss_set", "boss_limit_reset_all", "maintenance", "maintenance_set", "fortune", "fortune_set", "monthly", "monthly_set", "raids", "raids_set", "combos", "tosya", "tosya_set", "broadcast", "funnel", "costs", "costs_save", "support", "support_reply", "wipe_preview", "wipe", "watch", "farm", "farm_player"] as const;
 const optNum = (v: unknown) => (v === undefined || v === null || v === "" ? undefined : num(v, "number"));
 const optStr = (v: unknown) => (typeof v === "string" && v ? v.slice(0, 100) : undefined);
 
@@ -33,6 +33,9 @@ export const POST = adminRoute("admin", async ({ db, body, adminTg }) => {
     case "support_reply": return supportReply(db, adminTg, num(body.id, "id"), body.text);
     case "costs_save": return costsSave(db, body.costs);
     case "funnel": return admin.funnel(db, optNum(body.days) ?? 30);
+    case "watch": return admin.watchActivity(db);
+    case "farm": return admin.farmTop(db, oneOf(body.key ?? "RUB", admin.FARM_KEYS, "key"), optNum(body.hours) ?? 24);
+    case "farm_player": return admin.farmPlayer(db, num(body.id, "id"), optNum(body.hours) ?? 24);
     case "broadcast": return admin.broadcast(db, adminTg, body.text, body.test === true);
     case "tosya": return admin.tosya(db);
     case "tosya_set": return admin.tosyaSet(db, body.mode);

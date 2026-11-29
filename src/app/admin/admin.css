@@ -243,3 +243,8 @@ a.adm-stat.link:hover { border-color: #4b6bff; background: var(--a-panel2); }
 
 /* «Нет приложения? Войти по номеру» on a phone: a plain text link */
 .adm-link { background: none; border: 0; padding: 6px; text-decoration: underline; cursor: pointer; color: inherit; }
+/* «Слежка»: the 24 hours as a strip; the chosen resource */
+.adm-strip { display: inline-flex; gap: 1px; }
+.adm-strip i { width: 5px; height: 14px; border-radius: 1px; background: rgba(127, 127, 127, 0.25); }
+.adm-strip i.on { background: #2c5cff; }
+.adm-btn.on { background: #f0b429; color: #1a1205; }
