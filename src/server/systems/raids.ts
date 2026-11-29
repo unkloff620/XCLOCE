@@ -121,6 +121,8 @@ export async function raidsView(q: Queryable, pid: number, now = Date.now()) {
         done: c?.raid_camp === y.id && campIsDone,
         target: c?.raid_camp === y.id && !campIsDone ? t?.id ?? null : null,
         influence: Number(rate.find((r) => Number(r.clan_id) === clanId)?.influence ?? 0),
+        // the clan holding the camp's main building: it has taken the whole camp (the card's right corner)
+        owner: (() => { const m = y.buildings.find((b) => isMain(b.id)); const hd = m ? h.get(m.id) : undefined; return hd ? clanOf(Number(hd.clan_id)) : null; })(),
         leader: rate[0] ? { id: Number(rate[0].clan_id), name: rate[0].name, tag: rate[0].tag, emblem: rate[0].emblem, color: rate[0].color, influence: Number(rate[0].influence) } : null,
         rating: rate.slice(0, 10).map((r) => ({ id: Number(r.clan_id), name: r.name, tag: r.tag, emblem: r.emblem, color: r.color, influence: Number(r.influence) })),
         buildings: y.buildings.map((b) => {

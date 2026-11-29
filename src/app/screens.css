@@ -6236,12 +6236,12 @@ html.eco .hs-page::after, html.eco .hs-page::before { animation: none; }
 .rd-sub { font-size: 12px; color: #5a4630; }
 .rd-go { margin-top: 6px; min-width: 60%; text-align: center; }
 .rd-closed { margin-top: 6px; font-size: 12px; font-weight: 700; color: #8a2a1a; }
-.rd-h { margin-top: 14px; font-family: var(--font-hand), cursive; font-size: 18px; color: #1f3a8a; }
+.rd-h { margin-top: 2px; font-family: var(--font-hand), cursive; font-size: 9px; color: #1f3a8a; } /* rewards higher, half the size (the user 2026-11-29) */
 /* the coffee stain in the lower left corner of the card: the logo of the clan with the most influence in the yard */
 .rd-leader { position: absolute; z-index: 2; left: 5.3%; top: 74%; width: 20%; aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
   pointer-events: auto; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)); }
 .rd-leader-n { font-size: 11px; font-weight: 400; letter-spacing: 1px; color: #3a2410; }
-.rd-rewards { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; font-size: 11px; font-weight: 700; color: #3a2a14; }
+.rd-rewards { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; font-size: 11px; font-weight: 700; color: #3a2a14; }
 .rd-rewards > span { display: flex; flex-direction: column; align-items: center; gap: 1px; }
 /* the yard from above: the ground picture covering the screen, the buildings on it (in % of the picture) */
 .rd-scene { position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); aspect-ratio: 1024 / 1536; min-width: 100%; }
@@ -6671,7 +6671,7 @@ html.eco .hs-page::after, html.eco .hs-page::before { animation: none; }
   color: var(--gold); font-weight: 800; font-size: 14px; width: fit-content; display: flex; align-items: center; gap: 4px; }
 .rd-clan-xp b { color: #fff; margin-left: 4px; font-size: 16px; }
 .rd-times { position: absolute; right: 8px; top: 8px; padding: 2px 8px; border-radius: 999px; background: rgba(0, 0, 0, 0.65); color: var(--gold); font-size: 12px; font-weight: 800; }
-.rd-rewards b { display: block; color: #1a0f05; font-size: 14px; font-weight: 500; }
+.rd-rewards b { display: block; color: #1a0f05; font-size: 7px; font-weight: 500; }
 .rd-rew-note { display: block; margin-top: 2px; font-size: 10.5px; line-height: 1.25; color: #5a4128; text-align: center; padding: 0 10px; }
 
 /* ── «Календарь»: the month on a sheet of paper, today's делюга under it, the rewards on wooden planks ── */
@@ -8841,3 +8841,6 @@ html.eco .rig-flask-bub { animation-iteration-count: 1; }
 .wboost-col .wboost { flex-direction: column; text-align: center; gap: 6px; padding: 8px 6px; }
 .wboost-col .wboost-t { align-items: center; }
 .wboost-col .wboost .btn { min-width: 84px; }
+
+/* the clan holding the whole camp: the right coffee stain (the most influence — the left one) */
+.rd-owner { left: auto; right: 5.3%; }

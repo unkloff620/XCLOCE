@@ -61,7 +61,7 @@ interface RaidsView {
   claims: Claim[];
   yards: { id: string; open: boolean; needLevel: number; done: boolean; target: string | null; buildings: CampBuilding[];
     /** my clan's influence here; the clan with the most of it; the rating */
-    influence: number; leader: (ClanMark & { influence: number }) | null; rating: (ClanMark & { influence: number })[] }[];
+    influence: number; owner: ClanMark | null; leader: (ClanMark & { influence: number }) | null; rating: (ClanMark & { influence: number })[] }[];
   fight: { id: number; building: string; mode: RaidMode; hp: number; hpMax: number; hits: number; endsAt: number | null; top?: { playerId: number; name: string; damage: number }[] } | null;
   /** my flags of the yards 1…5 */
   flags?: number[];
@@ -159,6 +159,13 @@ export function RaidsScreen() {
               <span className="rd-leader-n">{yv.leader.tag.slice(0, 4).toUpperCase()}</span>
             </span>
           )}
+          {/* the other coffee stain, on the right: the clan that holds the whole camp now (its main building) */}
+          {yv?.owner && (
+            <span className="rd-leader rd-owner" title={`Лагерь держит: ${yv.owner.name}`}>
+              <Emblem emblem={yv.owner.emblem} color={yv.owner.color} size={44} />
+              <span className="rd-leader-n">{yv.owner.tag.slice(0, 4).toUpperCase()}</span>
+            </span>
+          )}
           <div className="rd-body">
             <span className="rd-kicker">лагерь №{y.n}</span>
             <b className="rd-name">{y.name}</b>
@@ -222,9 +229,9 @@ function YardRewards({ y }: { y: (typeof RAID_YARDS)[number] }) {
   const fmt = (n: number) => n.toLocaleString("ru-RU");
   return (
     <div className="rd-rewards">
-      <span title="Влияние двора"><Icon name="influence" size={30} /><b className="num">+{fmt(t.influence)}</b></span>
-      <span title="Опыт клана"><Icon name="clan-xp" size={30} /><b className="num">+{fmt(t.clanXp)}</b></span>
-      <span title={`Флаги ${"★".repeat(y.n)}`}><ItemArt id={flagId(y.n)} size={30} /><b className="num">+{fmt(t.flags)}</b></span>
+      <span title="Влияние двора"><Icon name="influence" size={15} /><b className="num">+{fmt(t.influence)}</b></span>
+      <span title="Опыт клана"><Icon name="clan-xp" size={15} /><b className="num">+{fmt(t.clanXp)}</b></span>
+      <span title={`Флаги ${"★".repeat(y.n)}`}><ItemArt id={flagId(y.n)} size={15} /><b className="num">+{fmt(t.flags)}</b></span>
     </div>
   );
 }
