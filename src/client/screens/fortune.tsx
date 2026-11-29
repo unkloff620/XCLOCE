@@ -400,7 +400,7 @@ function Bags({ keycaps, onClose }: { keycaps: number; onClose: () => void }) {
               <span title="Авторитет"><Icon name="xp" size={26} /></span>
               <span title="Рубли"><Icon name="RUB" size={26} /></span>
               
-              <span title="Нычки"><Icon name="chest" size={26} /></span>
+              <span title="Нычки"><Icon name="nychki" size={26} /></span>
               {set && (
                 <span className="tat" title={`Наколка сета «${set.name}» — ${Math.round(BAG_TATTOO_CHANCE * 100)}%`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}

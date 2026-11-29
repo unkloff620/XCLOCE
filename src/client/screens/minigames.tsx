@@ -472,7 +472,7 @@ function ZonkBags({ onClose }: { onClose: () => void }) {
             <div className="fo-bags-can" aria-label="Что может выпасть">
               <span title="Авторитет"><Icon name="xp" size={26} /></span>
               <span title="Папиросы"><Icon name="PAP" size={26} /></span>
-              <span title="Нычки"><Icon name="chest" size={26} /></span>
+              <span title="Нычки"><Icon name="nychki" size={26} /></span>
               {set && (
                 <span className="tat" title={`Наколка сета «${set.name}» — ${Math.round(ZONK_BAG_TATTOO_CHANCE * 100)}%`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1190,7 +1190,7 @@ function PokerCases({ onClose, stickers, onOpened }: { onClose: () => void; stic
                 <span title="Авторитет"><Icon name="xp" size={26} /></span>
                 <span title="Рубли"><Icon name="RUB" size={26} /></span>
                 <span title="Слитки"><Icon name="GOLD" size={26} /></span>
-                <span title="Нычки"><Icon name="chest" size={26} /></span>
+                <span title="Нычки"><Icon name="nychki" size={26} /></span>
                 {set && (
                   <span className="tat" title={`Наколка сета «${set.name}» — ${Math.round(POKER_CASE_TATTOO * 100)}%`}>
                     <DropKind kind="tattoo" size={28} />
