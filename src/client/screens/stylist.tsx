@@ -13,7 +13,7 @@ import { sfx } from "../sound.ts";
 import { HeadArt, type RigEdit } from "../art/rig.tsx";
 import { ART_VER } from "../preload.ts";
 import { TATTOO_SETS, setBonusText, setBonusList, partBonus, TATTOO_ZONE_NAME, tattooSource, oneTattooPerZone, tattooZone } from "../../content/tattoos.ts";
-import { bossById, unlockBossOf } from "../../content/bosses.ts";
+import { BOSSES, bossById, unlockBossOf } from "../../content/bosses.ts";
 import { OFFERS } from "../../content/shop.ts";
 import { money } from "../format.ts";
 
@@ -39,9 +39,8 @@ export interface StyleDraft {
 export const BARE_HIDES: string[] = ["HEAD", "ACCESSORY", "SHIRT", "PANTS", "SHOES"];
 
 const CLOTHES: Slot[] = ["HEAD", "FACE", "MOUTH", "TEETH", "ACCESSORY", "SHIRT", "PANTS", "SHOES", "HAND", "SPECIAL"];
-const ITEM_PART: Record<string, string> = { HEAD: "Голова", FACE: "Лицо", MOUTH: "Рот", TEETH: "Зубы", ACCESSORY: "Аксессуар", SHIRT: "Верх", PANTS: "Низ", SHOES: "Обувь", HAND: "Кисть", SPECIAL: "На плечо" };
-/** the slot buttons: a picture (public/assets/ui/slot-*.webp) and a short word under it */
-const SLOT_ICON: Record<string, string> = { MOUTH: "slot-mouth", TEETH: "slot-teeth", HEAD: "slot-head", ACCESSORY: "slot-accessory", SHIRT: "slot-shirt", PANTS: "slot-pants", SHOES: "slot-shoes" };
+/** the slots that share one place on the hero (the mouth: a cigarette and the teeth; the shoulder: the top and the raven) — a small switch over their things */
+const SHARED: Partial<Record<Slot, Slot[]>> = { MOUTH: ["MOUTH", "TEETH"], TEETH: ["MOUTH", "TEETH"], SHIRT: ["SHIRT", "SPECIAL"], SPECIAL: ["SHIRT", "SPECIAL"] };
 const SHORT_PART: Record<string, string> = { HEAD: "Голова", FACE: "Лицо", MOUTH: "Рот", TEETH: "Зубы", ACCESSORY: "Шея", SHIRT: "Верх", PANTS: "Низ", SHOES: "Обувь", HAND: "Кисть", SPECIAL: "Плечо" };
 // «левое / правое» — as seen on the screen
 
@@ -86,7 +85,7 @@ export function Stylist({ draft, setDraft, onClose, focus, setFocus, onRoom }: {
   const slot = mode === "items" && part && (CLOTHES as string[]).includes(part) ? (part as Slot) : null;
   const items = slot ? ITEMS.filter((i) => i.slot === slot && owned.has(i.id)) : [];
   // the rest of the slot's things: sold in the shop (a boss's thing — once it dropped) with a price, the others locked
-  const others = slot ? ITEMS.filter((i) => i.slot === slot && !owned.has(i.id) && !i.weapon).map((d) => {
+  const info = (d: (typeof ITEMS)[number]) => {
     const offer = OFFERS.find((o) => o.section === "clothing" && o.give.item === d.id && !o.give.energy);
     const boss = unlockBossOf(d.id);
     const open = !!offer && (!boss || !!state.unlocks?.includes(d.id));
@@ -94,14 +93,19 @@ export function Stylist({ draft, setDraft, onClose, focus, setFocus, onRoom }: {
     const bossName = boss?.name ?? /^Победа:\s*([^(]+)/.exec(from.find((x) => x.startsWith("Победа")) ?? "")?.[1]?.trim();
     const why = bossName ? `с босса ${bossName}` : from.some((x) => x.includes("Ящик")) ? "из Ящика ништяков" : from[0]?.toLowerCase() ?? "скоро";
     return { d, offer: open ? offer! : null, why };
-  }).sort((a, b) => Number(!!b.offer) - Number(!!a.offer)) : [];
+  };
+  const others = slot ? ITEMS.filter((i) => i.slot === slot && !owned.has(i.id) && !i.weapon).map(info).sort((a, b) => Number(!!b.offer) - Number(!!a.offer)) : [];
+  // the set of the thing worn in the chosen slot (a boss's things): the panel over the list shows the rest of it
+  const setBoss = slot && draft.worn[slot] ? BOSSES.find((b) => b.wear?.items.includes(draft.worn[slot]!)) ?? null : null;
+  const setItems = setBoss ? setBoss.wear!.items.map((id) => ITEMS.find((i) => i.id === id)).filter((i): i is (typeof ITEMS)[number] => !!i?.slot && (CLOTHES as string[]).includes(i.slot)) : [];
   const now = state.look.equipped;
   const lookChanged = JSON.stringify(draft.look) !== JSON.stringify(state.look.body);
   // a thing only tried on (not bought) is not saved: that slot keeps what is worn now
   const slotsChanged = CLOTHES.filter((s) => (draft.worn[s] ?? null) !== (now[s] ?? null) && (!draft.worn[s] || owned.has(draft.worn[s]!)));
   const changed = lookChanged || slotsChanged.length > 0;
 
-  const wear = (id: string | null) => {
+  const wear = (id: string | null, to: Slot | null = slot) => {
+    const slot = to;
     if (!slot) return;
     haptic.tap();
     if (!id || owned.has(id)) setTrying(null);
@@ -118,7 +122,7 @@ export function Stylist({ draft, setDraft, onClose, focus, setFocus, onRoom }: {
   };
   const tryOrBuy = async (id: string, offerId: string) => {
     if (trying !== id) {
-      wear(id);
+      wear(id, ITEMS.find((i) => i.id === id)?.slot ?? slot);
       setTrying(id);
       return;
     }
@@ -266,9 +270,38 @@ export function Stylist({ draft, setDraft, onClose, focus, setFocus, onRoom }: {
     body = <div className="sty-hint">Нажми на персонажа — выбери, что изменить</div>;
   } else if (slot) {
     // the thing tried on (not owned): its name and «Купить» (or where it comes from)
-    const tried = trying && !owned.has(trying) && draft.worn[slot] === trying ? others.find((x) => x.d.id === trying) ?? null : null;
+    const tryDef = trying && !owned.has(trying) ? ITEMS.find((i) => i.id === trying) : undefined;
+    const tried = tryDef?.slot && draft.worn[tryDef.slot] === trying ? info(tryDef) : null;
+    const shared = SHARED[slot];
     body = (
       <>
+      {setBoss && setItems.length > 1 && (
+        // the rest of the worn thing's set: slides out over the list
+        <div className="sty-set" key={setBoss.id}>
+          <b className="sty-set-name">{setBoss.name} <span className="num">{setItems.filter((i) => owned.has(i.id)).length}/{setItems.length}</span></b>
+          <div className="sty-set-row">
+            {setItems.map((d) => {
+              const on = draft.worn[d.slot!] === d.id;
+              const have = owned.has(d.id);
+              const x = have ? null : info(d);
+              return (
+                <button key={d.id} type="button" data-nosfx className={`sty-set-item rar-${d.rarity} ${on ? "on" : ""} ${have ? "" : "locked"}`} title={have ? d.name : `${d.name}: ${x!.offer ? "примерить" : x!.why}`}
+                  onClick={() => { if (have) wear(on ? null : d.id, d.slot!); else if (x!.offer) void tryOrBuy(d.id, x!.offer.id); else { wear(d.id, d.slot!); setTrying(d.id); } }}>
+                  <ItemArt id={d.id} size={34} />
+                  {!have && <img className="ink-chain" src="/assets/ui/chain-lock.webp" alt="" draggable={false} />}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+      {shared && (
+        <div className="sty-shared">
+          {shared.map((x) => (
+            <button key={x} type="button" className={`btn sm ${x === slot ? "gold" : ""}`} onClick={() => { haptic.tap(); setFocus({ ...focus, mode: "items", part: x }); }}>{SHORT_PART[x]}</button>
+          ))}
+        </div>
+      )}
       {tried && (
         <div className="sty-trybar">
           <ItemArt id={tried.d.id} size={30} />
@@ -359,24 +392,6 @@ export function Stylist({ draft, setDraft, onClose, focus, setFocus, onRoom }: {
       <button type="button" className="sty-big ok" disabled={!changed || saving || !!busy} onClick={save} aria-label={changed ? "Сохранить" : "Без изменений"} title={changed ? "Сохранить" : "Без изменений"}><img src="/assets/ui/btn-ok.webp" alt="" draggable={false} /></button>
       {/* eslint-enable @next/next/no-img-element */}
       <div className="sty-body">
-        {mode === "items" ? (
-          // the clothes slots as buttons too: a tap on the character is not the only way to find a thing
-          <div className="sty-slots" role="tablist">
-            {CLOTHES.map((s) => {
-              const n = ITEMS.filter((i) => i.slot === s && owned.has(i.id)).length;
-              return (
-                <button key={s} type="button" role="tab" aria-selected={part === s} aria-label={ITEM_PART[s]} title={ITEM_PART[s]} className={`sty-slot ${part === s ? "on" : ""}`} onClick={() => { haptic.tap(); setFocus({ ...focus, mode: "items", part: s }); }}>
-                  {/* the same slot pictures as the shop's filter row; the hand has none — a hand thing stands for it */}
-                  {SLOT_ICON[s]
-                    ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={`/assets/ui/${SLOT_ICON[s]}.webp`} alt="" draggable={false} />
-                    : <ItemArt id={s === "FACE" ? "laser-eyes" : s === "SPECIAL" ? "raven" : "hand-drum"} size={30} />}
-                  <small>{SHORT_PART[s]}</small>
-                  {n > 0 && <i className="num">{n}</i>}
-                </button>
-              );
-            })}
-          </div>
-        ) : null}
         {body}
       </div>
     </div>,

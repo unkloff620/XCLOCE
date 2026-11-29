@@ -8804,3 +8804,17 @@ html.eco .rig-flask-bub { animation-iteration-count: 1; }
 .guide-ticket { padding: 8px; border-radius: 10px; background: rgba(0, 0, 0, 0.22); }
 .guide-ticket p { margin: 4px 0; white-space: pre-wrap; word-break: break-word; }
 .guide-reply { color: #ffe39a; }
+
+/* the hero editor: the rest of the worn thing's set slides out over the list (stylist.tsx) */
+.sty-set { flex: none; display: flex; flex-direction: column; gap: 4px; padding: 6px 8px 7px; border-radius: 12px; border: 1.5px solid rgba(255, 210, 63, 0.45);
+  background: var(--tex), linear-gradient(180deg, var(--panel3), var(--panel)); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.5); transform-origin: top center; animation: sty-set-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+@keyframes sty-set-in { from { opacity: 0; transform: translateY(-14px) scaleY(0.6); } to { opacity: 1; transform: none; } }
+.sty-set-name { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.02em; color: var(--gold); }
+.sty-set-name .num { color: var(--muted); margin-left: 4px; }
+.sty-set-row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.sty-set-item { position: relative; flex: none; width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border-radius: 10px; border: 1.5px solid rgba(255, 255, 255, 0.14);
+  background: rgba(0, 0, 0, 0.35); cursor: pointer; }
+.sty-set-item.on { border-color: #ffd23f; box-shadow: 0 0 0 1.5px #ffd23f, 0 0 10px rgba(255, 210, 63, 0.55); }
+.sty-set-item.locked > :first-child { filter: grayscale(1) brightness(0.6); }
+.sty-shared { flex: none; display: flex; gap: 6px; }
+@media (prefers-reduced-motion: reduce) { .sty-set { animation: none; } }
