@@ -1209,14 +1209,14 @@ describe("home: equipment, rooms, look, help", () => {
 });
 
 describe("levels and auth", () => {
-  it("authority curve: 1 003 for level 2, ~10 M for level 100, levels go past 100", () => {
-    expect(levelFromXp(0)).toEqual({ level: 1, into: 0, need: 1003 });
-    expect(levelFromXp(1002).level).toBe(1);
-    expect(levelFromXp(1003).level).toBe(2);
-    expect(levelFromXp(13_000).level).toBe(10);
-    expect(levelFromXp(1_100_000).level).toBe(50);
-    expect(levelFromXp(10_200_000).level).toBe(100);
-    expect(levelFromXp(100_000_000).level).toBe(200);
+  it("authority curve: 100 for level 2, ~93 000 for level 100 (the owner's table)", () => {
+    expect(levelFromXp(0)).toEqual({ level: 1, into: 0, need: 100 });
+    expect(levelFromXp(99).level).toBe(1);
+    expect(levelFromXp(100).level).toBe(2);
+    expect(levelFromXp(5_900).level).toBe(24);
+    expect(levelFromXp(16_241).level).toBe(41);
+    expect(levelFromXp(72_101).level).toBe(88);
+    expect(levelFromXp(93_300).level).toBe(100);
   });
   it("Telegram initData and Login Widget signatures", () => {
     const token = "123:ABC";
