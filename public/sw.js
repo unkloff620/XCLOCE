@@ -4,14 +4,16 @@
  * Only pictures (/assets/…, /bosses/….webp|png|jpg); the pages, the code and the game's data always go to the server.
  *   «?h=<hash>» addresses (src/client/asset-version.ts) never change: from the cache, the network only for a new one;
  *     the older versions of the same picture are dropped when a new one comes.
- *   plain addresses (the CSS files' pictures): from the cache at once, refreshed in the background.
+ *     kept under one address «/path?h=<hash>» whatever else the screen adds (?v=…): the full download (src/client/art-pack.ts)
+ *     fills the store with those before the game opens.
+ *   plain addresses (the CSS files' pictures): from the cache at once (any version of that file), refreshed in the background.
  *
  * TO TURN IT OFF for every player: OFF = true (and SW_ON = false in src/client/sw-register.ts) — on the next visit it
  * deletes its cache and itself. Nothing else depends on it: the game works the same without it.
  */
 const OFF = false;
 const CACHE = "xc-art-v1";
-const MAX = 6000; // pictures kept at most (the oldest go first)
+const MAX = 20000; // pictures kept at most (the oldest go first) — the whole game fits (src/client/art-pack.ts)
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => {
@@ -49,13 +51,16 @@ self.addEventListener("fetch", (e) => {
   if (!isArt(url)) return;
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
-    const hit = await c.match(e.request);
-    if (url.searchParams.has("h")) {
+    const h = url.searchParams.get("h");
+    if (h) {
+      const key = `${url.origin}${url.pathname}?h=${h}`;
+      const hit = await c.match(key);
       if (hit) return hit;
       const res = await fetch(e.request);
-      e.waitUntil(store(c, e.request, res.clone(), url).catch(() => {}));
+      e.waitUntil(store(c, new Request(key), res.clone(), new URL(key)).catch(() => {}));
       return res;
     }
+    const hit = (await c.match(e.request)) ?? (await c.match(e.request, { ignoreSearch: true }));
     const fresh = fetch(e.request).then((res) => { e.waitUntil(store(c, e.request, res.clone(), url).catch(() => {})); return res; });
     if (hit) { e.waitUntil(fresh.catch(() => {})); return hit; }
     return fresh;

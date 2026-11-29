@@ -37,6 +37,7 @@ import { CountUp } from "./count-up.tsx";
 import { entryUrls, isLoaded, laterUrls, preload, routeUrls, warm, warmUrls, type LookLite } from "./preload.ts";
 import { installAssetVersions } from "./asset-version.ts";
 import { registerArtStore } from "./sw-register.ts";
+import { downloadPack, packSupported } from "./art-pack.ts";
 
 // the pictures' versioned addresses: before anything is drawn (asset-version.ts)
 installAssetVersions();
@@ -297,7 +298,8 @@ function Nav() {
 
 let entryTip: string | undefined;
 
-export interface LoadProgress { n: number; total: number; url: string | null }
+export interface LoadProgress { n: number; total: number; url: string | null; /** the full download (art-pack.ts): n and total are bytes */ pack?: { first: boolean } }
+const mb = (b: number) => (b / 1e6).toLocaleString("ru-RU", { maximumFractionDigits: b < 1e7 ? 1 : 0, minimumFractionDigits: b < 1e7 ? 1 : 0 });
 
 /**
  * Loading screen: the XClose logo, a ring with the percent loaded in the middle, a joke about what is downloading now
@@ -344,6 +346,13 @@ function Loading({ prog, overlay }: { prog?: LoadProgress; overlay?: boolean }) 
           </svg>
           <b className="num">{frac === null ? "0%" : `${Math.min(100, Math.floor(frac * 100))}%`}</b>
         </div>
+        {/* the full download: what it is and how much (the user 2026-11-29: like real games) */}
+        {prog?.pack && prog.total > 0 && (
+          <div className="boot-pack">
+            <b>{prog.pack.first ? "Загрузка игры" : "Загрузка обновления"}</b>
+            <span className="num">{mb(prog.n)} / {mb(prog.total)} МБ</span>
+          </div>
+        )}
         <div className="boot-what">{prog ? resourceLine(shownUrl, seed + (shownUrl?.length ?? 0)) : "Стучимся на сервер…"}</div>
         {tip && (
           <div className="boot-tip">
@@ -394,13 +403,16 @@ function useArtReady(look: LookLite | null, room: string, active: boolean, route
     if (!active || started.current) return;
     started.current = true;
     void resetCacheOnce()
+      // the full download first (where the phone has the store): every picture onto the phone, then nothing is fetched while playing
+      .then(() => downloadPack(look, (p) => setProg({ n: p.done, total: p.total, url: p.url, pack: { first: p.first } })))
       .then(() => preload(entryUrls(look, mskDay(Date.now()), room, route), (n, total, url) => setProg((p) => ({ n, total, url: url ?? p.url }))))
       .then(() => {
         setReady(true);
         // the light, likely-next screens only, two at a time, after the home has settled
         setTimeout(() => {
           registerArtStore();
-          void preload(laterUrls(look), undefined, 2).then(() => warm(warmUrls(look)));
+          // the phones with the store have it all already; the others fetch the likely-next screens in the background
+          if (!packSupported()) void preload(laterUrls(look), undefined, 2).then(() => warm(warmUrls(look)));
         }, 4000);
       });
   }, [active, look]);

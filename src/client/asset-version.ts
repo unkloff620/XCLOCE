@@ -14,7 +14,7 @@ import { ASSET_FILES, ASSET_HASH } from "./asset-manifest.ts";
 export const ASSET_VERSIONS = true;
 
 let map: Map<string, string> | null = null;
-function hashOf(path: string): string | undefined {
+export function hashOf(path: string): string | undefined {
   if (!map) {
     map = new Map();
     for (let i = 0; i < ASSET_FILES.length; i++) map.set(ASSET_FILES[i], ASSET_HASH.slice(i * 6, i * 6 + 6));

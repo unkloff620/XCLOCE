@@ -8852,3 +8852,7 @@ html.eco .rig-flask-bub { animation-iteration-count: 1; }
 .pr-plate-friend.sent { background: radial-gradient(circle at 50% 35%, #6b5a3a, #4a3d25); }
 .pr-plate-friend:active { transform: translateY(1px); box-shadow: 0 1px 0 #150d07; }
 .pr-plate-friend:disabled { opacity: 0.6; }
+/* the full download on the loading screen: «Загрузка игры / обновления» and «12,4 / 178 МБ» */
+.boot-pack { display: flex; flex-direction: column; align-items: center; gap: 2px; color: #ffe6a8; text-shadow: 0 1px 2px #000, 0 0 6px rgba(0, 0, 0, 0.8); }
+.boot-pack b { font-size: 15px; font-weight: 800; }
+.boot-pack span { font-size: 13px; color: #f3e6d8; }
