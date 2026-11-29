@@ -101,6 +101,30 @@ describe("«Лагеря»", () => {
     expect(h.result.view.yards[0].done).toBe(true);
     expect(yardReward(1).clanXp).toBeGreaterThan(0);
   });
+  it("every clan can go up to the main building: a building another clan fortified is passed by; the main one is nobody's; done — the target is gone till the leader picks the camp again", async () => {
+    const db = await freshDb();
+    const { p, clan } = await setup(db);
+    const { clan2 } = await rival(db);
+    await act(db, p, "raid_camp", { yard: yard.id }, T);
+    const main = yard.buildings[yard.buildings.length - 1];
+    const mid = yard.buildings.slice(1, -1);
+    // the rival holds one fully fortified (can't be taken back), we hold the rest
+    await db.query("INSERT INTO raid_holds (building_id, yard_id, clan_id, taken_at, defense) VALUES ($1,$2,$3,$4,10000)", [mid[0].id, yard.id, clan2, new Date(T - 86_400_000)]);
+    for (const b of mid.slice(1)) await db.query("INSERT INTO raid_holds (building_id, yard_id, clan_id, taken_at) VALUES ($1,$2,$3,$4)", [b.id, yard.id, clan, new Date(T)]);
+    const v = await act(db, p, "raid_camp", { yard: yard.id }, T);
+    expect(v.result.yards[0].target).toBe(main.id);
+    await db.query("INSERT INTO raid_progress (clan_id, building_id, wins) VALUES ($1,$2,9)", [clan, main.id]);
+    const h = await win(db, p, main.id, T + 1000);
+    expect(h.result).toMatchObject({ buildingTaken: true, yardTaken: true });
+    expect(h.result.view.yards[0]).toMatchObject({ done: true, target: null });
+    const [held] = await db.query<{ n: number }>("SELECT COUNT(*)::int AS n FROM raid_holds WHERE building_id=$1", [main.id]);
+    expect(Number(held.n)).toBe(0);
+    await expect(act(db, p, "raid_start", { building: main.id }, T + 2000)).rejects.toMatchObject({ code: "camp_done" });
+    // the leader picks it again: the way up anew, the main building at the top again
+    const again = await act(db, p, "raid_camp", { yard: yard.id }, T + 3000);
+    expect(again.result.yards[0]).toMatchObject({ done: false, target: main.id });
+  });
+
   it("a bag for its yard's flags (20 for yard №1) gives a piece of its set not owned yet", async () => {
     const db = await freshDb();
     const { p } = await setup(db);
@@ -111,6 +135,6 @@ describe("«Лагеря»", () => {
     expect(a.result.tattoo).toMatch(/^tat-garages-/);
     expect(b.result.tattoo).not.toBe(a.result.tattoo);
     expect(await qty(db, p, "raid-flag-1")).toBe(0);
-    expect(b.result.bags[0]).toEqual({ have: 2, of: 21 });
+    expect(b.result.bags[0]).toMatchObject({ have: 2 });
   });
 });

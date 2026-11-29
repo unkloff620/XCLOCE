@@ -1987,4 +1987,12 @@ ON CONFLICT (player_id, item_id) DO UPDATE SET qty = GREATEST(inventory.qty, 1);
     CREATE INDEX IF NOT EXISTS support_tickets_player ON support_tickets (player_id, id DESC);
     CREATE INDEX IF NOT EXISTS support_tickets_open ON support_tickets (id DESC) WHERE reply IS NULL;`,
   },
+  {
+    // «Лагеря»: when the leader picked the camp — the camp is taken when the clan takes its main building after that
+    // (the main buildings are nobody's: every clan can go all the way up), and the old holds of the main ones go
+    id: "v2-154-camp-at",
+    sql: `ALTER TABLE clans ADD COLUMN IF NOT EXISTS raid_camp_at TIMESTAMPTZ;
+    UPDATE clans SET raid_camp_at = now() WHERE raid_camp IS NOT NULL AND raid_camp_at IS NULL;
+    DELETE FROM raid_holds WHERE building_id LIKE '%-main';`,
+  },
 ];
