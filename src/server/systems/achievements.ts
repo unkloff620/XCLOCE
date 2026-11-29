@@ -1,3 +1,4 @@
+import { CRAFT_PARTS } from "../../content/craft.ts";
 import { GameError, type Queryable } from "../db.ts";
 import { grantReward, type Ctx } from "../core.ts";
 import { ACHIEVEMENTS, achievementById, type AchStat } from "../../content/achievements.ts";
@@ -96,8 +97,10 @@ export async function statsFor(q: Queryable, pid: number, _cfg?: Config): Promis
   // poker hands, zonk combinations (counters), the talents the damage gave
   const got = await q.query<{ key: string; n: number }>(
     "SELECT key, SUM(delta)::bigint AS n FROM ledger WHERE player_id=$1 AND kind='item' AND delta > 0 AND key = ANY($2) AND created_at >= COALESCE((SELECT progress_reset_at FROM players WHERE id=$1), '-infinity'::timestamptz) GROUP BY key",
-    [pid, ["poker-sticker", "keycap"]],
+    [pid, ["poker-sticker", "keycap", ...CRAFT_PARTS.map((x) => x.id)]],
   );
+  // every master's path walked to the end ("master:<id>")
+  const masters = await q.query<{ master_id: string; runs: number }>("SELECT master_id, runs FROM master_progress WHERE player_id=$1", [pid]);
   // the weapons' series count what is on hand now, not all ever got (the user 2026-11-22)
   const held = await q.query<{ key: string; n: number }>(
     "SELECT item_id AS key, qty::bigint AS n FROM inventory WHERE player_id=$1 AND item_id = ANY($2)", [pid, ["rug-pull-gun", "gpu", "keyboard"]]);
@@ -150,7 +153,8 @@ export async function statsFor(q: Queryable, pid: number, _cfg?: Config): Promis
     ...Object.fromEntries(locs.map((r) => [r.location_id.startsWith("night:") ? `locn:${r.location_id.slice(6)}` : `loc:${r.location_id}`, Number(r.n)])),
     ...Object.fromEntries(biz.map((r) => [`biz:${r.location_id}`, 1])),
     ...Object.fromEntries(hands.map((r) => [`poker:${r.hand}`, Number(r.n)])),
-    ...Object.fromEntries(Object.entries(c).filter(([k]) => k.startsWith("zonk:") || k.startsWith("combo:")).map(([k, v]) => [k, v])),
+    ...Object.fromEntries(Object.entries(c).filter(([k]) => k.startsWith("zonk:") || k.startsWith("combo:") || k.startsWith("heist:")).map(([k, v]) => [k, v])),
+    ...Object.fromEntries(masters.map((r) => [`master:${r.master_id}`, Number(r.runs)])),
     talents: talentsForDamage(Number(r?.damage ?? 0)),
     bjBestBet: c.bjBestBet ?? 0,
     pigeons: c.pigeons ?? 0,

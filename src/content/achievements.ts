@@ -5,7 +5,10 @@ const FIGHT_BOSSES = [...BOSSES, ...EVENT_FIGHTS];
 import { STASH_SETS_ORDERED } from "./stashes.ts";
 import { LOCATIONS } from "./locations.ts";
 import { POKER_HANDS } from "./games.ts";
-import { CRAFT_ITEMS, CRAFT_ITEMS_2, CRAFT_ITEMS_3 } from "./craft.ts";
+import { CRAFT_ITEMS, CRAFT_ITEMS_2, CRAFT_ITEMS_3, CRAFT_PARTS } from "./craft.ts";
+import { MASTERS } from "./masters.ts";
+import { HEIST_BOXES, HEIST_SET_BOSS } from "./heist.ts";
+import { TATTOO_SETS } from "./tattoos.ts";
 import { RAID_YARDS } from "./raids.ts";
 import { COMBO_MODES, hasCombo } from "./combo.ts";
 /** «Нычки»: a collection gathered once and ten times — 5 and 20 points */
@@ -33,8 +36,8 @@ export type AchSection = "boss" | "eco" | "games" | "loc" | "stash" | "combo" | 
 export const ACH_SECTIONS: { id: AchSection; name: string; soon?: boolean }[] = [
   { id: "boss", name: "Боевые" }, { id: "eco", name: "Экономика" }, { id: "games", name: "Азартные" }, { id: "loc", name: "Локации" },
   { id: "stash", name: "Нычки" }, { id: "combo", name: "Комбо" }, { id: "craft", name: "Крафт" },
-  { id: "workshop", name: "Мастерская", soon: true }, { id: "misc", name: "Прочее" }, { id: "clan", name: "Кланы" },
-  { id: "events", name: "События", soon: true },
+  { id: "workshop", name: "Мастерская" }, { id: "misc", name: "Прочее" }, { id: "clan", name: "Кланы" },
+  { id: "events", name: "События" },
 ];
 
 export interface AchievementDef {
@@ -138,8 +141,14 @@ const ZONK_COMBOS: [string, string, number][] = [
   ["x3", "Три одинаковых", 10], ["ones3", "Три единицы", 10], ["pairs3", "Три пары", 10], ["x4", "Четыре одинаковых", 10],
   ["straight", "Стрит 1–6", 20], ["x5", "Пять одинаковых", 10], ["x6", "Шесть одинаковых", 10],
 ];
-/** «Комбо»: a boss's combo of a mode done 1, 5, 10, 25, 50 times */
-const COMBO_ACH_POINTS = [5, 10, 20, 30, 40];
+/** «Комбо»: a boss's combo of a mode done 1, 5, 10, 25, 50, 100 times (the user 2026-11-29: up to 100) */
+const COMBO_RUNS = [1, 5, 10, 25, 50, 100];
+const COMBO_ACH_POINTS = [5, 10, 20, 30, 40, 60];
+/** «Локации» and «Мастерская»: 1 … 100 runs (the user 2026-11-29) */
+const RUNS = [1, 5, 10, 25, 50, 100];
+const RUNS_POINTS = [1, 3, 6, 12, 20, 35];
+/** «Крафт»: a part of each kind found */
+const PART_POINTS = { common: 1, rare: 2, epic: 4 } as Record<string, number>;
 /** «Крафт»: every thing made, by its level */
 const CRAFT_POINTS = { 1: 5, 2: 10, 3: 20 } as const;
 
@@ -196,12 +205,12 @@ export const ACH_CATEGORIES: AchCategory[] = [
   // ---------------- Локации: every location by day and by night ----------------
   ...LOCATIONS.flatMap((l): AchCategory[] => (["day", "night"] as const).map((mode) => {
     const id = `loc-${l.id}${mode === "night" ? "-n" : ""}`;
-    const runs = [1, 5, 10, 25, 50];
+    const runs = RUNS;
     return {
       id, section: "loc", name: `${l.short} · ${mode === "night" ? "ночь" : "день"}`, icon: "map", kind: "list",
       lines: runs.map((t, i) => line(id, i, runs.length, {
         id: `${id}-${t}`, name: `${mode === "night" ? "Ночью" : "Днём"} · ${t}`, hint: `Пройди ${mode === "night" ? "ночную" : "дневную"} локацию «${l.short}» ${t === 1 ? "" : `${t} раз`}`.trim(),
-        stat: `${mode === "night" ? "locn" : "loc"}:${l.id}`, target: t, icon: "map", label: String(t), points: RUN_POINTS[i],
+        stat: `${mode === "night" ? "locn" : "loc"}:${l.id}`, target: t, icon: "map", label: String(t), points: RUNS_POINTS[i],
       })),
     };
   })),
@@ -216,7 +225,7 @@ export const ACH_CATEGORIES: AchCategory[] = [
   // ---------------- Комбо: every boss with a combo, every mode — done 1 … 50 times, 5 … 40 points ----------------
   ...FIGHT_BOSSES.filter((b) => hasCombo(b.id)).flatMap((b) => COMBO_MODES.map((m): AchCategory => {
     const id = `combo-${b.id}-${m.id}`;
-    const runs = [1, 5, 10, 25, 50];
+    const runs = COMBO_RUNS;
     const kind = m.id === "pacan" ? "Пацанское" : m.id === "blat" ? "Блатное" : "Авторитетное";
     return {
       id, section: "combo", name: `${kind} комбо · ${b.name}`, icon: "ach-wins", kind: "list",
@@ -233,6 +242,42 @@ export const ACH_CATEGORIES: AchCategory[] = [
       id: `craft-${c.id}`, name: c.name, hint: `Собери в крафте «${c.name}»`, stat: `craft:${c.id}`, target: 1, icon: c.id, label: `${lv} ур`, points: CRAFT_POINTS[lv], tier: (lv * 2 - 1) as AchTier,
     })),
   })),
+  // the parts (level 0): each kind found once (the user 2026-11-29: an achievement for every part of every level)
+  {
+    id: "craft0", section: "craft", name: "Детали", icon: "ach-parts", kind: "list",
+    lines: CRAFT_PARTS.map((c, i) => line("craft0", i, CRAFT_PARTS.length, {
+      id: `part-${c.id}`, name: c.name, hint: `Найди деталь «${c.name}»`, stat: `got:${c.id}`, target: 1, icon: c.id, label: "1", points: PART_POINTS[c.rarity] ?? 1,
+      tier: (c.rarity === "epic" ? 3 : c.rarity === "rare" ? 2 : 1) as AchTier,
+    })),
+  },
+  // ---------------- Мастерская: every master's path walked 1 … 100 times ----------------
+  ...MASTERS.map((m): AchCategory => {
+    const id = `master-${m.id}`;
+    return {
+      id, section: "workshop", name: m.name, icon: `/assets/masters/${m.id}.webp`, kind: "list",
+      lines: RUNS.map((t, i) => line(id, i, RUNS.length, {
+        id: `${id}-${t}`, name: `${m.name} · ${t}`, hint: t === 1 ? `Обучись у мастера ${m.name}` : `Обучись у мастера ${m.name} ${t} раз`,
+        stat: `master:${m.id}`, target: t, icon: `/assets/masters/${m.id}.webp`, label: String(t), points: RUNS_POINTS[i],
+      })),
+    };
+  }),
+  // ---------------- События: «Взлом» (content/heist.ts) ----------------
+  series("heist-open", "events", "Взлом: ящики", "/assets/heist/chest-gold.webp", "heist:open", [1, 10, 50, 100], [3, 10, 25, 50], (n) => `Открой во «Взломе» ${n} ящиков`),
+  {
+    id: "heist-kinds", section: "events", name: "Взлом: редкие ящики", icon: "/assets/heist/chest-diamond.webp", kind: "list",
+    lines: HEIST_BOXES.map((b, i) => line("heist-kinds", i, HEIST_BOXES.length, {
+      id: `heist-kind-${b.id}`, name: b.name, hint: `Открой во «Взломе» ${b.name.toLowerCase()}`, stat: `heist:${b.id}`, target: 1, icon: `/assets/heist/chest-${b.id}.webp`, label: "1",
+      points: [2, 5, 10, 25][i] ?? 10, tier: (i + 1 + (i === 3 ? 1 : 0)) as AchTier,
+    })),
+  },
+  series("heist-locks", "events", "Взлом: замки", "/assets/heist/lock-open.webp", "heist:locks", [10, 100, 500], [5, 20, 50], (n) => `Вскрой во «Взломе» ${n} замков`),
+  {
+    id: "heist-sets", section: "events", name: "Взлом: наколки", icon: "/assets/heist/chest-open-diamond.webp", kind: "list",
+    lines: TATTOO_SETS.filter((t) => t.boss === HEIST_SET_BOSS).map((t, i, arr) => line("heist-sets", i, arr.length, {
+      id: `heist-set-${t.id}`, name: t.name, hint: `Собери сет наколок «${t.name}» со «Взлома»`, stat: `tatset:${t.id}`, target: t.pieces.length, icon: "/assets/heist/chest-open-gold.webp",
+      label: String(t.pieces.length), points: 40, tier: 4,
+    })),
+  },
   // ---------------- Прочее ----------------
   series("pumps", "misc", "Качнуть бицуху", "ach-trainer", "pumps", steps(1, 1_000, 10), pointsRange(1, 50, 10), (n) => `Качни бицуху другим игрокам ${n} раз`),
   series("spits", "misc", "Харкнуть", "ach-spit", "spits", steps(1, 1_000, 10), pointsRange(1, 50, 10), (n) => `Харкни в других игроков ${n} раз`),

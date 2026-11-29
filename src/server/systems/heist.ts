@@ -1,3 +1,4 @@
+import { bump } from "./counters.ts";
 /* «Взлом» (content/heist.ts): boxes from boss wins into the player's cells, padlocks picked one by one, opened boxes. */
 import { GameError, type Queryable } from "../db.ts";
 import { balances, grantReward, takeMoney, type Ctx, type Granted } from "../core.ts";
@@ -116,6 +117,10 @@ export async function heistOpen(ctx: Ctx, slot: number) {
     if (left.length) { tattoo = left[Math.floor(ctx.rng() * left.length) % left.length]; loot.items = [...(loot.items ?? []), { id: tattoo, qty: 1 }]; }
   }
   await ctx.q.query("DELETE FROM heist_boxes WHERE player_id=$1 AND slot=$2", [ctx.pid, slot]);
+  // «События» achievements: boxes opened, by kind, and the padlocks taken off
+  await bump(ctx.q, ctx.pid, "heist:open");
+  await bump(ctx.q, ctx.pid, `heist:${d.id}`);
+  await bump(ctx.q, ctx.pid, "heist:locks", d.locks);
   const reward = await grantReward(ctx, loot, `heist_open:${d.id}`);
   return { slot, kind: d.id, reward, tattoo, rushed, pay };
 }
