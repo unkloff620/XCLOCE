@@ -26035,9 +26035,9 @@ export const TATTOO_FIT: Record<string, { part: string; x: number; y: number; w:
  },
  "tat-bd-semerki-b-upper": {
   "part": "back",
-  "x": 320.0,
+  "x": 322.0,
   "y": 254.0,
-  "w": 363.0,
+  "w": 361.0,
   "h": 281.0
  },
  "tat-bd-semerki-b-middle": {
@@ -26065,22 +26065,22 @@ export const TATTOO_FIT: Record<string, { part: string; x: number; y: number; w:
   "part": "back",
   "x": 654.0,
   "y": 346.0,
-  "w": 128.0,
+  "w": 127.0,
   "h": 135.0
  },
  "tat-bd-semerki-b-triceps-l": {
   "part": "back",
   "x": 138.0,
   "y": 438.0,
-  "w": 175.0,
+  "w": 174.0,
   "h": 156.0
  },
  "tat-bd-semerki-b-triceps-r": {
   "part": "back",
-  "x": 689.0,
-  "y": 442.0,
-  "w": 171.0,
-  "h": 154.0
+  "x": 690.0,
+  "y": 443.0,
+  "w": 170.0,
+  "h": 152.0
  },
  "tat-bd-semerki-b-elbow-l": {
   "part": "back",
@@ -26101,35 +26101,35 @@ export const TATTOO_FIT: Record<string, { part: string; x: number; y: number; w:
   "x": 137.0,
   "y": 597.0,
   "w": 157.0,
-  "h": 170.0
+  "h": 169.0
  },
  "tat-bd-semerki-b-forearm-r": {
   "part": "back",
   "x": 709.0,
   "y": 601.0,
   "w": 165.0,
-  "h": 167.0
+  "h": 166.0
  },
  "tat-bd-semerki-b-hip-l": {
   "part": "back",
   "x": 85.0,
   "y": 777.0,
-  "w": 144.0,
+  "w": 143.0,
   "h": 136.0
  },
  "tat-bd-semerki-b-thigh-l": {
   "part": "back",
   "x": 139.0,
   "y": 758.0,
-  "w": 141.0,
-  "h": 159.0
+  "w": 146.0,
+  "h": 167.0
  },
  "tat-bd-semerki-b-thigh-r": {
   "part": "back",
-  "x": 724.0,
+  "x": 717.0,
   "y": 759.0,
-  "w": 155.0,
-  "h": 157.0
+  "w": 162.0,
+  "h": 167.0
  },
  "tat-bd-semerki-b-hip-r": {
   "part": "back",
@@ -26142,28 +26142,28 @@ export const TATTOO_FIT: Record<string, { part: string; x: number; y: number; w:
   "part": "back",
   "x": 103.0,
   "y": 897.0,
-  "w": 226.0,
+  "w": 244.0,
   "h": 301.0
  },
  "tat-bd-semerki-b-calf-r": {
   "part": "back",
-  "x": 679.0,
+  "x": 660.0,
   "y": 892.0,
-  "w": 225.0,
-  "h": 286.0
+  "w": 244.0,
+  "h": 291.0
  },
  "tat-bd-semerki-b-foot-l": {
   "part": "back",
   "x": 136.0,
   "y": 1180.0,
-  "w": 211.0,
+  "w": 234.0,
   "h": 103.0
  },
  "tat-bd-semerki-b-foot-r": {
   "part": "back",
-  "x": 653.0,
+  "x": 633.0,
   "y": 1166.0,
-  "w": 220.0,
-  "h": 112.0
+  "w": 239.0,
+  "h": 113.0
  }
 };

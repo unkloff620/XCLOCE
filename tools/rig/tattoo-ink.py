@@ -154,10 +154,13 @@ def fill_gaps(out, skin, lines, sparse=False):
     A = out[..., 3]
     covered = ndimage.binary_fill_holes(ndimage.binary_closing(A > 60, iterations=9)) & skin
     holes = covered & lines
-    h = ndimage.binary_dilation(holes, iterations=2) & covered
-    A0 = A.copy()
-    reflect_fill(out, h, covered & ~h & (A0 > 60))
-    out[h, 3] = np.maximum(out[h, 3], A0[h])
+    # the hero's own lines (thin): inpainted — mirrored, a crease behind the knee came out as a streak of copied lines
+    m = (ndimage.binary_dilation(holes, iterations=2) & covered).astype(np.uint8) * 255
+    rgb = cv2.inpaint(np.ascontiguousarray(out[..., :3]), m, 7, cv2.INPAINT_TELEA)
+    al = cv2.inpaint(np.ascontiguousarray(A), m, 7, cv2.INPAINT_TELEA)
+    h = m > 0
+    out[h, :3] = rgb[h]
+    out[h, 3] = np.maximum(al[h], A[h])
     if sparse:
         out[~skin] = 0
         return out
@@ -172,25 +175,79 @@ def fill_gaps(out, skin, lines, sparse=False):
     return out
 
 
-SHIN_Y = 880  # the lower legs from about the knees down (the 1000×1400 canvas)
+SHIN_Y = 860  # the lower legs from about the knees down (the 1000×1400 canvas)
+
+
+def rows_onto(t, m, img):
+    """a limb by rows: each row of the edit's limb stretched over the same row of the hero's — the whole width is inked,
+    the pattern keeps its place across the limb (a flow between outlines left the calves' inner side bare)"""
+    H, W = t.shape
+    ty, my_ = np.nonzero(t.any(1))[0], np.nonzero(m.any(1))[0]
+    t0, t1, m0, m1 = ty.min(), ty.max(), my_.min(), my_.max()
+
+    def spans(mask, rows):
+        l = np.array([np.nonzero(mask[r])[0].min() if mask[r].any() else -1 for r in rows], np.float64)
+        r_ = np.array([np.nonzero(mask[r])[0].max() if mask[r].any() else -1 for r in rows], np.float64)
+        for a in (l, r_):  # rows without the limb take their neighbours'; then smoothed (no jagged rows)
+            ok = a >= 0
+            a[~ok] = np.interp(np.nonzero(~ok)[0], np.nonzero(ok)[0], a[ok])
+            a[:] = ndimage.median_filter(a, 31, mode='nearest')
+            a[:] = ndimage.gaussian_filter1d(a, 8, mode='nearest')
+        return l, r_
+
+    rows = np.arange(t0, t1 + 1)
+    src = m0 + (rows - t0) * (m1 - m0) / max(1, t1 - t0)
+    tl, tr = spans(t, rows)
+    sl, sr = spans(m, np.clip(np.round(src).astype(int), 0, H - 1))
+    mx = np.tile(np.arange(W, dtype=np.float32), (H, 1))
+    my = np.tile(np.arange(H, dtype=np.float32)[:, None], (1, W))
+    xs = np.arange(W, dtype=np.float32)
+    for i, r in enumerate(rows):
+        k = (sr[i] - sl[i]) / max(1.0, tr[i] - tl[i])
+        mx[r] = sl[i] + (xs - tl[i]) * k
+        my[r] = src[i]
+    out = cv2.remap(img, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    mm = cv2.remap(m.astype(np.uint8) * 255, mx, my, cv2.INTER_LINEAR) > 127
+    return out, mm
+
+
+def back_zone(name):
+    z = Image.open(os.path.join(T, "_back", "zones", name + ".png"))
+    z = np.array(z.getchannel("A") if "A" in z.mode else z.convert("L"))
+    return cv2.resize(z, (1000, 1400), interpolation=cv2.INTER_AREA) > 127
 
 
 def shins_apart(ta, tb, b0, b, bm):
-    """each lower leg fitted on its own: the edit often stands them straighter or wider than the hero, and one flow for
-    the whole figure left the calves' pattern pushed to one side with a bare strip (the user 2026-11-29, «Семёрки»)"""
+    """each lower leg on its own (the user 2026-11-29, «Семёрки»): the edit often stands them straighter or wider than the
+    hero, and one flow for the whole figure left the calves' pattern pushed to one side with a bare strip. The calf (the
+    tattoo place) is fitted row by row over its whole width, the foot by its own outline; the pieces meet at the places'
+    own borders, so no two patterns are blended into a ghost"""
     H, W = ta.shape
     yy, xx = np.mgrid[0:H, 0:W]
-    low = yy >= SHIN_Y
     b, bm = b.copy(), bm.copy()
-    for side in (xx < W // 2, xx >= W // 2):
-        t, m = ta & low & side, tb & low & side
+    tb, b0 = fit_box(ta, tb, b0)  # the edit on the hero's box first: the rows are cut at the same height of the body
+    for side, s in ((xx < W // 2, "l"), (xx >= W // 2, "r")):
+        calf, foot = back_zone("b-calf-" + s), back_zone("b-foot-" + s)
+        t = ta & side & (yy >= SHIN_Y)
+        m = tb & side & (yy >= SHIN_Y)
         if t.sum() < 500 or m.sum() < 500:
             continue
-        img, mm = warp_onto(t, m, b0, with_mask=True)
-        w = np.clip((yy - SHIN_Y) / 30, 0, 1) * cv2.GaussianBlur(ndimage.binary_dilation(t, iterations=12).astype(np.float32), (0, 0), 4)
-        w = w[..., None]
-        b = b * (1 - w) + img * w
-        bm = np.where(w[..., 0] > 0.5, mm, bm)
+        # the hero's rows → the edit's rows, scaled over the whole lower leg
+        ty, my_ = np.nonzero(t.any(1))[0], np.nonzero(m.any(1))[0]
+        row = lambda y: int(my_.min() + (y - ty.min()) * (my_.max() - my_.min()) / max(1, ty.max() - ty.min()))
+        cy = np.nonzero((calf & t).any(1))[0].min()
+        # the calf from where its place begins: the rows above (the knee under the shorts) jump in width and smeared
+        img, _ = rows_onto(t, m, b0)
+        mm = t  # by rows the edit's limb covers the hero's exactly (its own mask has notches at the bent knee: holes)
+        # the foot: the edit's rows from where the hero's foot place begins
+        fy = np.nonzero((foot & t).any(1))[0].min()
+        efy = row(fy)
+        fimg, fmm = warp_onto(t & (yy >= fy), m & (yy >= efy), b0, with_mask=True)
+        knee = np.clip((yy - SHIN_Y) / 25, 0, 1).astype(np.float32)  # into the main fit above the knee
+        for zone, im_, mm_ in ((~foot, img, mm), (foot, fimg, fmm)):
+            w = (cv2.GaussianBlur((zone & t).astype(np.float32), (0, 0), 2) * knee)[..., None]
+            b = b * (1 - w) + im_ * w
+            bm = np.where(w[..., 0] > 0.5, mm_, bm)
     return b, bm
 
 
