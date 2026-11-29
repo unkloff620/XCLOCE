@@ -54,6 +54,8 @@ export interface Config {
   raids: { on: boolean };
   /** «Календарь» (content/monthly.ts): instead of the daily quests for the players (the admins see it always) */
   monthly: { on: boolean };
+  /** the last full wipe (admin «Вайп»): the players' devices forget what they kept (tutorial seen, choices…) */
+  wipeAt: number;
 }
 
 export function defaultConfig(): Config {
@@ -79,6 +81,7 @@ export function defaultConfig(): Config {
     fortune: { on: true },
     raids: { on: false },
     monthly: { on: false },
+    wipeAt: 0,
   };
 }
 
@@ -86,6 +89,7 @@ export const MAINTENANCE_TEXT = "Идут технические работы �
 
 const KEYS: Record<string, (c: Config, v: unknown) => void> = {
   tosya: (c, v) => { c.tosya = cleanTosyaMode(v); },
+  wipe: (c, v) => { const at = Number((v as { at?: unknown } | null)?.at); c.wipeAt = Number.isFinite(at) && at > 0 ? at : 0; },
   fortune: (c, v) => { c.fortune = { on: (v as { on?: unknown } | null)?.on === true }; },
   raids: (c, v) => { c.raids = { on: (v as { on?: unknown } | null)?.on === true }; },
   monthly: (c, v) => { c.monthly = { on: (v as { on?: unknown } | null)?.on === true }; },

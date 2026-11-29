@@ -619,6 +619,7 @@ function Live({ sub }: { sub: LiveSub }) {
     <>
       <SubTabs items={LIVE} value={sub} href={(k) => `#live/${k}`} />
       {sub === "works" && <Maintenance />}
+      {sub === "works" && <Wipe />}
       {sub === "news" && <Broadcast />}
       {sub === "tosya" && <TosyaAdmin />}
       {sub === "bosses" && <BossesLive />}
@@ -1289,6 +1290,36 @@ function Maintenance() {
           : <button className="adm-btn danger" disabled={busy} onClick={() => set(true)}>Включить технические работы</button>}
         {on && <button className="adm-btn ghost" disabled={busy} onClick={() => set(true)}>Сохранить текст</button>}
       </div>
+    </Box>
+  );
+}
+
+/**
+ * «Вайп» (server/admin.ts wipeAll): every player starts over — the first entry, the look, everything. Kept: the
+ * settings, the admin's events and log, the Stars payments (in an archive). Only after the word is typed in.
+ */
+function Wipe() {
+  const w = useLoad(() => admin<{ players: number; clans: number; word: string }>("wipe_preview"), []);
+  const [word, setWord] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState<string | null>(null);
+  const go = async () => {
+    if (!w.data || word !== w.data.word) return;
+    if (!confirm(`Стереть ВСЕХ игроков (${w.data.players}) и кланы (${w.data.clans})? Отменить будет нельзя.`)) return;
+    if (!confirm("Точно? Все начнут заново с первого входа.")) return;
+    setBusy(true);
+    try { const r = await admin<{ players: number; tables: number }>("wipe", { word }); setDone(`Готово: стёрто игроков ${r.players}, таблиц ${r.tables}`); setWord(""); w.reload(); } catch (e) { alert((e as Error).message); }
+    setBusy(false);
+  };
+  return (
+    <Box title="☢️ Вайп — все игроки начинают заново">
+      <p className="muted tiny">Стирает всех игроков и всё их: прогресс, валюту, вещи, кланы, бои, рейтинги, статистику, журнал действий. При следующем входе каждый — новый игрок: обучение, выбор внешности, стартовый набор. Остаются: настройки игры, ивенты, журнал админов, платежи Stars (в архиве). Перед вайпом лучше сделать копию базы в Neon (Branch) — тогда можно будет откатить.</p>
+      <p className="small">Сейчас игроков: <b>{w.data?.players ?? "…"}</b>, кланов: <b>{w.data?.clans ?? "…"}</b></p>
+      <div className="row" style={{ gap: 8, marginTop: 8 }}>
+        <input className="adm-in" placeholder={`Впиши ${w.data?.word ?? "ВАЙП"}`} value={word} onChange={(e) => setWord(e.target.value.toUpperCase())} />
+        <button className="adm-btn danger" disabled={busy || !w.data || word !== w.data.word} onClick={go}>Стереть всех</button>
+      </div>
+      {done && <p className="small" style={{ color: "#8ee07a" }}>{done}</p>}
     </Box>
   );
 }

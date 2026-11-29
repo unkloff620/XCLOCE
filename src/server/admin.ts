@@ -483,6 +483,38 @@ export async function eventBosses(db: Db) {
   return { bosses: EVENT_BOSSES.map((b) => ({ id: b.id, name: b.name, hp: b.hp, portrait: b.portrait, on: !!cfg.eventBosses[b.id] })) };
 }
 /** «Сбросить лимит на боссов всем»: today's finished fights of every player stop counting toward the daily limit */
+/**
+ * «Вайп» (the user 2026-11-29: before the release every player starts over — the first entry, the look, everything):
+ * every table of the game is emptied, the players too (they come back as new ones on their next entry). Kept: the
+ * settings (config, the admin's events), the admin log and logins, the migrations, and the Stars payments (copied to
+ * donate_payments_archive first: the players they point to are gone). The players' devices forget what they kept
+ * (config «wipe» → state.wipeAt). Only with the word typed in.
+ */
+export const WIPE_WORD = "ВАЙП";
+const WIPE_KEEP = new Set(["config", "admin_log", "admin_login_codes", "schema_meta", "game_events", "donate_payments_archive"]);
+export async function wipePreview(db: Db) {
+  const [p] = await db.query<{ n: number }>("SELECT COUNT(*)::int AS n FROM players");
+  const [c] = await db.query<{ n: number }>("SELECT COUNT(*)::int AS n FROM clans");
+  return { players: Number(p?.n ?? 0), clans: Number(c?.n ?? 0), word: WIPE_WORD };
+}
+export async function wipeAll(db: Db, adminTg: number, word: unknown) {
+  if (word !== WIPE_WORD) throw new GameError("bad_request", `Впиши слово ${WIPE_WORD}`, 400);
+  const before = await wipePreview(db);
+  const tables = (await db.query<{ t: string }>("SELECT tablename AS t FROM pg_tables WHERE schemaname='public'")).map((r) => r.t).filter((t) => !WIPE_KEEP.has(t));
+  const at = Date.now();
+  await db.tx(async (q) => {
+    if (tables.includes("donate_payments")) {
+      await q.query("CREATE TABLE IF NOT EXISTS donate_payments_archive AS SELECT d.*, now() AS archived_at FROM donate_payments d WHERE false");
+      await q.query("INSERT INTO donate_payments_archive SELECT d.*, now() FROM donate_payments d");
+    }
+    await q.query(`TRUNCATE TABLE ${tables.map((t) => `"${t.replace(/"/g, "")}"`).join(", ")} RESTART IDENTITY CASCADE`);
+    await q.query("INSERT INTO config (key, value) VALUES ('wipe', $1) ON CONFLICT (key) DO UPDATE SET value = excluded.value", [JSON.stringify({ at })]);
+    await q.query("INSERT INTO admin_log (admin_tg, player_id, op, info) VALUES ($1, NULL, 'wipe', $2)", [adminTg, JSON.stringify({ ...before, tables: tables.length })]);
+  });
+  resetConfigCache();
+  return { ...before, tables: tables.length, at };
+}
+
 export async function bossLimitResetAll(db: Db, adminTg: number) {
   const day = moscowDay(Date.now());
   const r = await db.query<{ player_id: number }>("UPDATE fights SET day = day - 36500 WHERE day=$1 AND status <> 'active' RETURNING player_id", [day]);

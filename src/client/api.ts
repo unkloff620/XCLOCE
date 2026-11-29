@@ -131,6 +131,8 @@ export interface GameState {
   /** нычки I ask other players for, and who sent me what lately */
   stashWish?: string[];
   /** «Общак»: the level, today's collecting and the needle's damage left */
+  /** the last full wipe (admin «Вайп»): a device that kept things from before forgets them */
+  wipeAt?: number;
   /** «Поддержка»: the admin's answers not read yet (client/guide.tsx) */
   supportUnread?: number;
   obshak?: { level: import("../content/obshak.ts").ObshakLevel | null; until: number | null; ready: boolean; pool: number; nextAt: number };

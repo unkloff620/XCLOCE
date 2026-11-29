@@ -52,6 +52,20 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const lastLevel = useRef<number | null>(null);
 
   const setState = useCallback((s: GameState) => {
+    // a full wipe happened since this device last played: it forgets everything it kept (the tutorial seen, the chosen
+    // tabs, the read news…) — the player starts over here too
+    try {
+      const w = String(s.wipeAt ?? 0);
+      const had = localStorage.getItem("xc2_wipe");
+      if (s.wipeAt && had !== w) {
+        // the sign-in stays (this very state came with it)
+        const keep = ["xc2_token", "xc2_guest"].map((k) => [k, localStorage.getItem(k)] as const);
+        localStorage.clear();
+        for (const [k, v] of keep) if (v !== null) localStorage.setItem(k, v);
+        localStorage.setItem("xc2_wipe", w);
+      }
+      else if (had === null) localStorage.setItem("xc2_wipe", w);
+    } catch { /* storage blocked */ }
     setStateRaw(s);
     setSkew(s.now - Date.now());
     // a level gained since the last state (not on the first load) → the celebration
