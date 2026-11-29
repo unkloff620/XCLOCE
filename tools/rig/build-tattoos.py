@@ -31,7 +31,7 @@ ZONE_DEFS = {
     "shin-l": "torso", "shin-r": "torso", "foot-l": "torso", "foot-r": "torso",
 }
 ZONE_IDS = list(ZONE_DEFS)
-SOLID = ["ice", "king", "taiga", "roots", "shark", "kraken", "cash", "gold", "ring", "fire", "izba", "firebird", "jackpot", "sunrise", "safe", "realm", "samurai", "viking", "inferno", "swamp", "oven", "maid", "yakuza", "ducky", "racer", "nightshift", "dynamite", "masks", "luck", "hustler", "katran", "smotr", "dragon", "cyber", "garages", "industry", "market", "blocks", "oldtown", "shod-domes", "shod-bear", "shod-raven", "pk-mast", "pk-royal", "pk-bluff", "ut-acid", "ut-storm", "kuznya", "zatmenie", "ozhog",
+SOLID = ["cb-kastet", "cb-strelka", "cb-svyazka", "cb-chistaya", "ice", "king", "taiga", "roots", "shark", "kraken", "cash", "gold", "ring", "fire", "izba", "firebird", "jackpot", "sunrise", "safe", "realm", "samurai", "viking", "inferno", "swamp", "oven", "maid", "yakuza", "ducky", "racer", "nightshift", "dynamite", "masks", "luck", "hustler", "katran", "smotr", "dragon", "cyber", "garages", "industry", "market", "blocks", "oldtown", "shod-domes", "shod-bear", "shod-raven", "pk-mast", "pk-royal", "pk-bluff", "ut-acid", "ut-storm", "kuznya", "zatmenie", "ozhog",
          # Нитка (the mentor, the user 2026-11-25): light sets — separate pieces on bare skin
          "igla", "shov", "portnoy",
          # «Зарубы» (content/zarub.ts): 27 sets from the bags

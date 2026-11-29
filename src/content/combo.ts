@@ -86,6 +86,11 @@ export const COMBO_PAYOUT: Record<ComboMode, { xp: [number, number]; PAP: [numbe
 };
 const STASH_ITEMS = STASH_SETS_ORDERED.flatMap((s) => s.items.map((i) => i.id));
 
+/** «Комбо»'s own tattoo sets (boss "combo", the user 2026-11-29): a guessed combo gives a piece the player has not got
+ *  yet by this chance of its mode; all four sets got — COMBO_TATTOO_DONE instead */
+export const COMBO_TATTOO_CHANCE: Record<ComboMode, number> = { pacan: 0.1, blat: 0.25, avtor: 0.5 };
+export const COMBO_TATTOO_DONE = { PAP: 500, TOOTH: 500 } as const;
+
 /** the payout, rolled once when the combo is done (kept until «Забрать») */
 export function rollComboReward(mode: ComboMode, rng: () => number): Reward {
   const p = COMBO_PAYOUT[mode];

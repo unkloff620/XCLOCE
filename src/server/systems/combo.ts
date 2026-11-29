@@ -1,9 +1,10 @@
 import { GameError, type Queryable } from "../db.ts";
 import { grantReward, moscowDay, type Ctx } from "../core.ts";
 import { bump } from "./counters.ts";
-import { COMBO_KEEP, COMBO_MODES, comboMode, comboSequence as seqOf, hasCombo, rollComboReward, type ComboMode } from "../../content/combo.ts";
+import { COMBO_KEEP, COMBO_MODES, COMBO_TATTOO_CHANCE, COMBO_TATTOO_DONE, comboMode, comboSequence as seqOf, hasCombo, rollComboReward, type ComboMode } from "../../content/combo.ts";
 import { BOSSES, EVENT_FIGHTS } from "../../content/bosses.ts";
-import type { Reward } from "../../content/rewards.ts";
+import { mergeRewards, type Reward } from "../../content/rewards.ts";
+import { TATTOO_SETS } from "../../content/tattoos.ts";
 
 /*
  * «Комбо» (content/combo.ts): a player's progress in today's sequence of a boss and a combo mode (combo_progress, one
@@ -99,6 +100,16 @@ export async function comboRestart(ctx: Ctx, bossId: string, mode: ComboMode | n
     [ctx.pid, moscowDay(ctx.now), bossId, mode]);
 }
 
+/** a guessed combo's chance of a piece of «Комбо»'s own sets (boss "combo") not got yet; all got — papirosы and teeth */
+async function comboTattoo(ctx: Ctx, mode: ComboMode): Promise<Reward | undefined> {
+  if (ctx.rng() >= COMBO_TATTOO_CHANCE[mode]) return undefined;
+  const all = TATTOO_SETS.filter((s) => s.boss === "combo").flatMap((s) => s.pieces.map((p) => p.id));
+  const have = new Set((await ctx.q.query<{ item_id: string }>("SELECT item_id FROM inventory WHERE player_id=$1 AND qty > 0 AND item_id LIKE 'tat-%'", [ctx.pid])).map((x) => x.item_id));
+  const left = all.filter((id) => !have.has(id));
+  if (!left.length) return { currencies: { ...COMBO_TATTOO_DONE } };
+  return { items: [{ id: left[Math.floor(ctx.rng() * left.length) % left.length], qty: 1 }] };
+}
+
 /** a hit in a fight with a combo: checked against the next step */
 export async function comboHit(ctx: Ctx, bossId: string, mode: string | null, weaponId: string): Promise<ComboView | null> {
   const m = comboMode(mode);
@@ -123,7 +134,7 @@ export async function comboHit(ctx: Ctx, bossId: string, mode: string | null, we
   }
   const done = progress >= seq.length;
   // done: the payout is the player's at once (the window only shows what came)
-  const reward = done ? rollComboReward(m.id, ctx.rng) : null;
+  const reward = done ? mergeRewards(rollComboReward(m.id, ctx.rng), await comboTattoo(ctx, m.id)) : null;
   const at = done ? new Date(ctx.now) : null;
   await ctx.q.query(
     `INSERT INTO combo_progress (player_id, day, boss_id, mode, progress, done_at, reward, claimed_at, runs, best) VALUES ($1,$2,$3,$4,$5,$6,$7,$6,$8,$5)
