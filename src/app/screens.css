@@ -8818,3 +8818,5 @@ html.eco .rig-flask-bub { animation-iteration-count: 1; }
 .sty-set-item.locked > :first-child { filter: grayscale(1) brightness(0.6); }
 .sty-shared { flex: none; display: flex; gap: 6px; }
 @media (prefers-reduced-motion: reduce) { .sty-set { animation: none; } }
+.bd-chest-cur { flex-direction: row; gap: 18px; }
+.bd-chest-cur b { display: inline-flex; align-items: center; gap: 4px; font-size: 22px; }

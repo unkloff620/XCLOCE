@@ -21,7 +21,7 @@ import { haptic } from "../telegram.ts";
 import { sfx } from "../sound.ts";
 import { BANDIT_UI as UI } from "../art/bandit-ui-data.ts";
 import { HeroRig } from "../art/rig.tsx";
-import { BANDIT_CHEST_PRICE, BANDIT_BET_MAX, BANDIT_BET_MIN, BANDIT_FREE, BANDIT_REELS, BANDIT_ROWS, BANDIT_SCATTER, BANDIT_SYMS, BANDIT_WILD, ROULETTE_PAY, ROULETTE_PULLS, type BanditCell, type BanditSpin, type BanditSym } from "../../content/bandit.ts";
+import { BANDIT_CHEST_PRICE, BANDIT_CHEST_DONE, BANDIT_BET_MAX, BANDIT_BET_MIN, BANDIT_FREE, BANDIT_REELS, BANDIT_ROWS, BANDIT_SCATTER, BANDIT_SYMS, BANDIT_WILD, ROULETTE_PAY, ROULETTE_PULLS, type BanditCell, type BanditSpin, type BanditSym } from "../../content/bandit.ts";
 
 const V = "?v=3";
 /** the machine's canvas: the artist's 2000×3000 one row (ROW) shorter — the frame of 3 rows, the panel up by ROW */
@@ -298,19 +298,26 @@ function Cell({ c, lit, dim }: { c: BanditCell; lit?: boolean; dim?: boolean }) 
 /** the chest: the machine's level, and a tattoo piece for BANDIT_CHEST_PRICE matchboxes */
 function ChestWindow({ v, onClose, onView }: { v: View; onClose: () => void; onView: (v: View) => void }) {
   const { act, busy } = useGame();
+  // a tattoo piece, or "done": the machine's sets all got — papirosы and teeth
   const [got, setGot] = useState<string | null>(null);
   const open = async () => {
     haptic.tap();
-    const r = await act<View & { tattoo: string }>("bandit_chest", {});
+    const r = await act<View & { tattoo: string | null }>("bandit_chest", {});
     if (!r) return;
     sfx("casedrop");
-    setGot(r.tattoo);
+    setGot(r.tattoo ?? "done");
     onView(viewOf(r));
   };
   return (
     <Modal title="Сундук" onClose={onClose}>
       <div className="bd-chest-in">
-        {got ? (
+        {got === "done" ? (
+          <div className="bd-chest-got bd-chest-cur">
+            {(Object.keys(BANDIT_CHEST_DONE) as (keyof typeof BANDIT_CHEST_DONE)[]).map((c) => (
+              <b key={c} className="num"><Icon name={c} size={40} />+{fmt(BANDIT_CHEST_DONE[c])}</b>
+            ))}
+          </div>
+        ) : got ? (
           <div className="bd-chest-got">
             <ItemArt id={got} size={96} />
             <b>{itemById(got)?.name ?? "Наколка"}</b>

@@ -1,7 +1,7 @@
 /*
  * «Бандитский фарт» (content/bandit.ts): a spin for roubles (a bet of 1–10), or a free one while any are left (at the
  * bet they were won with). Every rouble bet is 1 experience of the machine. A win is matchboxes (bandit_state.boxes),
- * spent on the chest: BANDIT_CHEST_PRICE boxes — a tattoo piece the player has not got yet (the user 2026-11-26).
+ * spent on the chest: BANDIT_CHEST_PRICE boxes — a piece of the machine's own tattoo sets not got yet, or (all got) papirosы and teeth.
  * 3+ revolvers open «Русская рулетка»: ROULETTE_PULLS rounds; each pull loads one into the six chambers and spins the
  * drum (decided here: the shot ROULETTE_SHOT), a click gives ROULETTE_PAY BLUE boxes at once (whatever the bet) (bandit_state.blue;
  * the spins give the red ones), the shot ends it. The horseshoes on a line give the machine's experience.
@@ -10,7 +10,7 @@
 import { GameError, type Queryable } from "../db.ts";
 import { grantReward, takeMoney, type Ctx } from "../core.ts";
 import { TATTOO_SETS } from "../../content/tattoos.ts";
-import { BANDIT_BET_MAX, BANDIT_BET_MIN, BANDIT_CHEST_PRICE, BANDIT_GIFT_MAX, banditGifts, ROULETTE_PAY, ROULETTE_PULLS, ROULETTE_SHOT, banditLevel, banditSpin } from "../../content/bandit.ts";
+import { BANDIT_BET_MAX, BANDIT_BET_MIN, BANDIT_CHEST_PRICE, BANDIT_CHEST_DONE, BANDIT_GIFT_MAX, banditGifts, ROULETTE_PAY, ROULETTE_PULLS, ROULETTE_SHOT, banditLevel, banditSpin } from "../../content/bandit.ts";
 
 interface Row { free: number; free_bet: number; carry: number; spins: number; won: string | number; xp: string | number; boxes: string | number; blue: string | number; bet: number; gifts: number; gifts_at: Date | string | null; roul_left: number; roul_round: number; roul_pulls: number; roul_bet: number; roul_pot?: number }
 
@@ -93,16 +93,22 @@ export async function banditPull(ctx: Ctx, body: { stop?: unknown }) {
   return { shot, stopped: false, got, burned: shot ? pot : 0, took: take, pull, ...(await banditView(ctx.q, ctx.pid)) };
 }
 
-/** the chest: BANDIT_CHEST_PRICE matchboxes → a tattoo piece of any set the player has not got yet */
+/**
+ * the chest: BANDIT_CHEST_PRICE matchboxes → a piece of the machine's own tattoo sets (boss "bandit") the player has not
+ * got yet; those all got (or none made yet) — BANDIT_CHEST_DONE papirosы and teeth (the user 2026-11-29)
+ */
 export async function banditChest(ctx: Ctx) {
   const [r] = await ctx.q.query<{ boxes: string | number }>(
     "UPDATE bandit_state SET boxes = boxes - $2 WHERE player_id=$1 AND boxes >= $2 RETURNING boxes", [ctx.pid, BANDIT_CHEST_PRICE]);
   if (!r) throw new GameError("no_boxes", `Нужно ${BANDIT_CHEST_PRICE} коробков спичек`);
-  const all = TATTOO_SETS.flatMap((s) => s.pieces.map((p) => p.id));
+  const all = TATTOO_SETS.filter((s) => s.boss === "bandit").flatMap((s) => s.pieces.map((p) => p.id));
   const have = new Set((await ctx.q.query<{ item_id: string }>("SELECT item_id FROM inventory WHERE player_id=$1 AND qty > 0 AND item_id LIKE 'tat-%'", [ctx.pid])).map((x) => x.item_id));
   const left = all.filter((id) => !have.has(id));
-  const pool = left.length ? left : all;
-  const id = pool[Math.floor(ctx.rng() * pool.length) % pool.length];
+  if (!left.length) {
+    const reward = await grantReward(ctx, { currencies: { ...BANDIT_CHEST_DONE } }, "bandit:chest");
+    return { tattoo: null, reward, ...(await banditView(ctx.q, ctx.pid)) };
+  }
+  const id = left[Math.floor(ctx.rng() * left.length) % left.length];
   const reward = await grantReward(ctx, { items: [{ id, qty: 1 }] }, "bandit:chest");
   return { tattoo: id, reward, ...(await banditView(ctx.q, ctx.pid)) };
 }

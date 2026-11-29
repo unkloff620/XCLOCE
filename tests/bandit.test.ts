@@ -85,7 +85,7 @@ describe("«Бандитский фарт»", () => {
     expect(g.result.bet).toBe(1);
     expect(await wallet(db, p, "RUB")).toBe(100);
     await setMoney(db, p, "RUB", 100);
-    await db.query("UPDATE bandit_state SET roul_left=0, free=0 WHERE player_id=$1", [p]);
+    await db.query("UPDATE bandit_state SET roul_left=0, free=0, boxes=0, xp=0, carry=0 WHERE player_id=$1", [p]);
     // no free attempts left (they go before the roubles)
     await db.query("UPDATE bandit_state SET gifts=0, gifts_at=now() WHERE player_id=$1", [p]);
     const r = await act(db, p, "bandit_spin", { bet: 10 });
@@ -106,15 +106,17 @@ describe("«Бандитский фарт»", () => {
     await expect(act(db, p, "bandit_spin", { bet: 1 })).rejects.toMatchObject({ code: "no_money" });
   });
 
-  it("the chest: 500 matchboxes for a tattoo piece not got yet", async () => {
+  it("the chest: 500 matchboxes — the machine's own sets (none yet) all got: 500 papirosы and 500 teeth", async () => {
     const db = await freshDb();
     const p = await newPlayer(db);
     await expect(act(db, p, "bandit_chest")).rejects.toMatchObject({ code: "no_boxes" });
     await db.query("INSERT INTO bandit_state (player_id, boxes) VALUES ($1, 600)", [p]);
+    const pap = await wallet(db, p, "PAP"), tooth = await wallet(db, p, "TOOTH");
     const r = await act(db, p, "bandit_chest");
-    expect(r.result.tattoo).toMatch(/^tat-/);
+    expect(r.result.tattoo).toBeNull();
     expect(r.result.boxes).toBe(100);
-    expect(await qty(db, p, r.result.tattoo)).toBe(1);
+    expect(await wallet(db, p, "PAP")).toBe(pap + 500);
+    expect(await wallet(db, p, "TOOTH")).toBe(tooth + 500);
   });
 
   it("free attempts: 12 at the start, one spent before the roubles (no experience), one more every 2 hours, 12 at most", async () => {

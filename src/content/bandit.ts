@@ -79,6 +79,8 @@ export const BANDIT_FREE: Record<number, number> = { 3: 10, 4: 12, 5: 15 };
 export const BANDIT_LEVEL_MAX = 100;
 /** the chest: so many matchboxes for a tattoo piece */
 export const BANDIT_CHEST_PRICE = 500;
+/** the machine's own tattoo sets (TattooSet.boss "bandit") all got — or none made yet: each opening pays this (the user 2026-11-29) */
+export const BANDIT_CHEST_DONE = { PAP: 500, TOOTH: 500 } as const;
 const _w = Array.from({ length: BANDIT_LEVEL_MAX - 1 }, (_, i) => (i + 1) ** 1.5);
 const _k = 100_000 / _w.reduce((a, b) => a + b, 0);
 /** the experience from level L to L+1 (L = 0…99) */
