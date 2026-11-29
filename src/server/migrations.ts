@@ -2006,4 +2006,9 @@ ON CONFLICT (player_id, item_id) DO UPDATE SET qty = GREATEST(inventory.qty, 1);
     sql: `ALTER TABLE raid_progress ADD COLUMN IF NOT EXISTS breaks INT NOT NULL DEFAULT 0;
     UPDATE clans SET raid_camp_at = now() WHERE raid_camp IS NOT NULL AND raid_camp_at IS NULL;`,
   },
+  {
+    // «Колесо удачи»: the jackpot starts from 2 500 (was 300) — the one now below it is raised to it
+    id: "v2-157-jackpot-2500",
+    sql: `UPDATE fortune_global SET jackpot = GREATEST(jackpot, 2500) WHERE id='_all';`,
+  },
 ];

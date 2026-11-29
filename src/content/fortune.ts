@@ -15,8 +15,8 @@ export const KEYCAP_ID = "keycap";
 export const TICKET_PRICE = 10;
 /** every spin adds this to the jackpot */
 export const JACKPOT_ADD = 3;
-/** the jackpot starts again from this after it is won */
-export const JACKPOT_SEED = 300;
+/** the jackpot starts again from this after it is won (the user 2026-11-29: was 300) */
+export const JACKPOT_SEED = 2500;
 /** «Ящик ништяков» in the shop: this many tickets a box, and one more with the chance `extra` */
 export const CASE_TICKETS = { min: 1, extra: 0.4 };
 /** «Крутить на все»: at most this many spins at once */

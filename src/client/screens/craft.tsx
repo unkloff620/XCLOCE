@@ -250,7 +250,7 @@ export function CraftScreen() {
               <BonusLines b={c.bonus} on={boxed > 0} />
               {c.boost && (
                 // the timed boost: switched on in a fight («Усиление»)
-                <span className="cf-bonus cf-boost"><span><ItemArt id={c.boost.weapon} size={16} /><span className="grow">+{c.boost.damage} урона: {itemById(c.boost.weapon)?.name} · {CRAFT_BOOST.hours} ч в бою</span></span></span>
+                <span className="cf-bonus cf-boost"><span><ItemArt id={c.boost.weapon} size={16} /><span className="grow">+{c.boost.damage} урона: {itemById(c.boost.weapon)?.name}</span><span className="cf-timed" title={`Временное: ${CRAFT_BOOST.hours} ч, включается в бою`}><Icon name="clock" size={15} /></span></span></span>
               )}
               <span className="tiny cf-sub">Крутизна +{c.power}</span>
             </div>
