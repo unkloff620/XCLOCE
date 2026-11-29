@@ -22,7 +22,7 @@ type PublicCtx = Omit<Ctx, "playerId">;
 // Best-effort per-instance limiter (serverless instances do not share memory; DB-side
 // per-player cooldowns in game.ts are the authoritative anti-spam layer).
 const buckets = new Map<string, { tokens: number; at: number }>();
-function allow(key: string, capacity = 40, refillPerSec = 8): boolean {
+export function allow(key: string, capacity = 40, refillPerSec = 8): boolean {
   const now = Date.now();
   const b = buckets.get(key) ?? { tokens: capacity, at: now };
   b.tokens = Math.min(capacity, b.tokens + ((now - b.at) / 1000) * refillPerSec);
