@@ -141,14 +141,15 @@ type View =
   | { tab: "stats"; sub: StatsSub }
   | { tab: "log"; sub: "actions" | "admins"; q: ActionsQuery; key: string }
   | { tab: "costs" }
-  | { tab: "combo" };
+  | { tab: "combo" }
+  | { tab: "support" };
 type LiveSub = "works" | "news" | "tosya" | "bosses" | "events" | "exchange" | "fortune" | "raids";
 type StatsSub = "funnel" | "items" | "actions";
 const LIVE: [LiveSub, string, string][] = [
   ["works", "🛠", "Тех. работы"], ["news", "📣", "Рассылка"], ["tosya", "🥟", "Тося"], ["bosses", "👹", "Боссы"], ["events", "🎉", "События"], ["exchange", "💱", "Обменник"], ["fortune", "🎡", "Колесо удачи"], ["raids", "🚩", "Захват"],
 ];
 const STATS: [StatsSub, string, string][] = [["funnel", "🧭", "Воронка новичков"], ["items", "📦", "Предметы у игроков"], ["actions", "⚡", "Действия за 24 ч"]];
-const NAV: [View["tab"], string, string][] = [["dash", "📊", "Обзор"], ["live", "🎮", "Игра"], ["players", "👥", "Игроки"], ["stats", "📈", "Аналитика"], ["log", "📜", "Журнал"], ["costs", "💸", "Расходы"], ["combo", "🥊", "Комбо"]];
+const NAV: [View["tab"], string, string][] = [["dash", "📊", "Обзор"], ["live", "🎮", "Игра"], ["players", "👥", "Игроки"], ["stats", "📈", "Аналитика"], ["log", "📜", "Журнал"], ["costs", "💸", "Расходы"], ["combo", "🥊", "Комбо"], ["support", "✉️", "Поддержка"]];
 
 function parseHash(): View {
   const h = typeof location === "undefined" ? "" : location.hash.slice(1);
@@ -165,6 +166,7 @@ function parseHash(): View {
   if (a === "players") return { tab: "players" };
   if (a === "costs") return { tab: "costs" };
   if (a === "combo") return { tab: "combo" };
+  if (a === "support") return { tab: "support" };
   return { tab: "dash" };
 }
 /** link to the action log with filters */
@@ -219,6 +221,7 @@ export default function AdminPage() {
         {view.tab === "stats" && <Stats sub={view.sub} />}
         {view.tab === "costs" && <Costs />}
         {view.tab === "combo" && <Combos />}
+        {view.tab === "support" && <Support />}
         {view.tab === "log" && (
           <>
             <SubTabs items={[["actions", "🧾", "Действия игроков"], ["admins", "🛡", "Правки админов"]]} value={view.sub} href={(k) => (k === "actions" ? "#log" : "#log/admins")} />
@@ -1073,6 +1076,52 @@ function Combos() {
         </section>
       ))}
     </div>
+  );
+}
+
+/** «Поддержка» (systems/support.ts): the players' complaints, ideas and bugs; an answer goes to the player's guide window */
+interface SupportTicketAdm { id: number; playerId: number; name: string; kind: string; text: string; at: number; reply: string | null; repliedAt: number | null; by: string | null }
+const SUPPORT_KIND: Record<string, string> = { bug: "🐞 Ошибка", complaint: "⚠️ Жалоба", idea: "💡 Предложение" };
+function Support() {
+  const [onlyOpen, setOnlyOpen] = useState(true);
+  const c = useLoad(() => admin<{ open: number; tickets: SupportTicketAdm[] }>("support", { open: onlyOpen }), [onlyOpen]);
+  const [draft, setDraft] = useState<Record<number, string>>({});
+  const [busy, setBusy] = useState<number | null>(null);
+  if (c.err) return <Err e={c.err} />;
+  if (!c.data) return <div className="muted">Загрузка…</div>;
+  const reply = async (id: number) => {
+    setBusy(id);
+    try { await admin("support_reply", { id, text: draft[id] }); setDraft((d) => ({ ...d, [id]: "" })); c.reload(); } catch (e) { alert((e as Error).message); }
+    setBusy(null);
+  };
+  return (
+    <>
+      <section className="adm-card">
+        <div className="row" style={{ gap: 8, alignItems: "center" }}>
+          <b>Без ответа: {c.data.open}</b>
+          <label className="small" style={{ marginLeft: "auto" }}><input type="checkbox" checked={onlyOpen} onChange={(e) => setOnlyOpen(e.target.checked)} /> только без ответа</label>
+        </div>
+      </section>
+      {c.data.tickets.length === 0 && <div className="muted">Обращений нет</div>}
+      {c.data.tickets.map((t) => (
+        <section key={t.id} className="adm-card">
+          <div className="row small" style={{ gap: 8 }}>
+            <span>{SUPPORT_KIND[t.kind] ?? t.kind}</span>
+            <a href={`#player/${t.playerId}`}>{t.name}</a>
+            <span className="muted" style={{ marginLeft: "auto" }}>{new Date(t.at).toLocaleString("ru-RU")}</span>
+          </div>
+          <p style={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{t.text}</p>
+          {t.reply ? (
+            <p className="small" style={{ whiteSpace: "pre-wrap", opacity: 0.85 }}><b>Ответ{t.by ? ` (${t.by})` : ""}:</b> {t.reply}</p>
+          ) : (
+            <div className="row" style={{ gap: 6 }}>
+              <textarea rows={2} style={{ flex: 1 }} value={draft[t.id] ?? ""} onChange={(e) => setDraft((d) => ({ ...d, [t.id]: e.target.value }))} placeholder="Ответ игроку" />
+              <button className="adm-btn" disabled={busy === t.id || !(draft[t.id] ?? "").trim()} onClick={() => reply(t.id)}>Ответить</button>
+            </div>
+          )}
+        </section>
+      ))}
+    </>
   );
 }
 

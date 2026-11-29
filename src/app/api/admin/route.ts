@@ -4,8 +4,9 @@ import { adminRoute, num, oneOf } from "../../../server/http.ts";
 import * as admin from "../../../server/admin.ts";
 import { costs, costsSave } from "../../../server/costs.ts";
 import { combosAdmin } from "../../../server/systems/combo.ts";
+import { supportAdmin, supportReply } from "../../../server/systems/support.ts";
 
-const OPS = ["me", "dashboard", "players", "player", "actions", "admin_log", "edit", "events", "event_save", "event_delete", "exchange_schedule", "exchange_schedule_save", "event_bosses", "event_boss_set", "boss_limit_reset_all", "maintenance", "maintenance_set", "fortune", "fortune_set", "monthly", "monthly_set", "raids", "raids_set", "combos", "tosya", "tosya_set", "broadcast", "funnel", "costs", "costs_save"] as const;
+const OPS = ["me", "dashboard", "players", "player", "actions", "admin_log", "edit", "events", "event_save", "event_delete", "exchange_schedule", "exchange_schedule_save", "event_bosses", "event_boss_set", "boss_limit_reset_all", "maintenance", "maintenance_set", "fortune", "fortune_set", "monthly", "monthly_set", "raids", "raids_set", "combos", "tosya", "tosya_set", "broadcast", "funnel", "costs", "costs_save", "support", "support_reply"] as const;
 const optNum = (v: unknown) => (v === undefined || v === null || v === "" ? undefined : num(v, "number"));
 const optStr = (v: unknown) => (typeof v === "string" && v ? v.slice(0, 100) : undefined);
 
@@ -26,6 +27,8 @@ export const POST = adminRoute("admin", async ({ db, body, adminTg }) => {
     case "event_bosses": return admin.eventBosses(db);
     case "event_boss_set": return admin.eventBossSet(db, body.id, body.on);
     case "costs": return costs(db);
+    case "support": return supportAdmin(db, body.open === true);
+    case "support_reply": return supportReply(db, adminTg, num(body.id, "id"), body.text);
     case "costs_save": return costsSave(db, body.costs);
     case "funnel": return admin.funnel(db, optNum(body.days) ?? 30);
     case "broadcast": return admin.broadcast(db, adminTg, body.text, body.test === true);

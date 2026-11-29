@@ -131,6 +131,8 @@ export interface GameState {
   /** нычки I ask other players for, and who sent me what lately */
   stashWish?: string[];
   /** «Общак»: the level, today's collecting and the needle's damage left */
+  /** «Поддержка»: the admin's answers not read yet (client/guide.tsx) */
+  supportUnread?: number;
   obshak?: { level: import("../content/obshak.ts").ObshakLevel | null; until: number | null; ready: boolean; pool: number; nextAt: number };
   /** «Баул» (content/baul.ts, server/systems/baul.ts) */
   baul?: import("../server/systems/baul.ts").BaulView;

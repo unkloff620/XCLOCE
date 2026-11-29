@@ -33,6 +33,7 @@ import { EVENT_BOSSES, eventBossById } from "../../content/event-bosses.ts";
 import { todayUpdates } from "../../content/updates.ts";
 import { tosyaLookById } from "../../content/tosya.ts";
 import { heistReady } from "./heist.tsx";
+import { GuideButton } from "../guide.tsx";
 
 
 /** The login reward pops up by itself once per app start; later only from the button. */
@@ -231,6 +232,8 @@ export function HomeScreen() {
               <span className="side-count num">{state.quests.list.filter((x) => x.claimed).length}/{state.quests.list.length}</span>
             </button>
           )}
+          {/* «Путеводитель»: where to spend the currencies, and «Поддержка» */}
+          <GuideButton />
           {/* «Сообщения»: stashes sent by other players wait here to be accepted */}
           <button className={`menu-toggle msg-toggle ${messagesWaiting(state) > 0 ? "glow" : ""}`} onClick={() => setMessages(true)} aria-label="Сообщения" title="Сообщения">
             <Icon name="mail" size={36} />

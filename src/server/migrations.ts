@@ -1970,4 +1970,21 @@ ON CONFLICT (player_id, item_id) DO UPDATE SET qty = GREATEST(inventory.qty, 1);
     id: "v2-152-heist-gold",
     sql: `ALTER TABLE heist_boxes ADD COLUMN IF NOT EXISTS gold_paid INT NOT NULL DEFAULT 0;`,
   },
+  {
+    // «Поддержка»: the players' complaints, ideas and bugs, and the admin's answers (systems/support.ts)
+    id: "v2-153-support",
+    sql: `CREATE TABLE IF NOT EXISTS support_tickets (
+      id SERIAL PRIMARY KEY,
+      player_id INT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+      kind TEXT NOT NULL,
+      text TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      reply TEXT,
+      replied_at TIMESTAMPTZ,
+      reply_by TEXT,
+      reply_seen BOOLEAN NOT NULL DEFAULT false
+    );
+    CREATE INDEX IF NOT EXISTS support_tickets_player ON support_tickets (player_id, id DESC);
+    CREATE INDEX IF NOT EXISTS support_tickets_open ON support_tickets (id DESC) WHERE reply IS NULL;`,
+  },
 ];

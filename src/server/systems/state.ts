@@ -44,6 +44,7 @@ import { achievementsReady, achievementsView, autoClaimAchievements } from "./ac
 import { achBoxView } from "./achbox.ts";
 import { giftsLeft, giftsReceived, stashWish } from "./swap.ts";
 import { obshakView } from "./obshak.ts";
+import { supportUnread } from "./support.ts";
 import { toolboxDiscount } from "./craft.ts";
 import { baulView } from "./baul.ts";
 
@@ -171,6 +172,8 @@ export async function gameState(ctx: Ctx) {
     stashWish: await stashWish(ctx.q, ctx.pid),
     /** «Общак» (content/obshak.ts): the level, today's collecting and the needle's damage left */
     obshak: await obshakView(ctx.q, ctx.pid, ctx.now),
+    /** «Поддержка»: the admin's answers not read yet */
+    supportUnread: await supportUnread(ctx.q, ctx.pid),
     /** «Баул» (content/baul.ts): the level, the points, the free openings, the sets collected */
     baul: await baulView(ctx.q, ctx.pid, ctx.rng),
     /** «Строительный ящик»: the discount on the next spin, while it lasts */
