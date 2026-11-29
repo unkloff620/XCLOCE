@@ -68,8 +68,8 @@ export const groundY = (n: number, yPct: number) => {
   return ((px >= GROUND_BAND.y ? px + extraRows(n) * GROUND_BAND.h : px) / groundH(n)) * 100;
 };
 
-/** every building is taken with WINS wins; each next yard has one building more (7, 8, 9, 10, 11 with the main one) */
-export const WINS = 10;
+/** a building nobody fortified is taken with WINS wins (the user 2026-11-29: 1; its barricade adds the rest) */
+export const WINS = 1;
 export const RAID_YARDS: RaidYard[] = [
   // the artist's yard (tools/raids/source/garages, build-yard-art.py prints these places): from the gate up
   // the artist's yards (tools/raids/source2/<yard>/, build-yard-v2.py prints these places): from the gate up, the main one last
@@ -272,7 +272,7 @@ export const buildingById = (id: string) => {
  * всех» (the holders too: twice the HP, half as much more experience and influence). A taken building's reward waits for
  * the leader (the medal on it): the clan's experience, the influence in the camp, the armbands to everyone who won over
  * it (a member gets them an hour after he joined). A taken building is protected for 4 hours; then, until it is fully
- * fortified (barricades, CAMP_DEF_MAX points), another clan can take it — and the holders lose 2% of their influence
+ * fortified (barricades, campDefMax points: each CAMP_BREAK of them is one more win), another clan can take it — and the holders lose 2% of their influence
  * there (and get rebar, when it was taken by «Атаковать актив»). The main building taken — the camp is done.
  */
 export type RaidMode = "active" | "cut";
@@ -282,8 +282,11 @@ export const CUT_HP_K = 2;
 export const CUT_REWARD_K = 1.5;
 /** the clan's level that opens camp n */
 export const CAMP_LEVEL = [1, 3, 6, 10, 15];
-export const CAMP_PROTECT_MS = 4 * 3_600_000;
-export const CAMP_DEF_MAX = 10_000;
+/** no protection after a capture (the user 2026-11-29): only the barricades hold a building */
+export const CAMP_PROTECT_MS = 0;
+/** the most defense a building of camp n can have: more with each next camp (10 000, 12 000, … 18 000) */
+export const CAMP_DEF_MAX_BY = [10_000, 12_000, 14_000, 16_000, 18_000];
+export const campDefMax = (n: number) => CAMP_DEF_MAX_BY[n - 1] ?? CAMP_DEF_MAX_BY[0];
 /**
  * A fortified building can always be taken (the user 2026-11-29): each win over it first breaks CAMP_BREAK of its
  * defense, and only with the barricade down do the wins count for the capture — 10 000 defense means 100 more wins.

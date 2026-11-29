@@ -18,7 +18,7 @@ import { talentExtras } from "../../content/talents.ts";
 import { weaponTalents } from "./home.ts";
 import { craftBonus } from "./craft.ts";
 import { yardReady } from "../../content/raids.ts";
-import { ARMBANDS, CAMP_BREAK, CAMP_DEF_MAX, CAMP_JOIN_WAIT_MS, CAMP_LEVEL, CAMP_LOSS, CAMP_PROTECT_MS, CUT_HP_K, CUT_REWARD_K, FORTS, REBAR_FOR_LOSS, fortById, type RaidMode } from "../../content/raids.ts";
+import { ARMBANDS, CAMP_BREAK, CAMP_JOIN_WAIT_MS, CAMP_LEVEL, CAMP_LOSS, CAMP_PROTECT_MS, CUT_HP_K, CUT_REWARD_K, FORTS, REBAR_FOR_LOSS, campDefMax, fortById, type RaidMode } from "../../content/raids.ts";
 import { FLAG_IDS, RAID_BAG_PRICES, RAID_BAG_RUB, RAID_BAG_SETS, RAID_YARDS, buildingById, buildingHp, buildingReward, buildingTake, buildingWins, yardReward, type RaidYard } from "../../content/raids.ts";
 
 export async function raidsOn(q: Queryable, pid: number, cfg: Config) {
@@ -260,7 +260,7 @@ export async function raidAttack(ctx: Ctx, weaponId: string, want = 1, rush = fa
     await ctx.q.query(
       `INSERT INTO raid_holds (building_id, yard_id, clan_id, taken_at, defense, protect_until) VALUES ($1,$2,$3,$4,0,$5)
        ON CONFLICT (building_id) DO UPDATE SET clan_id=EXCLUDED.clan_id, taken_at=EXCLUDED.taken_at, defense=0, protect_until=EXCLUDED.protect_until`,
-      [b.id, y.id, clanId, new Date(ctx.now), new Date(ctx.now + CAMP_PROTECT_MS)]);
+      [b.id, y.id, clanId, new Date(ctx.now), CAMP_PROTECT_MS > 0 ? new Date(ctx.now + CAMP_PROTECT_MS) : null]);
     await ctx.q.query("DELETE FROM raid_progress WHERE building_id=$1", [b.id]);
     // the clan it was taken from: 2% of its influence there, rebar when it was taken by «Атаковать актив», the news
     if (prev && prev.clan_id !== clanId) {
@@ -322,7 +322,7 @@ export async function raidClaim(ctx: Ctx, claimId: number) {
   return { ...(await raidsView(ctx.q, ctx.pid, ctx.now)), claim: Number(c.id), building: c.building_id, yard: c.yard_id, whole: c.whole, clanXp: Number(c.clan_xp), influence: Number(c.influence), flag: c.flag, armbands: Number(c.flags), players: (c.players ?? []).length, got: mineGot };
 }
 
-/** a barricade on the clan's building: defense points (to CAMP_DEF_MAX; every CAMP_BREAK of them takes one more win to break) and the clan's experience */
+/** a barricade on the clan's building: defense points (to its camp's campDefMax; every CAMP_BREAK of them takes one more win to break) and the clan's experience */
 export async function raidFort(ctx: Ctx, buildingId: string, kind: string) {
   const clanId = await myClan(ctx.q, ctx.pid);
   if (!clanId) throw new GameError("no_clan", "Ты не в бригаде");
@@ -330,7 +330,8 @@ export async function raidFort(ctx: Ctx, buildingId: string, kind: string) {
   if (!fort) throw new GameError("bad_request", "Нет такого", 400);
   const [hd] = await ctx.q.query<{ clan_id: number; defense: number }>("SELECT clan_id, defense FROM raid_holds WHERE building_id=$1 FOR UPDATE", [buildingId]);
   if (!hd || Number(hd.clan_id) !== clanId) throw new GameError("not_ours", "Укреплять можно только здание своей бригады");
-  if (Number(hd.defense) >= CAMP_DEF_MAX) throw new GameError("fort_full", "Здание укреплено полностью");
+  const max = campDefMax(buildingById(buildingId)?.yard.n ?? 1);
+  if (Number(hd.defense) >= max) throw new GameError("fort_full", "Здание укреплено полностью");
   if (fort.perDay) {
     const day = moscowDay(ctx.now);
     const [r] = await ctx.q.query<{ n: number }>(
@@ -342,7 +343,7 @@ export async function raidFort(ctx: Ctx, buildingId: string, kind: string) {
     const [ok] = await ctx.q.query("UPDATE clans SET rebar = rebar - 1 WHERE id=$1 AND rebar > 0 RETURNING rebar", [clanId]);
     if (!ok) throw new GameError("no_rebar", "Арматуры нет — её дают, когда враг отбивает ваше здание «Атакой актива»");
   }
-  const add = Math.min(fort.def, CAMP_DEF_MAX - Number(hd.defense));
+  const add = Math.min(fort.def, max - Number(hd.defense));
   await ctx.q.query("UPDATE raid_holds SET defense = defense + $2 WHERE building_id=$1", [buildingId, add]);
   await ctx.q.query("UPDATE clans SET raid_xp = raid_xp + $2 WHERE id=$1", [clanId, add * 2]);
   return { building: buildingId, kind: fort.id, defense: Number(hd.defense) + add, clanXp: add * 2, ...(await raidsView(ctx.q, ctx.pid, ctx.now)) };

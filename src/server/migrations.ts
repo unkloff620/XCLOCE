@@ -1995,4 +1995,9 @@ ON CONFLICT (player_id, item_id) DO UPDATE SET qty = GREATEST(inventory.qty, 1);
     UPDATE clans SET raid_camp_at = now() WHERE raid_camp IS NOT NULL AND raid_camp_at IS NULL;
     ALTER TABLE raid_progress ADD COLUMN IF NOT EXISTS breaks INT NOT NULL DEFAULT 0;`,
   },
+  {
+    // «Лагеря»: no protection after a capture any more (the user 2026-11-29)
+    id: "v2-155-camp-no-protect",
+    sql: `UPDATE raid_holds SET protect_until = NULL WHERE protect_until IS NOT NULL;`,
+  },
 ];

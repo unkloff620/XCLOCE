@@ -36,7 +36,7 @@ import { ART_VER } from "../preload.ts";
 import { Icon } from "../art/icons.tsx";
 import { haptic } from "../telegram.ts";
 import { useRouter } from "next/navigation";
-import { CAMP_DEF_MAX, FORTS, RAID_BAG_PRICES, RAID_BAG_SETS, RAID_MODE_NAME, type RaidMode } from "../../content/raids.ts";
+import { FORTS, campDefMax, RAID_BAG_PRICES, RAID_BAG_SETS, RAID_MODE_NAME, type RaidMode } from "../../content/raids.ts";
 import { TATTOO_SETS, tattooPiece } from "../../content/tattoos.ts";
 import { GROUND_H, GROUND_W, YARD_LIGHTS, groundH, groundY } from "../../content/raids.ts";
 import { takenWord, yardReady } from "../../content/raids.ts";
@@ -897,7 +897,7 @@ function MedalWindow({ c, onClose }: { c: ClaimDone; onClose: () => void }) {
   );
 }
 
-/** the barricade of the clan's building: its defense (to CAMP_DEF_MAX: each CAMP_BREAK of it is one more win for the attackers), the protection's time
+/** the barricade of the clan's building: its defense (to its camp's campDefMax: each CAMP_BREAK of it is one more win for the attackers), the protection's time
  *  left, and the five ways to fortify it */
 function FortWindow({ v, buildingId, onDone, onClose }: { v: RaidsView; buildingId: string; onDone: (v: RaidsView) => void; onClose: () => void }) {
   const { act, busy, state } = useGame();
@@ -906,7 +906,8 @@ function FortWindow({ v, buildingId, onDone, onClose }: { v: RaidsView; building
   const bv = v.yards.flatMap((y) => y.buildings).find((x) => x.id === buildingId);
   if (!found || !bv) return null;
   const { y, b } = found;
-  const full = bv.defense >= CAMP_DEF_MAX;
+  const defMax = campDefMax(y.n);
+  const full = bv.defense >= defMax;
   const fort = async (kind: string) => {
     const r = await act<RaidsView & { defense: number; clanXp: number }>("raid_fort", { building: buildingId, kind });
     if (r) { haptic.ok(); onDone(r); }
@@ -914,7 +915,7 @@ function FortWindow({ v, buildingId, onDone, onClose }: { v: RaidsView; building
   return (
     <Modal title={BUILDING_NAMES[b.kind]} onClose={onClose}>
       <div className="col center rd-fort">
-        <div className="rd-fort-bar"><Bar value={bv.defense} max={CAMP_DEF_MAX} /><b className="num">{bv.defense.toLocaleString("ru-RU")}/{CAMP_DEF_MAX.toLocaleString("ru-RU")}</b></div>
+        <div className="rd-fort-bar"><Bar value={bv.defense} max={defMax} /><b className="num">{bv.defense.toLocaleString("ru-RU")}/{defMax.toLocaleString("ru-RU")}</b></div>
         {bv.protectUntil > now && <span className="small">Временная защита закончится через <b className="num">{clock(bv.protectUntil - now)}</b></span>}
         {full && <span className="small"><b>Укреплено полностью</b></span>}
         {/* eslint-disable-next-line @next/next/no-img-element */}

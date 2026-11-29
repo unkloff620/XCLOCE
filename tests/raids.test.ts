@@ -49,8 +49,10 @@ describe("«Лагеря»", () => {
     const h = await win(db, p, yard.buildings[1].id, T);
     expect(await wallet(db, p, "PAP")).toBe(pap + buildingReward(1, yard.buildings[1]).pap);
     expect(h.result.talentsGained).toBeGreaterThan(0);
-    const [pr] = await db.query<{ wins: number }>("SELECT wins FROM raid_progress WHERE clan_id=$1 AND building_id=$2", [clan, yard.buildings[1].id]);
-    expect(Number(pr.wins)).toBe(1);
+    // nobody fortified it: one win takes it
+    expect(h.result.buildingTaken).toBe(true);
+    const [hd] = await db.query<{ clan_id: number }>("SELECT clan_id FROM raid_holds WHERE building_id=$1", [yard.buildings[1].id]);
+    expect(Number(hd.clan_id)).toBe(clan);
   });
 
   it("enough wins take the building; the leader collects the medal (experience, influence, armbands); barricades; a rival retakes an unfortified one", async () => {
@@ -72,10 +74,10 @@ describe("«Лагеря»", () => {
     // a barricade: free bags (3 a day), defense and the clan's experience
     const f = await act(db, p, "raid_fort", { building: b1.id, kind: "bags" }, T);
     expect(f.result.defense).toBe(100);
-    // the rival: shielded 4 hours, then «Атаковать актив» breaks the barricade and takes it back — we lose 2% of influence and get rebar
+    // the rival (no protection): «Атаковать актив» breaks the barricade and takes it back — we lose 2% of influence and get rebar
     const { q, clan2 } = await rival(db);
     await act(db, q, "raid_camp", { yard: yard.id }, T);
-    expect((await act(db, q, "raid_flee", {}, T)).result.yards[0].target).toBe(yard.buildings[2].id);
+    expect((await act(db, q, "raid_flee", {}, T)).result.yards[0].target).toBe(b1.id);
     const later = T + 5 * 3_600_000;
     await db.query("INSERT INTO raid_progress (clan_id, building_id, wins, started_at) VALUES ($1,$2,9,$3)", [clan2, b1.id, new Date(later - 1000)]);
     // our 100 of barricade: their first win breaks it, the next one takes it
@@ -104,33 +106,31 @@ describe("«Лагеря»", () => {
     expect(h.result.view.yards[0].done).toBe(true);
     expect(yardReward(1).clanXp).toBeGreaterThan(0);
   });
-  it("a fortified building can be taken: every 100 of its barricade is one more win (each win breaks 100 first); the main building taken — the camp", async () => {
+  it("a fortified building can be taken: 1 win, and one more for every 100 of its barricade (each win breaks 100 first); no protection; the main building taken — the camp", async () => {
     const db = await freshDb();
     const { p, clan } = await setup(db);
     const { clan2 } = await rival(db);
     await act(db, p, "raid_camp", { yard: yard.id }, T);
     const main = yard.buildings[yard.buildings.length - 1];
     const mid = yard.buildings.slice(1, -1);
-    // the rival holds one with 250 of barricade (past its protection), we hold the rest up to the main one
-    await db.query("INSERT INTO raid_holds (building_id, yard_id, clan_id, taken_at, defense) VALUES ($1,$2,$3,$4,250)", [mid[0].id, yard.id, clan2, new Date(T - 86_400_000)]);
+    // the rival holds one with 250 of barricade (taken just now: no protection), we hold the rest up to the main one
+    await db.query("INSERT INTO raid_holds (building_id, yard_id, clan_id, taken_at, defense) VALUES ($1,$2,$3,$4,250)", [mid[0].id, yard.id, clan2, new Date(T)]);
     for (const b of mid.slice(1)) await db.query("INSERT INTO raid_holds (building_id, yard_id, clan_id, taken_at) VALUES ($1,$2,$3,$4)", [b.id, yard.id, clan, new Date(T)]);
     const v = await act(db, p, "raid_camp", { yard: yard.id }, T);
     const yv = v.result.yards[0];
     expect(yv.target).toBe(mid[0].id);
-    expect(yv.buildings[1]).toMatchObject({ wins: 0, need: 10 + 3 });
+    expect(yv.buildings[1]).toMatchObject({ wins: 0, need: 1 + 3 });
     // 3 wins break the barricade (250 → 150 → 50 → 0), the building stays the rival's
     for (let i = 0; i < 3; i++) await win(db, p, mid[0].id, T + i);
     const [hd] = await db.query<{ defense: number; clan_id: number }>("SELECT defense, clan_id FROM raid_holds WHERE building_id=$1", [mid[0].id]);
     expect([Number(hd.defense), Number(hd.clan_id)]).toEqual([0, clan2]);
     const v2 = await act(db, p, "raid_camp", { yard: yard.id }, T + 10);
-    expect(v2.result.yards[0].buildings[1]).toMatchObject({ wins: 3, need: 13 });
-    // then the usual 10 take it
-    await db.query("UPDATE raid_progress SET wins=9 WHERE clan_id=$1 AND building_id=$2", [clan, mid[0].id]);
+    expect(v2.result.yards[0].buildings[1]).toMatchObject({ wins: 3, need: 4 });
+    // then one more win takes it
     const t = await win(db, p, mid[0].id, T + 20);
     expect(t.result.buildingTaken).toBe(true);
     // the main building is held like any (a rival's), taking it takes the camp
     await db.query("INSERT INTO raid_holds (building_id, yard_id, clan_id, taken_at) VALUES ($1,$2,$3,$4)", [main.id, yard.id, clan2, new Date(T - 86_400_000)]);
-    await db.query("INSERT INTO raid_progress (clan_id, building_id, wins) VALUES ($1,$2,9)", [clan, main.id]);
     const h = await win(db, p, main.id, T + 1000);
     expect(h.result).toMatchObject({ buildingTaken: true, yardTaken: true });
     expect(h.result.view.yards[0]).toMatchObject({ done: true, target: null });
