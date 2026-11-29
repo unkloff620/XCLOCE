@@ -211,15 +211,8 @@ function partShapes(edit: RigEdit, look: Look, worn: Worn): { boxes: Box[]; clip
   const p = (id: PartId) => partLayer(look, id);
   const torso = (clip: Clip) => ({ boxes: [p("torso")], clip });
   const head = [p("head"), hairLayer(look, worn)].filter(Boolean) as Box[];
-  if (edit.mode === "items") {
-    // a worn thing: the ring round its picture (the place's own picture is drawn by Highlight)
-    switch (edit.part) {
-      case "HEAD": { const w = wearLayer(worn, "HEAD"); return w ? [{ boxes: [w, ...head] }] : []; }
-      case "ACCESSORY": case "FACE": case "SHIRT": case "PANTS": case "SHOES": { const w = wearLayer(worn, edit.part); return w ? [{ boxes: [w] }] : []; }
-      case "HAND": return worn.HAND && (worn.HAND in HELD_FIT || worn.HAND === GLOVES_ID) ? [{ boxes: [handLayer(look, worn)] }] : [];
-    }
-    return [];
-  }
+  // the clothes: only the place on the body glows (Highlight), never the worn thing's own outline (the user 2026-11-29)
+  if (edit.mode === "items") return [];
   if (edit.mode === "ink") return [];
   switch (edit.part) {
     case "HEAD": return [{ boxes: head }];
