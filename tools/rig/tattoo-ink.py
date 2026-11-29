@@ -212,12 +212,12 @@ def rows_onto(t, m, img):
 
 
 def back_zone(name):
-    z = Image.open(os.path.join(T, "_back", "zones", name + ".png"))
+    z = Image.open(os.path.join(T, "_back", "zones", name + ".png") if name.startswith("b-") else os.path.join(T, "_zones", name + ".png"))
     z = np.array(z.getchannel("A") if "A" in z.mode else z.convert("L"))
     return cv2.resize(z, (1000, 1400), interpolation=cv2.INTER_AREA) > 127
 
 
-def shins_apart(ta, tb, b0, b, bm):
+def shins_apart(ta, tb, b0, b, bm, back=True):
     """each lower leg on its own (the user 2026-11-29, «Семёрки»): the edit often stands them straighter or wider than the
     hero, and one flow for the whole figure left the calves' pattern pushed to one side with a bare strip. The calf (the
     tattoo place) is fitted row by row over its whole width, the foot by its own outline; the pieces meet at the places'
@@ -227,7 +227,7 @@ def shins_apart(ta, tb, b0, b, bm):
     b, bm = b.copy(), bm.copy()
     tb, b0 = fit_box(ta, tb, b0)  # the edit on the hero's box first: the rows are cut at the same height of the body
     for side, s in ((xx < W // 2, "l"), (xx >= W // 2, "r")):
-        calf, foot = back_zone("b-calf-" + s), back_zone("b-foot-" + s)
+        calf, foot = (back_zone("b-calf-" + s), back_zone("b-foot-" + s)) if back else (back_zone("shin-" + s), back_zone("foot-" + s))
         t = ta & side & (yy >= SHIN_Y)
         m = tb & side & (yy >= SHIN_Y)
         if t.sum() < 500 or m.sum() < 500:
@@ -278,8 +278,9 @@ def main(sid, sparse=False, back=False):
         raise SystemExit(f"{sid}: the edit's figure is {hb / ha:.0%} of the base's height, overlap {iou:.2f} — it drew a head or moved the body; "
                          "redo the edit of the headless _base/in.png (with the skin mask), never ask to keep a head")
     b, bm = warp_onto(ta, tb, b0, with_mask=True, rigid_core=back)
+    # the lower legs on their own, front and back (the user 2026-11-29: «Семёрки» back, «Новогодняя зона» front)
     if back:
-        b, bm = shins_apart(ta, tb, b0, b, bm)
+        b, bm = shins_apart(ta, tb, b0, b, bm, back)
     if sparse:
         # a light set leaves bare skin, and the edit often draws that skin a shade darker (tanned): matched to the hero's
         # own skin first, or the whole body gets a thin brown film of «ink» (the user 2026-11-26: the skin must show)
