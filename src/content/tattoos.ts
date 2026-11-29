@@ -126,6 +126,8 @@ export const TATTOO_SETS: TattooSet[] = [
   // three weapons, the next stronger (Пушка 300/500/700, Ствол 200/350/500, Нож 100/200/300)
   { ...solid("bd-semerki", "Семёрки", "bandit", "pacan", "rug-pull-gun", 300), extra: [{ weapon: "gpu", damage: 200 }, { weapon: "keyboard", damage: 100 }] },
   { ...solid("bd-kozyr", "Козырь", "bandit", "pacan", "rug-pull-gun", 500), extra: [{ weapon: "gpu", damage: 350 }, { weapon: "keyboard", damage: 200 }] },
+  // «Делюги» (the user 2026-11-29, content/monthly.ts MONTHLY_TATTOO_SETS): December's chest gives the whole set
+  { ...solid("dl-novogodka", "Новогодняя зона", "monthly", "pacan", "rug-pull-gun", 800), extra: [{ weapon: "gpu", damage: 500 }] },
   // «Комбо» (the user 2026-11-29, content/combo.ts COMBO_TATTOO_CHANCE): a guessed combo's chance of a piece
   { ...solid("cb-kastet", "Кастет", "combo", "pacan", "rug-pull-gun", 240), extra: [{ weapon: "gpu", damage: 120 }, { weapon: "keyboard", damage: 90 }] },
   { ...solid("cb-strelka", "Стрелка", "combo", "pacan", "rug-pull-gun", 360), extra: [{ weapon: "gpu", damage: 210 }, { weapon: "keyboard", damage: 120 }] },
@@ -153,7 +155,7 @@ export const TATTOO_SETS: TattooSet[] = [
 export const BOX_TATTOO_SETS = TATTOO_SETS.filter((s) => s.boss === "box");
 /** where a set's pieces drop, in words: «с Дацкоу в «Пацанском»» / «из Ящика ништяков» */
 export const tattooSource = (s: TattooSet, bossName: (id: string) => string | undefined) =>
-  s.boss === "box" ? "из Ящика ништяков (шанс 20%)" : s.boss === "tosya" ? "из пирожков Тоси" : s.boss === "heist" ? "из ящиков ивента «Взлом»" : s.boss === "fortune" ? "из сумок «Колеса удачи»" : s.boss === "raids" ? "из сумок за флаги «Захвата»" : s.boss === "shodnyak" ? "за топ-3 клана на «Сходняке»" : s.boss === "poker" ? "из чемоданов покера" : s.boss === "zarub" ? "из сумок Заруб" : s.boss === "bandit" ? "из сундука «Бандитского фарта»" : s.boss === "combo" ? "за разгаданное «Комбо»" : `с ${bossName(s.boss) ?? s.boss} (${TATTOO_MODE_SHORT[s.mode]})`;
+  s.boss === "box" ? "из Ящика ништяков (шанс 20%)" : s.boss === "tosya" ? "из пирожков Тоси" : s.boss === "heist" ? "из ящиков ивента «Взлом»" : s.boss === "fortune" ? "из сумок «Колеса удачи»" : s.boss === "raids" ? "из сумок за флаги «Захвата»" : s.boss === "shodnyak" ? "за топ-3 клана на «Сходняке»" : s.boss === "poker" ? "из чемоданов покера" : s.boss === "zarub" ? "из сумок Заруб" : s.boss === "bandit" ? "из сундука «Бандитского фарта»" : s.boss === "combo" ? "за разгаданное «Комбо»" : s.boss === "monthly" ? "из сундука «Делюг» за декабрь" : `с ${bossName(s.boss) ?? s.boss} (${TATTOO_MODE_SHORT[s.mode]})`;
 
 export const TATTOO_IDS = TATTOO_SETS.flatMap((s) => s.pieces.map((p) => p.id));
 export const tattooSetOf = (id: string) => TATTOO_SETS.find((s) => s.pieces.some((p) => p.id === id));

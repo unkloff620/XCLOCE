@@ -98,10 +98,11 @@ describe("«От звонка до звонка»", () => {
     await tick(p, at(31), "spit", 15);
     const c = await act(db, p, "month_claim", { id: "all" }, at(31), always(0));
     expect(c.result).toMatchObject({ chest: true });
-    // the chest: 130–150 ₽, 3–5 cases, one tattoo of the month's set or a case thing (no set yet — a thing)
+    // the chest: 130–150 ₽, 3–5 cases, a case thing — and December's whole tattoo set «Новогодняя зона» (42 pieces)
     expect(c.result.reward.currencies).toEqual({ RUB: 130 });
     expect(c.result.reward.achPoints).toBe(150); // 3 cases × 50 points
-    expect(c.result.reward.items).toHaveLength(1);
+    expect(c.result.reward.items).toHaveLength(43);
+    expect(await qty(db, p, "tat-dl-novogodka-chest-l")).toBe(1);
   });
 
   it("a new month starts empty", async () => {

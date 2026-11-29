@@ -2,7 +2,7 @@ import type { Config } from "../config.ts";
 import { GameError, type Queryable } from "../db.ts";
 import { grantReward, moscowDay, nextMoscowMidnight, takeMoney, type Ctx, type Granted } from "../core.ts";
 import {
-  CASE_POINTS, MONTHLY_CHEST, MONTHLY_SKIP_PRICE, MONTHLY_TATTOO_SET, MONTHLY_TIERS, daysInMonth, monthKey, monthTaskOf, monthTierReward, tierNeed,
+  CASE_POINTS, MONTHLY_CHEST, MONTHLY_SKIP_PRICE, monthTattooSet, MONTHLY_TIERS, daysInMonth, monthKey, monthTaskOf, monthTierReward, tierNeed,
   type MonthKind,
 } from "../../content/monthly.ts";
 import { between } from "../../content/craft-drops.ts";
@@ -111,21 +111,21 @@ export async function buyMonthDay(ctx: Ctx, d: number) {
   return { day: d, paid: MONTHLY_SKIP_PRICE };
 }
 
-/** the chest for every day: roubles and cases in their ranges, and ONE tattoo of the month's set or a case thing
- * (one the player does not have yet; when both are possible — either, half and half) */
-async function rollChest(ctx: Ctx): Promise<Reward> {
+/** the chest for every day: roubles and cases in their ranges, a case thing the player does not have yet — and the
+ * month's own tattoo set whole (every piece not got yet) */
+async function rollChest(ctx: Ctx, month: string): Promise<Reward> {
   const c = MONTHLY_CHEST;
   const rnd = (x: readonly [number, number]) => between(x[0], x[1], ctx.rng);
   const missing = async (ids: readonly string[]) => {
     const have = new Set((await ctx.q.query<{ item_id: string }>("SELECT item_id FROM inventory WHERE player_id=$1 AND qty > 0 AND item_id = ANY($2)", [ctx.pid, [...ids]])).map((x) => x.item_id));
     return ids.filter((id) => !have.has(id));
   };
-  const set = MONTHLY_TATTOO_SET ? TATTOO_SETS.find((s) => s.id === MONTHLY_TATTOO_SET) : undefined;
+  const setId = monthTattooSet(month);
+  const set = setId ? TATTOO_SETS.find((s) => s.id === setId) : undefined;
   const ink = set ? await missing(set.pieces.map((x) => x.id)) : [];
   const things = await missing(CASE_THINGS);
-  const from = ink.length && things.length ? (ctx.rng() < 0.5 ? ink : things) : ink.length ? ink : things;
-  const items = from.length ? [{ id: from[Math.floor(ctx.rng() * from.length) % from.length], qty: 1 }] : [];
-  return { currencies: { RUB: rnd(c.RUB) }, achPoints: rnd(c.cases) * CASE_POINTS, items };
+  const thing = things.length ? [things[Math.floor(ctx.rng() * things.length) % things.length]] : [];
+  return { currencies: { RUB: rnd(c.RUB) }, achPoints: rnd(c.cases) * CASE_POINTS, items: [...ink, ...thing].map((id) => ({ id, qty: 1 })) };
 }
 
 /** A reward of the month once enough days are closed; the last one is the chest. */
@@ -139,7 +139,7 @@ export async function claimMonthTier(ctx: Ctx, id: string) {
   if (r.claimed[t.id]) throw new GameError("tier_taken", "Награда уже получена");
   const need = tierNeed(t, daysInMonth(month));
   if (Object.keys(r.closed).length < need) throw new GameError("tier_locked", `Закрой ${need} делюг`);
-  const reward = await grantReward(ctx, t.chest ? await rollChest(ctx) : monthTierReward(t, month), `monthly:${month}:${t.id}`);
+  const reward = await grantReward(ctx, t.chest ? await rollChest(ctx, month) : monthTierReward(t, month), `monthly:${month}:${t.id}`);
   r.claimed[t.id] = reward;
   await save(ctx.q, ctx.pid, month, r);
   return { id: t.id, reward, chest: !!t.chest };

@@ -70,10 +70,12 @@ export const monthTaskOf = (d: number): MonthTask | undefined => MONTHLY_TASKS[d
 /** a past day not closed: bought out for this (SOL) */
 export const MONTHLY_SKIP_PRICE = 1;
 
-/** the tattoo set of the chest (content/tattoos.ts, 21 pieces, one at random): null until the set is drawn */
-export const MONTHLY_TATTOO_SET: string | null = null;
+/** the month's own tattoo set (content/tattoos.ts): its chest gives the WHOLE set, every piece not got yet
+ *  (the user 2026-11-29: «целый сет за декабрь»); a month without one — none */
+export const MONTHLY_TATTOO_SETS: Record<string, string> = { "2026-12": "dl-novogodka" };
+export const monthTattooSet = (month: string): string | null => MONTHLY_TATTOO_SETS[month] ?? null;
 
-/** the chest for every day of the month (the user's table): roubles, cases, and one tattoo of the month's set or a thing */
+/** the chest for every day of the month (the user's table): roubles, cases, a thing — and the month's whole tattoo set */
 export const MONTHLY_CHEST = {
   RUB: [130, 150], cases: [3, 5],
 } as const satisfies Record<string, readonly [number, number]>;
