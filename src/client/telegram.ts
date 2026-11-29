@@ -21,7 +21,17 @@ interface TgWebApp {
   requestWriteAccess?(cb?: (granted: boolean) => void): void;
   /** Bot API 6.1+: a payment (Telegram Stars) over the Mini App; the status: paid / cancelled / failed / pending */
   openInvoice?(url: string, cb?: (status: "paid" | "cancelled" | "failed" | "pending") => void): void;
+  /** a t.me link inside Telegram; since Bot API 7.0 the Mini App stays open (a plain link closes it) */
+  openTelegramLink?(url: string): void;
   BackButton?: { show(): void; hide(): void; onClick(f: () => void): void; offClick(f: () => void): void };
+}
+
+/** opens a t.me link (a chat with a player): inside Telegram through the Mini App's own call, so the game is not closed */
+export function openTgLink(url: string): boolean {
+  const w = tg();
+  if (!w?.openTelegramLink) return false;
+  w.openTelegramLink(url);
+  return true;
 }
 
 export function tg(): TgWebApp | null {

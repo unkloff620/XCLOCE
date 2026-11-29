@@ -8844,3 +8844,11 @@ html.eco .rig-flask-bub { animation-iteration-count: 1; }
 
 /* the clan holding the whole camp: the right coffee stain (the most influence — the left one) */
 .rd-owner { left: auto; right: 5.3%; }
+/* another player's room: add / take out of friends — a round button at the right of the name plate */
+.pr-plate-friend { flex: none; width: 34px; height: 34px; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  border: 2px solid #150d07; background: radial-gradient(circle at 50% 35%, #4f9a5e, #2c5f37); box-shadow: 0 2px 0 #150d07; }
+.pr-plate-friend svg { width: 22px; height: 22px; }
+.pr-plate-friend.friends { background: radial-gradient(circle at 50% 35%, #7a3a30, #4a1f1a); }
+.pr-plate-friend.sent { background: radial-gradient(circle at 50% 35%, #6b5a3a, #4a3d25); }
+.pr-plate-friend:active { transform: translateY(1px); box-shadow: 0 1px 0 #150d07; }
+.pr-plate-friend:disabled { opacity: 0.6; }

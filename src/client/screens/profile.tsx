@@ -10,7 +10,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, useSyncExtern
 import { useGame, useNow } from "../store.tsx";
 import { STASH_SETS_ORDERED } from "../../content/stashes.ts";
 import { openStops } from "../../content/talents.ts";
-import { haptic } from "../telegram.ts";
+import { haptic, openTgLink } from "../telegram.ts";
 import { raidVoice, sfx } from "../sound.ts";
 import { api } from "../api.ts";
 import { itemById } from "../../content/items.ts";
@@ -209,14 +209,14 @@ function FriendArt({ state }: { state: "none" | "sent" | "incoming" | "friends" 
   return (
     <svg viewBox="0 0 48 48" width={40} height={40} aria-hidden="true">
       {state === "friends" ? (
-        <path d="M11 25l9 9 17-19" fill="none" stroke="#2e1c00" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M9 24h30" stroke="#2e1c00" strokeWidth="10" strokeLinecap="round" />
       ) : state === "sent" ? (
         <path d="M15 8h18M15 40h18M17 8c0 9 14 9 14 16s-14 7-14 16M31 8c0 9-14 9-14 16s14 7 14 16" fill="none" stroke="#2e1c00" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
       ) : (
         <path d="M24 9v30M9 24h30" stroke="#2e1c00" strokeWidth="10" strokeLinecap="round" />
       )}
       {state === "friends" ? (
-        <path d="M11 25l9 9 17-19" fill="none" stroke="#5be38f" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M9 24h30" stroke="#ff7a6a" strokeWidth="5" strokeLinecap="round" />
       ) : state === "sent" ? (
         <path d="M15 8h18M15 40h18M17 8c0 9 14 9 14 16s-14 7-14 16M31 8c0 9-14 9-14 16s14 7 14 16" fill="none" stroke="#e9d3a8" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
       ) : (
@@ -581,7 +581,8 @@ function Dossier({ p, onClose, reload }: { p: Profile; onClose: () => void; relo
                 )}
               </span>
               <span className="dos-cover-sub">
-                {p.username && <a className="dos-tg" href={`https://t.me/${encodeURIComponent(p.username)}`} target="_blank" rel="noopener noreferrer">@{p.username}</a>}
+                {p.username && <a className="dos-tg" href={`https://t.me/${encodeURIComponent(p.username)}`} target="_blank" rel="noopener noreferrer"
+                  onClick={(e) => { if (openTgLink(`https://t.me/${encodeURIComponent(p.username!)}`)) e.preventDefault(); }}>@{p.username}</a>}
                 <OnlineMark self={p.self} lastSeen={p.lastSeen} />
               </span>
               <span className="dos-cover-hint tiny">листай влево →</span>
@@ -750,6 +751,14 @@ export function ProfileScreen() {
             {/* his authority */}
             <small className="pr-auth"><Icon name="xp" size={13} /><b className="num">{full(p.xp)}</b> авторитета</small>
           </span>
+          {/* friends (the user 2026-11-29): a round button by the name — + adds, − takes him out */}
+          {!p.self && p.friend && (
+            <button type="button" className={`pr-plate-friend ${p.friend} ${p.friend === "incoming" ? "glow" : ""}`} disabled={busy === "friend_add"} onClick={() => void friendTap()}
+              aria-label={p.friend === "friends" ? "Убрать из друзей" : p.friend === "sent" ? "Заявка отправлена" : "Добавить в друзья"}
+              title={p.friend === "friends" ? "Убрать из друзей" : p.friend === "sent" ? "Заявка отправлена" : "Добавить в друзья"}>
+              <FriendArt state={p.friend} />
+            </button>
+          )}
         </div>
         {/* the buttons on the wall */}
         <div className="pr-rail">
@@ -769,12 +778,6 @@ export function ProfileScreen() {
                 <PrIcon name="spit" /><Reload ms={spitIn} />
               </button>
             </>
-          )}
- {!p.self && p.friend && (
-            <button type="button" className={`pr-btn pr-friend ${p.friend} ${p.friend === "incoming" ? "glow" : ""}`} disabled={busy === "friend_add"} onClick={() => void friendTap()}
-              aria-label={p.friend === "friends" ? "Друг" : p.friend === "sent" ? "Заявка отправлена" : "Добавить в друзья"}>
-              <FriendArt state={p.friend} />
-            </button>
           )}
           {p.clan && (
             <Link href={`/clans/${p.clan.id}`} className="pr-btn" style={{ ["--c" as string]: p.clan.color }} aria-label={`Клан ${p.clan.name}`}>
