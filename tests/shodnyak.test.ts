@@ -74,4 +74,15 @@ describe("«Сходняк»", () => {
     const [k] = await db.query<{ done_at: Date | null }>("SELECT done_at FROM shod_tasks WHERE player_id=$1 AND task_id='kill-kedr-blat'", [a.p]);
     expect(k.done_at).not.toBeNull();
   });
+  it("a clan changed: the tasks not done (taken in the other clan) go, the done ones and their points stay with that clan", async () => {
+    const db = await freshDb();
+    const a = await clanPlayer(db, "Альфа");
+    for (const id of ["dmg-10000", "dmg-50000"]) await act(db, a.p, "shod_take", { id }, T);
+    await db.query("UPDATE shod_tasks SET progress=goal, done_at=now() WHERE player_id=$1 AND task_id='dmg-10000'", [a.p]);
+    await act(db, a.p, "clan_leave", {}, T);
+    const [{ n }] = await db.query<{ n: number }>("SELECT COUNT(*)::int AS n FROM shod_tasks WHERE player_id=$1", [a.p]);
+    expect(n).toBe(1);
+    const [{ clan_id }] = await db.query<{ clan_id: number }>("SELECT clan_id FROM shod_tasks WHERE player_id=$1", [a.p]);
+    expect(Number(clan_id)).toBe(a.clan);
+  });
 });

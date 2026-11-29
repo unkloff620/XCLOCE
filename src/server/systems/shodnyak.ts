@@ -25,8 +25,20 @@ async function clanOf(q: Queryable, pid: number) {
   return r?.clan_id ? Number(r.clan_id) : null;
 }
 
+/**
+ * A player changed his clan (the user 2026-11-29): his tasks of this week not done yet, taken in the clan he left, are
+ * gone — their slots free, to be taken again in the new clan; the done ones stay (their points stay with the clan where
+ * they were done).
+ */
+export async function dropForeignShod(q: Queryable, pid: number, now: number) {
+  await q.query(
+    `DELETE FROM shod_tasks t USING players p WHERE p.id = t.player_id AND t.week=$1 AND t.player_id=$2 AND t.done_at IS NULL
+     AND t.clan_id IS DISTINCT FROM p.clan_id`, [weekKey(now), pid]);
+}
+
 /** the page: the list, my tasks and slots, the clans' table of this week, my boost */
 export async function shodView(q: Queryable, pid: number, now: number, bossOpen?: Record<string, boolean>) {
+  await dropForeignShod(q, pid, now);
   const week = weekKey(now);
   const clan = await clanOf(q, pid);
   const mine = await q.query<{ task_id: string; progress: number; done_at: Date | null }>(
@@ -143,7 +155,8 @@ export async function shodTick(ctx: Ctx, kind: ShodTaskKind, amount: number, met
   if (!ids.length) return;
   await ctx.q.query(
     `UPDATE shod_tasks SET progress = LEAST(goal, progress + $4::bigint), done_at = CASE WHEN progress + $4::bigint >= goal THEN $5::timestamptz ELSE NULL END
-     WHERE week=$1 AND player_id=$2 AND task_id = ANY($3) AND done_at IS NULL`,
+     WHERE week=$1 AND player_id=$2 AND task_id = ANY($3) AND done_at IS NULL
+       AND clan_id IS NOT DISTINCT FROM (SELECT clan_id FROM players WHERE id=$2)`,
     [week, ctx.pid, ids, amount, new Date(ctx.now)],
   );
 }

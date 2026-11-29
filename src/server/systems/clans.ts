@@ -1,3 +1,4 @@
+import { dropForeignShod } from "./shodnyak.ts";
 import { GameError, type Queryable } from "../db.ts";
 import type { Ctx } from "../core.ts";
 import { levelFromXp } from "../../content/levels.ts";
@@ -39,6 +40,7 @@ export async function createClan(ctx: Ctx, nameRaw: string, tagRaw: string, embl
   await ctx.q.query("DELETE FROM clan_requests WHERE player_id=$1", [ctx.pid]);
   await ctx.q.query("INSERT INTO clan_members (player_id, clan_id, role) VALUES ($1,$2,'leader')", [ctx.pid, c.id]);
   await ctx.q.query("UPDATE players SET clan_id=$2 WHERE id=$1", [ctx.pid, c.id]);
+  await dropForeignShod(ctx.q, ctx.pid, ctx.now); // «Сходняк»: the tasks taken in the other clan and not done go
   return { clanId: c.id };
 }
 
@@ -76,6 +78,7 @@ export async function answerRequest(ctx: Ctx, playerId: number, accept: boolean)
   if (n.n >= CLAN_MAX) throw new GameError("clan_full", `В клане уже ${CLAN_MAX} человек`);
   await ctx.q.query("INSERT INTO clan_members (player_id, clan_id) VALUES ($1,$2)", [playerId, m.clan_id]);
   await ctx.q.query("UPDATE players SET clan_id=$2 WHERE id=$1", [playerId, m.clan_id]);
+  await dropForeignShod(ctx.q, playerId, ctx.now); // «Сходняк»: the tasks taken in the other clan and not done go
   await chatNews(ctx.q, m.clan_id, `${await nameOf(ctx.q, playerId)} вступил в клан`);
   return { playerId, accepted: true };
 }
@@ -112,6 +115,7 @@ export async function leaveClan(ctx: Ctx) {
   await ctx.q.query("SELECT id FROM clans WHERE id=$1 FOR UPDATE", [m.clan_id]);
   await ctx.q.query("DELETE FROM clan_members WHERE player_id=$1", [ctx.pid]);
   await ctx.q.query("UPDATE players SET clan_id=NULL WHERE id=$1", [ctx.pid]);
+  await dropForeignShod(ctx.q, ctx.pid, ctx.now); // «Сходняк»: the tasks taken in the other clan and not done go
   if (m.role === "leader") {
     const [heir] = await ctx.q.query<{ player_id: number }>("SELECT player_id FROM clan_members WHERE clan_id=$1 ORDER BY joined_at, player_id LIMIT 1", [m.clan_id]);
     if (heir) {
@@ -134,6 +138,7 @@ export async function kickMember(ctx: Ctx, playerId: number) {
   const r = await ctx.q.query("DELETE FROM clan_members WHERE player_id=$1 AND clan_id=$2 RETURNING player_id", [playerId, m.clan_id]);
   if (!r.length) throw new GameError("not_member", "Этого игрока нет в клане");
   await ctx.q.query("UPDATE players SET clan_id=NULL WHERE id=$1", [playerId]);
+  await dropForeignShod(ctx.q, playerId, ctx.now); // «Сходняк»: the tasks taken in the other clan and not done go
   await chatNews(ctx.q, m.clan_id, `${await nameOf(ctx.q, playerId)} исключён из клана`);
   return { kicked: playerId };
 }
