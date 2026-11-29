@@ -260,10 +260,10 @@ export const WEAR_FIT = {
   },
   "monocle-whale": {
     "slot": "FACE",
-    "x": 429.8,
-    "y": 154.9,
-    "w": 160.0,
-    "h": 113.0
+    "x": 428.5,
+    "y": 153.0,
+    "w": 164,
+    "h": 116
   },
   "bruise-liq": {
     "slot": "FACE",
@@ -274,10 +274,10 @@ export const WEAR_FIT = {
   },
   "mask-gas-utilizator": {
     "slot": "FACE",
-    "x": 398.0,
-    "y": 118.0,
-    "w": 208,
-    "h": 216
+    "x": 399.5,
+    "y": 119.0,
+    "w": 204,
+    "h": 214
   },
   "apron-utilizator": {
     "slot": "SHIRT",
