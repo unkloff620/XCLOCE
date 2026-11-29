@@ -64,20 +64,45 @@ export function initTelegram() {
   }
 }
 
+/*
+ * The vibrations follow the player's own touches: one with no touch in the last few seconds is dropped (the user
+ * 2026-11-29: «тык-тык-тык» without stop, on every screen) — and the first such one is reported once to the server's log
+ * (/api/client-log) with where it came from, to find the cause.
+ */
+let lastTouch = 0;
+let reported = false;
+if (typeof window !== "undefined") {
+  const mark = () => { lastTouch = Date.now(); };
+  window.addEventListener("pointerdown", mark, { capture: true, passive: true });
+  window.addEventListener("keydown", mark, { capture: true, passive: true });
+}
+const TOUCH_MS = 4000;
+function feel(kind: string, f: (h: NonNullable<TgWebApp["HapticFeedback"]>) => void) {
+  const h = tg()?.HapticFeedback;
+  if (!h) return;
+  if (Date.now() - lastTouch > TOUCH_MS) {
+    if (!reported) {
+      reported = true;
+      const detail = `${location.pathname} ${kind} ${(new Error().stack ?? "").split("\n").slice(2, 9).join(" | ")}`;
+      void fetch("/api/client-log", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "haptic-untouched", detail }) }).catch(() => {});
+    }
+    return;
+  }
+  f(h);
+}
+
 export const haptic = {
-  tap: () => tg()?.HapticFeedback?.impactOccurred("light"),
-  hit: () => tg()?.HapticFeedback?.impactOccurred("medium"),
-  ok: () => tg()?.HapticFeedback?.notificationOccurred("success"),
-  err: () => tg()?.HapticFeedback?.notificationOccurred("error"),
-  heavy: () => tg()?.HapticFeedback?.impactOccurred("heavy"),
+  tap: () => feel("tap", (h) => h.impactOccurred("light")),
+  hit: () => feel("hit", (h) => h.impactOccurred("medium")),
+  ok: () => feel("ok", (h) => h.notificationOccurred("success")),
+  err: () => feel("err", (h) => h.notificationOccurred("error")),
+  heavy: () => feel("heavy", (h) => h.impactOccurred("heavy")),
   /** a rolling triple thump for big moments (level up, chest) */
-  big: () => {
-    const h = tg()?.HapticFeedback;
-    if (!h) return;
+  big: () => feel("big", (h) => {
     h.notificationOccurred("success");
     setTimeout(() => h.impactOccurred("heavy"), 180);
     setTimeout(() => h.impactOccurred("medium"), 360);
-  },
+  }),
 };
 
 /** Shows Telegram's back button while `on`; returns a cleanup. */
