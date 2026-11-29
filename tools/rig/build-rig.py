@@ -17,7 +17,7 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 SRC = os.path.join(HERE, "source", "v2")
 OUT = os.path.join(ROOT, "public", "assets", "hero")
 SCALE = 0.5
-PARTS = ["torso", "head", "armUL", "armUR", "foreL", "foreR", "handR", "eyes", "pupils", "brows", "eyes-closed"]
+PARTS = ["torso", "head", "armUL", "armUR", "foreL", "foreR", "handR", "eyes", "pupils", "brows", "brow-l", "brow-r", "eyes-closed"]
 JOINTS = {  # child: parent
     "head": "torso", "armUL": "torso", "armUR": "torso", "foreL": "armUL", "foreR": "armUR", "handR": "foreR",
 }
@@ -30,7 +30,7 @@ for p in PARTS:
     # remove stray specks: keep components larger than 400 px
     n, lab, st, _ = cv2.connectedComponentsWithStats((a > 0).astype(np.uint8))
     for i in range(1, n):
-        if st[i][4] < (20 if p in ("pupils", "eyes-closed", "brows", "eyes") else 400): a[lab == i] = 0
+        if st[i][4] < (20 if p in ("pupils", "eyes-closed", "brows", "brow-l", "brow-r", "eyes") else 400): a[lab == i] = 0
     im[:, :, 3] = a
     im[a == 0, :3] = 0
     masks[p] = a > 128

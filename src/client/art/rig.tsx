@@ -436,12 +436,12 @@ const OPEN_JACKETS = ["jacket-komandate", "jacket-puffer", "jacket-vadim", "coat
 /** where the diamond teeth glint (rig coordinates over the mouth) and when (s) */
 const GLINTS: [number, number, number][] = [[485, 253, 0], [503, 256, 1.3], [520, 252, 2.6], [495, 266, 3.7], [515, 267, 5.1]];
 
-const NO_SKIN = new Set<string>(["pupils", "brows", "eyes-closed"]);
+const NO_SKIN = new Set<string>(["pupils", "brows", "brow-l", "brow-r", "eyes"]);
 
 function Img({ p }: { p: PartId }) {
   const r = RIG[p];
   const { skin, eyes } = useContext(LookCtx);
-  // parts without skin (pupils, brows, closed eyes) have no tone variants; ?v=2 — the slimmer character
+  // parts without skin (the whites, pupils, brows) have no tone variants; ?v=2 — the slimmer character
   const tinted = skin !== SKIN_ORIGINAL && !NO_SKIN.has(p);
   // the pupils come in eye colours (tools/rig/build-eyes.py); 0 is the original art
   const file = p === "pupils" && eyes > 0 ? `pupils-${eyes}` : p;
@@ -505,16 +505,26 @@ function Hair() {
   return <image href={`/assets/hero/hair/${look.hair}-${look.hairColor}${hat && HAIR_CUT_HATS.includes(hat) ? `-${hat}` : ""}.webp?v=${ART_VER.hair}`} x={f.x} y={f.y} width={f.w} height={f.h} preserveAspectRatio="none" />;
 }
 
-/** Eyes, pupils and brows over the head: blinking, glancing around, brows moving. */
+/** The whites with the pupils on them, under the head: they show through the head's open eyes (the artist's head 2026-11-29),
+ *  so the head's own lids cut the glancing pupils. */
+function EyeBalls() {
+  return (
+    <>
+      <Img p="eyes" />
+      <g className="rig-pupils"><Img p="pupils" /></g>
+    </>
+  );
+}
+
+/** Over the head: the closed lids (blinking) and the brows, each brow on its own — one raised, both raised, a frown. */
 function Face() {
   return (
     <>
-      <g className="rig-eyes-open">
-        <Img p="eyes" />
-        <g className="rig-pupils"><Img p="pupils" /></g>
-      </g>
       <g className="rig-eyes-closed"><Img p="eyes-closed" /></g>
-      <g className="rig-brows"><Img p="brows" /></g>
+      <g className="rig-brows">
+        <g className="rig-brow-l"><Img p="brow-l" /></g>
+        <g className="rig-brow-r"><Img p="brow-r" /></g>
+      </g>
     </>
   );
 }
@@ -1038,10 +1048,11 @@ function Joint({ p, children }: { p: PartId; children?: ReactNode }) {
 }
 
 /** a bone: rotates around its joint (pivot) */
-function Bone({ p, className, children }: { p: PartId; className?: string; children?: ReactNode }) {
+function Bone({ p, className, behind, children }: { p: PartId; className?: string; behind?: ReactNode; children?: ReactNode }) {
   const pv = "pivot" in RIG[p] ? (RIG[p] as { pivot: readonly [number, number] }).pivot : [500, 900];
   return (
     <g className={className} style={{ transformOrigin: `${pv[0]}px ${pv[1]}px`, transformBox: "view-box" }}>
+      {behind}
       <Img p={p} />
       <Ink part={p} />
       {children}
@@ -1178,7 +1189,7 @@ function RigBody({ seat, look, worn, seatOnly, edit }: { seat?: boolean | number
         {/* «Ворон» on the right shoulder (slot «Особое»: the poker's royal flush): under the head (his wings: behind the whole hero, above) */}
         {worn?.SPECIAL === "raven" && <Raven layer="body" />}
         <Ol>
-          <Bone p="head" className="rig-head">
+          <Bone p="head" className="rig-head" behind={<EyeBalls />}>
             <Face />
             <Mouth part="jaw" />
             <Beard />
@@ -1236,6 +1247,7 @@ export function HeadArt({ look, size = 56 }: { look: Look; size?: number }) {
     <svg viewBox="345 -22 316 336" width={size} height={size * (336 / 316)} aria-hidden="true" style={{ display: "block", overflow: "visible" }}>
       <LookCtx.Provider value={look}>
         <WornCtx.Provider value={{}}>
+          <EyeBalls />
           <Img p="head" />
           <Face />
           <Hair />

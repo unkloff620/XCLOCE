@@ -10878,153 +10878,6 @@ export const TATTOO_FIT: Record<string, { part: string; x: number; y: number; w:
   "w": 258.0,
   "h": 156.0
  },
- "tat-zr-heaven-neck": {
-  "part": "upper",
-  "x": 439.0,
-  "y": 242.0,
-  "w": 123.0,
-  "h": 164.0
- },
- "tat-zr-heaven-trap-l": {
-  "part": "upper",
-  "x": 318.0,
-  "y": 288.0,
-  "w": 147.0,
-  "h": 173.0
- },
- "tat-zr-heaven-trap-r": {
-  "part": "upper",
-  "x": 538.0,
-  "y": 289.0,
-  "w": 147.0,
-  "h": 175.0
- },
- "tat-zr-heaven-chest-l": {
-  "part": "upper",
-  "x": 341.0,
-  "y": 362.0,
-  "w": 168.0,
-  "h": 177.0
- },
- "tat-zr-heaven-chest-r": {
-  "part": "upper",
-  "x": 500.0,
-  "y": 361.0,
-  "w": 160.0,
-  "h": 177.0
- },
- "tat-zr-heaven-belly": {
-  "part": "upper",
-  "x": 320.0,
-  "y": 450.0,
-  "w": 359.0,
-  "h": 291.0
- },
- "tat-zr-heaven-shoulder-l": {
-  "part": "upper",
-  "x": 225.0,
-  "y": 344.0,
-  "w": 131.0,
-  "h": 135.0
- },
- "tat-zr-heaven-shoulder-r": {
-  "part": "upper",
-  "x": 644.0,
-  "y": 345.0,
-  "w": 142.0,
-  "h": 128.0
- },
- "tat-zr-heaven-biceps-l": {
-  "part": "upper",
-  "x": 116.0,
-  "y": 438.0,
-  "w": 200.0,
-  "h": 160.0
- },
- "tat-zr-heaven-biceps-r": {
-  "part": "upper",
-  "x": 692.0,
-  "y": 441.0,
-  "w": 182.0,
-  "h": 152.0
- },
- "tat-zr-heaven-forearm-l": {
-  "part": "upper",
-  "x": 115.0,
-  "y": 566.0,
-  "w": 154.0,
-  "h": 178.0
- },
- "tat-zr-heaven-forearm-r": {
-  "part": "upper",
-  "x": 704.0,
-  "y": 563.0,
-  "w": 190.0,
-  "h": 221.0
- },
- "tat-zr-heaven-hand-l": {
-  "part": "upper",
-  "x": 221.0,
-  "y": 713.0,
-  "w": 144.0,
-  "h": 93.0
- },
- "tat-zr-heaven-thigh-l": {
-  "part": "torso",
-  "x": 167.0,
-  "y": 754.0,
-  "w": 184.0,
-  "h": 167.0
- },
- "tat-zr-heaven-thigh-r": {
-  "part": "torso",
-  "x": 644.0,
-  "y": 756.0,
-  "w": 223.0,
-  "h": 169.0
- },
- "tat-zr-heaven-knee-l": {
-  "part": "torso",
-  "x": 85.0,
-  "y": 762.0,
-  "w": 166.0,
-  "h": 161.0
- },
- "tat-zr-heaven-knee-r": {
-  "part": "torso",
-  "x": 757.0,
-  "y": 772.0,
-  "w": 164.0,
-  "h": 134.0
- },
- "tat-zr-heaven-shin-l": {
-  "part": "torso",
-  "x": 106.0,
-  "y": 891.0,
-  "w": 239.0,
-  "h": 300.0
- },
- "tat-zr-heaven-shin-r": {
-  "part": "torso",
-  "x": 658.0,
-  "y": 888.0,
-  "w": 243.0,
-  "h": 307.0
- },
- "tat-zr-heaven-foot-l": {
-  "part": "torso",
-  "x": 107.0,
-  "y": 1171.0,
-  "w": 272.0,
-  "h": 154.0
- },
- "tat-zr-heaven-foot-r": {
-  "part": "torso",
-  "x": 622.0,
-  "y": 1180.0,
-  "w": 258.0,
-  "h": 156.0
- },
  "tat-zr-grin-neck": {
   "part": "upper",
   "x": 439.0,
@@ -23079,153 +22932,6 @@ export const TATTOO_FIT: Record<string, { part: string; x: number; y: number; w:
   "w": 252.0,
   "h": 118.0
  },
- "tat-zr-heaven-b-crown": {
-  "part": "back",
-  "x": 406.0,
-  "y": 43.0,
-  "w": 193.0,
-  "h": 106.0
- },
- "tat-zr-heaven-b-nape": {
-  "part": "back",
-  "x": 383.0,
-  "y": 113.0,
-  "w": 239.0,
-  "h": 160.0
- },
- "tat-zr-heaven-b-upper": {
-  "part": "back",
-  "x": 321.0,
-  "y": 254.0,
-  "w": 361.0,
-  "h": 280.0
- },
- "tat-zr-heaven-b-middle": {
-  "part": "back",
-  "x": 337.0,
-  "y": 514.0,
-  "w": 329.0,
-  "h": 131.0
- },
- "tat-zr-heaven-b-lower": {
-  "part": "back",
-  "x": 366.0,
-  "y": 630.0,
-  "w": 272.0,
-  "h": 110.0
- },
- "tat-zr-heaven-b-delt-l": {
-  "part": "back",
-  "x": 228.0,
-  "y": 345.0,
-  "w": 130.0,
-  "h": 133.0
- },
- "tat-zr-heaven-b-delt-r": {
-  "part": "back",
-  "x": 654.0,
-  "y": 347.0,
-  "w": 127.0,
-  "h": 134.0
- },
- "tat-zr-heaven-b-triceps-l": {
-  "part": "back",
-  "x": 142.0,
-  "y": 439.0,
-  "w": 170.0,
-  "h": 151.0
- },
- "tat-zr-heaven-b-triceps-r": {
-  "part": "back",
-  "x": 690.0,
-  "y": 442.0,
-  "w": 170.0,
-  "h": 153.0
- },
- "tat-zr-heaven-b-elbow-l": {
-  "part": "back",
-  "x": 113.0,
-  "y": 555.0,
-  "w": 91.0,
-  "h": 95.0
- },
- "tat-zr-heaven-b-elbow-r": {
-  "part": "back",
-  "x": 799.0,
-  "y": 548.0,
-  "w": 92.0,
-  "h": 87.0
- },
- "tat-zr-heaven-b-forearm-l": {
-  "part": "back",
-  "x": 136.0,
-  "y": 597.0,
-  "w": 158.0,
-  "h": 169.0
- },
- "tat-zr-heaven-b-forearm-r": {
-  "part": "back",
-  "x": 709.0,
-  "y": 601.0,
-  "w": 165.0,
-  "h": 166.0
- },
- "tat-zr-heaven-b-hip-l": {
-  "part": "back",
-  "x": 86.0,
-  "y": 780.0,
-  "w": 142.0,
-  "h": 133.0
- },
- "tat-zr-heaven-b-thigh-l": {
-  "part": "back",
-  "x": 147.0,
-  "y": 758.0,
-  "w": 139.0,
-  "h": 168.0
- },
- "tat-zr-heaven-b-thigh-r": {
-  "part": "back",
-  "x": 717.0,
-  "y": 760.0,
-  "w": 162.0,
-  "h": 167.0
- },
- "tat-zr-heaven-b-hip-r": {
-  "part": "back",
-  "x": 798.0,
-  "y": 789.0,
-  "w": 123.0,
-  "h": 116.0
- },
- "tat-zr-heaven-b-calf-l": {
-  "part": "back",
-  "x": 103.0,
-  "y": 897.0,
-  "w": 239.0,
-  "h": 301.0
- },
- "tat-zr-heaven-b-calf-r": {
-  "part": "back",
-  "x": 672.0,
-  "y": 892.0,
-  "w": 232.0,
-  "h": 289.0
- },
- "tat-zr-heaven-b-foot-l": {
-  "part": "back",
-  "x": 140.0,
-  "y": 1180.0,
-  "w": 223.0,
-  "h": 100.0
- },
- "tat-zr-heaven-b-foot-r": {
-  "part": "back",
-  "x": 643.0,
-  "y": 1166.0,
-  "w": 220.0,
-  "h": 111.0
- },
  "tat-zr-grin-b-crown": {
   "part": "back",
   "x": 395.0,
@@ -25578,300 +25284,6 @@ export const TATTOO_FIT: Record<string, { part: string; x: number; y: number; w:
   "w": 220.0,
   "h": 113.0
  },
- "tat-bd-kozyr-neck": {
-  "part": "upper",
-  "x": 441.0,
-  "y": 251.0,
-  "w": 116.0,
-  "h": 132.0
- },
- "tat-bd-kozyr-trap-l": {
-  "part": "upper",
-  "x": 324.0,
-  "y": 297.0,
-  "w": 138.0,
-  "h": 164.0
- },
- "tat-bd-kozyr-trap-r": {
-  "part": "upper",
-  "x": 543.0,
-  "y": 296.0,
-  "w": 141.0,
-  "h": 168.0
- },
- "tat-bd-kozyr-chest-l": {
-  "part": "upper",
-  "x": 341.0,
-  "y": 362.0,
-  "w": 166.0,
-  "h": 177.0
- },
- "tat-bd-kozyr-chest-r": {
-  "part": "upper",
-  "x": 504.0,
-  "y": 361.0,
-  "w": 156.0,
-  "h": 177.0
- },
- "tat-bd-kozyr-belly": {
-  "part": "upper",
-  "x": 327.0,
-  "y": 450.0,
-  "w": 346.0,
-  "h": 284.0
- },
- "tat-bd-kozyr-shoulder-l": {
-  "part": "upper",
-  "x": 226.0,
-  "y": 348.0,
-  "w": 130.0,
-  "h": 131.0
- },
- "tat-bd-kozyr-shoulder-r": {
-  "part": "upper",
-  "x": 644.0,
-  "y": 349.0,
-  "w": 137.0,
-  "h": 124.0
- },
- "tat-bd-kozyr-biceps-l": {
-  "part": "upper",
-  "x": 132.0,
-  "y": 445.0,
-  "w": 179.0,
-  "h": 140.0
- },
- "tat-bd-kozyr-biceps-r": {
-  "part": "upper",
-  "x": 697.0,
-  "y": 447.0,
-  "w": 171.0,
-  "h": 142.0
- },
- "tat-bd-kozyr-forearm-l": {
-  "part": "upper",
-  "x": 120.0,
-  "y": 566.0,
-  "w": 143.0,
-  "h": 175.0
- },
- "tat-bd-kozyr-forearm-r": {
-  "part": "upper",
-  "x": 705.0,
-  "y": 563.0,
-  "w": 181.0,
-  "h": 221.0
- },
- "tat-bd-kozyr-hand-l": {
-  "part": "upper",
-  "x": 224.0,
-  "y": 716.0,
-  "w": 138.0,
-  "h": 86.0
- },
- "tat-bd-kozyr-thigh-l": {
-  "part": "torso",
-  "x": 171.0,
-  "y": 757.0,
-  "w": 174.0,
-  "h": 151.0
- },
- "tat-bd-kozyr-thigh-r": {
-  "part": "torso",
-  "x": 654.0,
-  "y": 760.0,
-  "w": 205.0,
-  "h": 149.0
- },
- "tat-bd-kozyr-knee-l": {
-  "part": "torso",
-  "x": 90.0,
-  "y": 766.0,
-  "w": 157.0,
-  "h": 157.0
- },
- "tat-bd-kozyr-knee-r": {
-  "part": "torso",
-  "x": 759.0,
-  "y": 774.0,
-  "w": 156.0,
-  "h": 132.0
- },
- "tat-bd-kozyr-shin-l": {
-  "part": "torso",
-  "x": 115.0,
-  "y": 898.0,
-  "w": 226.0,
-  "h": 293.0
- },
- "tat-bd-kozyr-shin-r": {
-  "part": "torso",
-  "x": 662.0,
-  "y": 889.0,
-  "w": 230.0,
-  "h": 306.0
- },
- "tat-bd-kozyr-foot-l": {
-  "part": "torso",
-  "x": 115.0,
-  "y": 1175.0,
-  "w": 259.0,
-  "h": 145.0
- },
- "tat-bd-kozyr-foot-r": {
-  "part": "torso",
-  "x": 628.0,
-  "y": 1182.0,
-  "w": 247.0,
-  "h": 149.0
- },
- "tat-bd-kozyr-b-crown": {
-  "part": "back",
-  "x": 409.0,
-  "y": 38.0,
-  "w": 188.0,
-  "h": 111.0
- },
- "tat-bd-kozyr-b-nape": {
-  "part": "back",
-  "x": 387.0,
-  "y": 127.0,
-  "w": 232.0,
-  "h": 149.0
- },
- "tat-bd-kozyr-b-upper": {
-  "part": "back",
-  "x": 323.0,
-  "y": 254.0,
-  "w": 359.0,
-  "h": 281.0
- },
- "tat-bd-kozyr-b-middle": {
-  "part": "back",
-  "x": 337.0,
-  "y": 514.0,
-  "w": 329.0,
-  "h": 131.0
- },
- "tat-bd-kozyr-b-lower": {
-  "part": "back",
-  "x": 366.0,
-  "y": 631.0,
-  "w": 272.0,
-  "h": 109.0
- },
- "tat-bd-kozyr-b-delt-l": {
-  "part": "back",
-  "x": 226.0,
-  "y": 344.0,
-  "w": 131.0,
-  "h": 132.0
- },
- "tat-bd-kozyr-b-delt-r": {
-  "part": "back",
-  "x": 654.0,
-  "y": 347.0,
-  "w": 127.0,
-  "h": 134.0
- },
- "tat-bd-kozyr-b-triceps-l": {
-  "part": "back",
-  "x": 144.0,
-  "y": 436.0,
-  "w": 160.0,
-  "h": 158.0
- },
- "tat-bd-kozyr-b-triceps-r": {
-  "part": "back",
-  "x": 704.0,
-  "y": 445.0,
-  "w": 154.0,
-  "h": 150.0
- },
- "tat-bd-kozyr-b-elbow-l": {
-  "part": "back",
-  "x": 111.0,
-  "y": 553.0,
-  "w": 93.0,
-  "h": 92.0
- },
- "tat-bd-kozyr-b-elbow-r": {
-  "part": "back",
-  "x": 798.0,
-  "y": 550.0,
-  "w": 93.0,
-  "h": 84.0
- },
- "tat-bd-kozyr-b-forearm-l": {
-  "part": "back",
-  "x": 138.0,
-  "y": 598.0,
-  "w": 156.0,
-  "h": 168.0
- },
- "tat-bd-kozyr-b-forearm-r": {
-  "part": "back",
-  "x": 709.0,
-  "y": 601.0,
-  "w": 164.0,
-  "h": 166.0
- },
- "tat-bd-kozyr-b-hip-l": {
-  "part": "back",
-  "x": 85.0,
-  "y": 777.0,
-  "w": 143.0,
-  "h": 136.0
- },
- "tat-bd-kozyr-b-thigh-l": {
-  "part": "back",
-  "x": 139.0,
-  "y": 758.0,
-  "w": 139.0,
-  "h": 155.0
- },
- "tat-bd-kozyr-b-thigh-r": {
-  "part": "back",
-  "x": 725.0,
-  "y": 759.0,
-  "w": 154.0,
-  "h": 155.0
- },
- "tat-bd-kozyr-b-hip-r": {
-  "part": "back",
-  "x": 798.0,
-  "y": 788.0,
-  "w": 121.0,
-  "h": 117.0
- },
- "tat-bd-kozyr-b-calf-l": {
-  "part": "back",
-  "x": 103.0,
-  "y": 897.0,
-  "w": 244.0,
-  "h": 300.0
- },
- "tat-bd-kozyr-b-calf-r": {
-  "part": "back",
-  "x": 666.0,
-  "y": 892.0,
-  "w": 237.0,
-  "h": 291.0
- },
- "tat-bd-kozyr-b-foot-l": {
-  "part": "back",
-  "x": 136.0,
-  "y": 1180.0,
-  "w": 233.0,
-  "h": 104.0
- },
- "tat-bd-kozyr-b-foot-r": {
-  "part": "back",
-  "x": 636.0,
-  "y": 1166.0,
-  "w": 237.0,
-  "h": 113.0
- },
  "tat-bd-ruletka-neck": {
   "part": "upper",
   "x": 441.0,
@@ -26162,6 +25574,594 @@ export const TATTOO_FIT: Record<string, { part: string; x: number; y: number; w:
  "tat-bd-ruletka-b-foot-r": {
   "part": "back",
   "x": 635.0,
+  "y": 1166.0,
+  "w": 237.0,
+  "h": 113.0
+ },
+ "tat-zr-heaven-neck": {
+  "part": "upper",
+  "x": 439.0,
+  "y": 242.0,
+  "w": 123.0,
+  "h": 164.0
+ },
+ "tat-zr-heaven-trap-l": {
+  "part": "upper",
+  "x": 318.0,
+  "y": 288.0,
+  "w": 147.0,
+  "h": 173.0
+ },
+ "tat-zr-heaven-trap-r": {
+  "part": "upper",
+  "x": 538.0,
+  "y": 289.0,
+  "w": 147.0,
+  "h": 175.0
+ },
+ "tat-zr-heaven-chest-l": {
+  "part": "upper",
+  "x": 341.0,
+  "y": 362.0,
+  "w": 168.0,
+  "h": 177.0
+ },
+ "tat-zr-heaven-chest-r": {
+  "part": "upper",
+  "x": 500.0,
+  "y": 361.0,
+  "w": 160.0,
+  "h": 177.0
+ },
+ "tat-zr-heaven-belly": {
+  "part": "upper",
+  "x": 320.0,
+  "y": 450.0,
+  "w": 359.0,
+  "h": 291.0
+ },
+ "tat-zr-heaven-shoulder-l": {
+  "part": "upper",
+  "x": 225.0,
+  "y": 344.0,
+  "w": 131.0,
+  "h": 135.0
+ },
+ "tat-zr-heaven-shoulder-r": {
+  "part": "upper",
+  "x": 644.0,
+  "y": 345.0,
+  "w": 142.0,
+  "h": 128.0
+ },
+ "tat-zr-heaven-biceps-l": {
+  "part": "upper",
+  "x": 116.0,
+  "y": 438.0,
+  "w": 200.0,
+  "h": 160.0
+ },
+ "tat-zr-heaven-biceps-r": {
+  "part": "upper",
+  "x": 692.0,
+  "y": 441.0,
+  "w": 182.0,
+  "h": 152.0
+ },
+ "tat-zr-heaven-forearm-l": {
+  "part": "upper",
+  "x": 115.0,
+  "y": 566.0,
+  "w": 154.0,
+  "h": 178.0
+ },
+ "tat-zr-heaven-forearm-r": {
+  "part": "upper",
+  "x": 704.0,
+  "y": 563.0,
+  "w": 190.0,
+  "h": 221.0
+ },
+ "tat-zr-heaven-hand-l": {
+  "part": "upper",
+  "x": 221.0,
+  "y": 713.0,
+  "w": 144.0,
+  "h": 93.0
+ },
+ "tat-zr-heaven-thigh-l": {
+  "part": "torso",
+  "x": 167.0,
+  "y": 754.0,
+  "w": 184.0,
+  "h": 167.0
+ },
+ "tat-zr-heaven-thigh-r": {
+  "part": "torso",
+  "x": 498.0,
+  "y": 756.0,
+  "w": 369.0,
+  "h": 169.0
+ },
+ "tat-zr-heaven-knee-l": {
+  "part": "torso",
+  "x": 85.0,
+  "y": 762.0,
+  "w": 166.0,
+  "h": 161.0
+ },
+ "tat-zr-heaven-knee-r": {
+  "part": "torso",
+  "x": 757.0,
+  "y": 772.0,
+  "w": 164.0,
+  "h": 134.0
+ },
+ "tat-zr-heaven-shin-l": {
+  "part": "torso",
+  "x": 106.0,
+  "y": 891.0,
+  "w": 239.0,
+  "h": 300.0
+ },
+ "tat-zr-heaven-shin-r": {
+  "part": "torso",
+  "x": 658.0,
+  "y": 888.0,
+  "w": 243.0,
+  "h": 307.0
+ },
+ "tat-zr-heaven-foot-l": {
+  "part": "torso",
+  "x": 107.0,
+  "y": 1171.0,
+  "w": 272.0,
+  "h": 154.0
+ },
+ "tat-zr-heaven-foot-r": {
+  "part": "torso",
+  "x": 622.0,
+  "y": 1180.0,
+  "w": 258.0,
+  "h": 156.0
+ },
+ "tat-zr-heaven-b-crown": {
+  "part": "back",
+  "x": 406.0,
+  "y": 43.0,
+  "w": 193.0,
+  "h": 106.0
+ },
+ "tat-zr-heaven-b-nape": {
+  "part": "back",
+  "x": 383.0,
+  "y": 113.0,
+  "w": 239.0,
+  "h": 160.0
+ },
+ "tat-zr-heaven-b-upper": {
+  "part": "back",
+  "x": 321.0,
+  "y": 254.0,
+  "w": 361.0,
+  "h": 280.0
+ },
+ "tat-zr-heaven-b-middle": {
+  "part": "back",
+  "x": 337.0,
+  "y": 514.0,
+  "w": 329.0,
+  "h": 131.0
+ },
+ "tat-zr-heaven-b-lower": {
+  "part": "back",
+  "x": 366.0,
+  "y": 630.0,
+  "w": 272.0,
+  "h": 110.0
+ },
+ "tat-zr-heaven-b-delt-l": {
+  "part": "back",
+  "x": 228.0,
+  "y": 345.0,
+  "w": 130.0,
+  "h": 133.0
+ },
+ "tat-zr-heaven-b-delt-r": {
+  "part": "back",
+  "x": 654.0,
+  "y": 347.0,
+  "w": 127.0,
+  "h": 134.0
+ },
+ "tat-zr-heaven-b-triceps-l": {
+  "part": "back",
+  "x": 142.0,
+  "y": 439.0,
+  "w": 170.0,
+  "h": 151.0
+ },
+ "tat-zr-heaven-b-triceps-r": {
+  "part": "back",
+  "x": 690.0,
+  "y": 442.0,
+  "w": 170.0,
+  "h": 153.0
+ },
+ "tat-zr-heaven-b-elbow-l": {
+  "part": "back",
+  "x": 113.0,
+  "y": 555.0,
+  "w": 91.0,
+  "h": 95.0
+ },
+ "tat-zr-heaven-b-elbow-r": {
+  "part": "back",
+  "x": 799.0,
+  "y": 548.0,
+  "w": 92.0,
+  "h": 87.0
+ },
+ "tat-zr-heaven-b-forearm-l": {
+  "part": "back",
+  "x": 136.0,
+  "y": 597.0,
+  "w": 158.0,
+  "h": 169.0
+ },
+ "tat-zr-heaven-b-forearm-r": {
+  "part": "back",
+  "x": 709.0,
+  "y": 601.0,
+  "w": 165.0,
+  "h": 166.0
+ },
+ "tat-zr-heaven-b-hip-l": {
+  "part": "back",
+  "x": 86.0,
+  "y": 780.0,
+  "w": 142.0,
+  "h": 133.0
+ },
+ "tat-zr-heaven-b-thigh-l": {
+  "part": "back",
+  "x": 147.0,
+  "y": 758.0,
+  "w": 139.0,
+  "h": 168.0
+ },
+ "tat-zr-heaven-b-thigh-r": {
+  "part": "back",
+  "x": 717.0,
+  "y": 760.0,
+  "w": 162.0,
+  "h": 167.0
+ },
+ "tat-zr-heaven-b-hip-r": {
+  "part": "back",
+  "x": 798.0,
+  "y": 789.0,
+  "w": 123.0,
+  "h": 116.0
+ },
+ "tat-zr-heaven-b-calf-l": {
+  "part": "back",
+  "x": 103.0,
+  "y": 897.0,
+  "w": 239.0,
+  "h": 301.0
+ },
+ "tat-zr-heaven-b-calf-r": {
+  "part": "back",
+  "x": 672.0,
+  "y": 892.0,
+  "w": 232.0,
+  "h": 289.0
+ },
+ "tat-zr-heaven-b-foot-l": {
+  "part": "back",
+  "x": 140.0,
+  "y": 1180.0,
+  "w": 223.0,
+  "h": 100.0
+ },
+ "tat-zr-heaven-b-foot-r": {
+  "part": "back",
+  "x": 643.0,
+  "y": 1166.0,
+  "w": 220.0,
+  "h": 111.0
+ },
+ "tat-bd-kozyr-neck": {
+  "part": "upper",
+  "x": 441.0,
+  "y": 251.0,
+  "w": 116.0,
+  "h": 132.0
+ },
+ "tat-bd-kozyr-trap-l": {
+  "part": "upper",
+  "x": 324.0,
+  "y": 297.0,
+  "w": 138.0,
+  "h": 164.0
+ },
+ "tat-bd-kozyr-trap-r": {
+  "part": "upper",
+  "x": 543.0,
+  "y": 296.0,
+  "w": 141.0,
+  "h": 168.0
+ },
+ "tat-bd-kozyr-chest-l": {
+  "part": "upper",
+  "x": 341.0,
+  "y": 362.0,
+  "w": 166.0,
+  "h": 177.0
+ },
+ "tat-bd-kozyr-chest-r": {
+  "part": "upper",
+  "x": 504.0,
+  "y": 361.0,
+  "w": 156.0,
+  "h": 177.0
+ },
+ "tat-bd-kozyr-belly": {
+  "part": "upper",
+  "x": 327.0,
+  "y": 450.0,
+  "w": 346.0,
+  "h": 284.0
+ },
+ "tat-bd-kozyr-shoulder-l": {
+  "part": "upper",
+  "x": 226.0,
+  "y": 348.0,
+  "w": 130.0,
+  "h": 131.0
+ },
+ "tat-bd-kozyr-shoulder-r": {
+  "part": "upper",
+  "x": 644.0,
+  "y": 349.0,
+  "w": 137.0,
+  "h": 124.0
+ },
+ "tat-bd-kozyr-biceps-l": {
+  "part": "upper",
+  "x": 132.0,
+  "y": 445.0,
+  "w": 179.0,
+  "h": 140.0
+ },
+ "tat-bd-kozyr-biceps-r": {
+  "part": "upper",
+  "x": 697.0,
+  "y": 447.0,
+  "w": 171.0,
+  "h": 142.0
+ },
+ "tat-bd-kozyr-forearm-l": {
+  "part": "upper",
+  "x": 120.0,
+  "y": 566.0,
+  "w": 143.0,
+  "h": 175.0
+ },
+ "tat-bd-kozyr-forearm-r": {
+  "part": "upper",
+  "x": 705.0,
+  "y": 563.0,
+  "w": 181.0,
+  "h": 221.0
+ },
+ "tat-bd-kozyr-hand-l": {
+  "part": "upper",
+  "x": 224.0,
+  "y": 716.0,
+  "w": 138.0,
+  "h": 86.0
+ },
+ "tat-bd-kozyr-thigh-l": {
+  "part": "torso",
+  "x": 171.0,
+  "y": 757.0,
+  "w": 174.0,
+  "h": 151.0
+ },
+ "tat-bd-kozyr-thigh-r": {
+  "part": "torso",
+  "x": 654.0,
+  "y": 760.0,
+  "w": 205.0,
+  "h": 149.0
+ },
+ "tat-bd-kozyr-knee-l": {
+  "part": "torso",
+  "x": 90.0,
+  "y": 766.0,
+  "w": 157.0,
+  "h": 157.0
+ },
+ "tat-bd-kozyr-knee-r": {
+  "part": "torso",
+  "x": 759.0,
+  "y": 774.0,
+  "w": 156.0,
+  "h": 132.0
+ },
+ "tat-bd-kozyr-shin-l": {
+  "part": "torso",
+  "x": 115.0,
+  "y": 898.0,
+  "w": 226.0,
+  "h": 293.0
+ },
+ "tat-bd-kozyr-shin-r": {
+  "part": "torso",
+  "x": 662.0,
+  "y": 889.0,
+  "w": 230.0,
+  "h": 306.0
+ },
+ "tat-bd-kozyr-foot-l": {
+  "part": "torso",
+  "x": 115.0,
+  "y": 1175.0,
+  "w": 259.0,
+  "h": 145.0
+ },
+ "tat-bd-kozyr-foot-r": {
+  "part": "torso",
+  "x": 628.0,
+  "y": 1182.0,
+  "w": 247.0,
+  "h": 149.0
+ },
+ "tat-bd-kozyr-b-crown": {
+  "part": "back",
+  "x": 409.0,
+  "y": 38.0,
+  "w": 188.0,
+  "h": 111.0
+ },
+ "tat-bd-kozyr-b-nape": {
+  "part": "back",
+  "x": 387.0,
+  "y": 126.0,
+  "w": 232.0,
+  "h": 150.0
+ },
+ "tat-bd-kozyr-b-upper": {
+  "part": "back",
+  "x": 323.0,
+  "y": 254.0,
+  "w": 360.0,
+  "h": 281.0
+ },
+ "tat-bd-kozyr-b-middle": {
+  "part": "back",
+  "x": 337.0,
+  "y": 514.0,
+  "w": 329.0,
+  "h": 131.0
+ },
+ "tat-bd-kozyr-b-lower": {
+  "part": "back",
+  "x": 366.0,
+  "y": 631.0,
+  "w": 272.0,
+  "h": 109.0
+ },
+ "tat-bd-kozyr-b-delt-l": {
+  "part": "back",
+  "x": 226.0,
+  "y": 344.0,
+  "w": 131.0,
+  "h": 132.0
+ },
+ "tat-bd-kozyr-b-delt-r": {
+  "part": "back",
+  "x": 654.0,
+  "y": 347.0,
+  "w": 128.0,
+  "h": 134.0
+ },
+ "tat-bd-kozyr-b-triceps-l": {
+  "part": "back",
+  "x": 144.0,
+  "y": 436.0,
+  "w": 160.0,
+  "h": 158.0
+ },
+ "tat-bd-kozyr-b-triceps-r": {
+  "part": "back",
+  "x": 704.0,
+  "y": 442.0,
+  "w": 154.0,
+  "h": 154.0
+ },
+ "tat-bd-kozyr-b-elbow-l": {
+  "part": "back",
+  "x": 111.0,
+  "y": 553.0,
+  "w": 93.0,
+  "h": 93.0
+ },
+ "tat-bd-kozyr-b-elbow-r": {
+  "part": "back",
+  "x": 798.0,
+  "y": 550.0,
+  "w": 93.0,
+  "h": 84.0
+ },
+ "tat-bd-kozyr-b-forearm-l": {
+  "part": "back",
+  "x": 138.0,
+  "y": 598.0,
+  "w": 156.0,
+  "h": 169.0
+ },
+ "tat-bd-kozyr-b-forearm-r": {
+  "part": "back",
+  "x": 709.0,
+  "y": 601.0,
+  "w": 164.0,
+  "h": 167.0
+ },
+ "tat-bd-kozyr-b-hip-l": {
+  "part": "back",
+  "x": 85.0,
+  "y": 777.0,
+  "w": 144.0,
+  "h": 136.0
+ },
+ "tat-bd-kozyr-b-thigh-l": {
+  "part": "back",
+  "x": 139.0,
+  "y": 758.0,
+  "w": 139.0,
+  "h": 155.0
+ },
+ "tat-bd-kozyr-b-thigh-r": {
+  "part": "back",
+  "x": 725.0,
+  "y": 759.0,
+  "w": 154.0,
+  "h": 155.0
+ },
+ "tat-bd-kozyr-b-hip-r": {
+  "part": "back",
+  "x": 798.0,
+  "y": 788.0,
+  "w": 121.0,
+  "h": 117.0
+ },
+ "tat-bd-kozyr-b-calf-l": {
+  "part": "back",
+  "x": 103.0,
+  "y": 897.0,
+  "w": 244.0,
+  "h": 300.0
+ },
+ "tat-bd-kozyr-b-calf-r": {
+  "part": "back",
+  "x": 664.0,
+  "y": 892.0,
+  "w": 239.0,
+  "h": 292.0
+ },
+ "tat-bd-kozyr-b-foot-l": {
+  "part": "back",
+  "x": 136.0,
+  "y": 1180.0,
+  "w": 233.0,
+  "h": 104.0
+ },
+ "tat-bd-kozyr-b-foot-r": {
+  "part": "back",
+  "x": 636.0,
   "y": 1166.0,
   "w": 237.0,
   "h": 113.0

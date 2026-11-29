@@ -30,6 +30,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 T = os.path.join(ROOT, "tools", "rig", "source", "tattoo")
 HERO = os.path.join(ROOT, "public", "assets", "hero")
 MAX_BARE = 0.04
+EDGE_BAND = 15  # px of the 1000×1400 canvas
 
 
 def prep(f):
@@ -63,10 +64,13 @@ def fit_box(target, moving_mask, moving_img):
     return m, img
 
 
-def warp_onto(target, moving_mask, moving_img, with_mask=False):
+def warp_onto(target, moving_mask, moving_img, with_mask=False, rigid_core=False):
     """warp moving_img so its figure (moving_mask) lies on target (rule 1): box fit, then a dense flow between outlines;
-    `with_mask`: also the warped figure (where the edit's own outline ended up)"""
+    `with_mask`: also the warped figure (where the edit's own outline ended up);
+    `rigid_core`: deep inside the figure (the back) the box fit alone — the flow follows the arms' outlines and dragged
+    the big picture on the back sideways and stretched it (the user 2026-11-29, «Козырь»)"""
     moving_mask, moving_img = fit_box(target, moving_mask, moving_img)
+    moving_img0, moving_mask0 = moving_img, moving_mask
     H, W = target.shape
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     mx, my = xx.copy(), yy.copy()
@@ -81,6 +85,13 @@ def warp_onto(target, moving_mask, moving_img, with_mask=False):
         ny = cv2.remap(my, xx + flow[..., 0], yy + flow[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         mx, my = nx, ny
         cur = cv2.remap(moving_mask.astype(np.uint8) * 255, mx, my, cv2.INTER_LINEAR) > 127
+    if rigid_core:
+        d = cv2.distanceTransform(target.astype(np.uint8), cv2.DIST_L2, 5)
+        w = np.clip((d - 35) / 45, 0, 1)
+        w = cv2.GaussianBlur(w, (0, 0), 6)
+        mx = mx * (1 - w) + xx * w
+        my = my * (1 - w) + yy * w
+        cur = cv2.remap(moving_mask0.astype(np.uint8) * 255, mx, my, cv2.INTER_LINEAR) > 127
     img = cv2.remap(moving_img, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     return (img, cur) if with_mask else img
 
@@ -121,18 +132,32 @@ def unmix(a, b, inside):
     return out, lines
 
 
+def reflect_fill(out, region, src):
+    """fill `region` with the ink mirrored across its edge (the nearest `src` pixel, then as far again inwards): the
+    pattern goes on instead of a smear — the long hole of a line along an arm inpainted came out as a grey stripe
+    (the user 2026-11-29, «Небеса»)"""
+    _, (iy, ix) = ndimage.distance_transform_edt(~src, return_indices=True)
+    ys, xs = np.nonzero(region)
+    H, W = src.shape
+    ry = np.clip(2 * iy[ys, xs] - ys, 0, H - 1)
+    rx = np.clip(2 * ix[ys, xs] - xs, 0, W - 1)
+    ok = src[ry, rx]
+    out[ys, xs] = np.where(ok[:, None], out[ry, rx], out[iy[ys, xs], ix[ys, xs]])
+    bl = cv2.GaussianBlur(out, (0, 0), 0.8)
+    g = ndimage.binary_dilation(region, iterations=1) & ~ndimage.binary_erosion(region, iterations=1)
+    out[g] = bl[g]
+
+
 def fill_gaps(out, skin, lines, sparse=False):
     """rule 2: inpaint the holes the hero's own lines cut in the inked area (only those: a light stroke of the tattoo has a
     low alpha on purpose), then push the ink out to the outline"""
     A = out[..., 3]
     covered = ndimage.binary_fill_holes(ndimage.binary_closing(A > 60, iterations=9)) & skin
     holes = covered & lines
-    m = (ndimage.binary_dilation(holes, iterations=2) & covered).astype(np.uint8) * 255
-    rgb = cv2.inpaint(np.ascontiguousarray(out[..., :3]), m, 7, cv2.INPAINT_TELEA)
-    al = cv2.inpaint(np.ascontiguousarray(A), m, 7, cv2.INPAINT_TELEA)
-    h = m > 0
-    out[h, :3] = rgb[h]
-    out[h, 3] = np.maximum(al[h], A[h])
+    h = ndimage.binary_dilation(holes, iterations=2) & covered
+    A0 = A.copy()
+    reflect_fill(out, h, covered & ~h & (A0 > 60))
+    out[h, 3] = np.maximum(out[h, 3], A0[h])
     if sparse:
         out[~skin] = 0
         return out
@@ -140,13 +165,9 @@ def fill_gaps(out, skin, lines, sparse=False):
     # solid ink, copied outwards
     solid = out[..., 3] > 150
     inked = ndimage.binary_fill_holes(ndimage.binary_closing(out[..., 3] > 30, iterations=3))
-    dist, (iy, ix) = ndimage.distance_transform_edt(~solid, return_indices=True)
+    dist = ndimage.distance_transform_edt(~solid)
     gap = skin & ~inked & (dist < 40)
-    ys, xs = np.nonzero(gap)
-    out[ys, xs] = out[iy[ys, xs], ix[ys, xs]]
-    bl = cv2.GaussianBlur(out, (0, 0), 1.2)
-    g = ndimage.binary_dilation(gap, iterations=1)
-    out[g] = bl[g]
+    reflect_fill(out, gap, solid)
     out[~skin] = 0
     return out
 
@@ -177,7 +198,7 @@ def main(sid, sparse=False, back=False):
     if (abs(hb / ha - 1) > (0.06 if iou >= 0.92 else 0.10) or (iou < 0.92 and iou_fit < 0.94)) and "--force" not in sys.argv:  # --force: the old sets made before the mask
         raise SystemExit(f"{sid}: the edit's figure is {hb / ha:.0%} of the base's height, overlap {iou:.2f} — it drew a head or moved the body; "
                          "redo the edit of the headless _base/in.png (with the skin mask), never ask to keep a head")
-    b, bm = warp_onto(ta, tb, b0, with_mask=True)
+    b, bm = warp_onto(ta, tb, b0, with_mask=True, rigid_core=back)
     if sparse:
         # a light set leaves bare skin, and the edit often draws that skin a shade darker (tanned): matched to the hero's
         # own skin first, or the whole body gets a thin brown film of «ink» (the user 2026-11-26: the skin must show)
@@ -189,6 +210,13 @@ def main(sid, sparse=False, back=False):
     own = ndimage.binary_dilation(own, iterations=2) & body
     out[own, 3] = 0
     out = fill_gaps(out, skin, lines | own, sparse)
+    if not sparse:
+        # a full suit: the band along the outline is the ink mirrored from just inside it — the edit's own outline of a
+        # thinner limb, left a little inside the hero's, came out as a second dark line with a stripe (the user 2026-11-29)
+        dist = ndimage.distance_transform_edt(body)
+        band = skin & (dist < EDGE_BAND)
+        reflect_fill(out, band, skin & (dist >= EDGE_BAND) & (out[..., 3] > 150))
+        out[~skin] = 0
     covered = ndimage.binary_fill_holes(ndimage.binary_closing(out[..., 3] > 30, iterations=3))
     bare = (skin & ~covered).sum() / skin.sum()
     os.makedirs(os.path.join(T, sid), exist_ok=True)

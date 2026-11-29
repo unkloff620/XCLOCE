@@ -529,15 +529,19 @@ body:has(.fit-page) .nav { background: linear-gradient(0deg, rgba(24, 15, 9, 0.9
 
 /* face of the player character: blink (sometimes twice), glance left and right, brows move */
 .rig-eyes-closed { opacity: 0; animation: face-blink-c 5.2s steps(1) infinite; }
-.rig-eyes-open { animation: face-blink-o 5.2s steps(1) infinite; }
 @keyframes face-blink-c { 0%, 89% { opacity: 0; } 90%, 92% { opacity: 1; } 93%, 95% { opacity: 0; } 96%, 97% { opacity: 1; } 98%, 100% { opacity: 0; } }
-@keyframes face-blink-o { 0%, 89% { opacity: 1; } 90%, 92% { opacity: 0; } 93%, 95% { opacity: 1; } 96%, 97% { opacity: 0; } 98%, 100% { opacity: 1; } }
 .rig-pupils { animation: face-look 9s ease-in-out infinite; }
 @keyframes face-look { 0%, 15%, 100% { transform: translateX(0); } 20%, 40% { transform: translateX(-5px); } 48%, 55% { transform: translateX(0); } 60%, 78% { transform: translate(5px, 1px); } 85% { transform: translateX(0); } }
-.rig-brows { animation: face-brows 7s ease-in-out infinite; }
-@keyframes face-brows { 0%, 30%, 100% { transform: translateY(0); } 36%, 44% { transform: translateY(-5px); } 50% { transform: translateY(0); } 70%, 76% { transform: translateY(2px); } }
-.rig.still .rig-pupils, .rig.still .rig-brows { animation: none; }
-@media (prefers-reduced-motion: reduce) { .rig-pupils, .rig-brows, .rig-eyes-open, .rig-eyes-closed { animation: none; } .rig-eyes-closed { opacity: 0; } }
+/* the brows each on their own (16 s): both up, the left one up, the right one up, a frown */
+.rig-brow-l, .rig-brow-r { transform-box: fill-box; transform-origin: 50% 60%; }
+.rig-brow-l { animation: face-brow-l 16s ease-in-out infinite; }
+.rig-brow-r { animation: face-brow-r 16s ease-in-out infinite; }
+@keyframes face-brow-l { 0%, 12%, 26%, 37%, 55%, 85%, 96%, 100% { transform: none; } 15%, 22% { transform: translateY(-6px); }
+  40%, 51% { transform: translateY(-7px) rotate(4deg); } 88%, 93% { transform: translateY(2px) rotate(5deg); } }
+@keyframes face-brow-r { 0%, 12%, 26%, 64%, 80%, 85%, 96%, 100% { transform: none; } 15%, 22% { transform: translateY(-6px); }
+  67%, 76% { transform: translateY(-7px) rotate(-4deg); } 88%, 93% { transform: translateY(2px) rotate(-5deg); } }
+.rig.still .rig-pupils, .rig.still .rig-brow-l, .rig.still .rig-brow-r { animation: none; }
+@media (prefers-reduced-motion: reduce) { .rig-pupils, .rig-brow-l, .rig-brow-r, .rig-eyes-closed { animation: none; } .rig-eyes-closed { opacity: 0; } }
 
 /* the boss stands behind the bottom panel: his cut-off lower edge hides under the weapons / the «В бой» button */
 .arena.full { bottom: calc(var(--bottom) + 26px); }
