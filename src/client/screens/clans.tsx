@@ -420,7 +420,7 @@ export function ClanScreen({ id }: { id: number }) {
         ) : (
           <button className="btn gold block" disabled={busy === "clan_join" || c.members.length >= c.max} onClick={() => act("clan_join", { clanId: c.id }, "Заявка отправлена лидеру")}>Подать заявку</button>
         ))}
-        {mine && <button className="btn red block" disabled={busy === "clan_leave"} onClick={() => act("clan_leave", {}, "Ты вышел из клана")}>Выйти из клана</button>}
+        {mine && <LeaveClan />}
       </div>
       {menu}
       {/* the clan boss moves to the brigade bosses (Боссы → «Бригадные»), soon */}
@@ -468,5 +468,17 @@ export function ClanScreen({ id }: { id: number }) {
       </div>
       {settings && <ClanSettings c={c} onClose={() => setSettings(false)} onSaved={() => void load()} />}
     </div>
+  );
+}
+
+/** «Выйти из клана»: the first tap asks «Уверен?» on the same button, the second leaves (the user 2026-11-29); it forgets after a while */
+function LeaveClan() {
+  const { act, busy } = useGame();
+  const [sure, setSure] = useState(false);
+  useEffect(() => { if (!sure) return; const t = setTimeout(() => setSure(false), 4000); return () => clearTimeout(t); }, [sure]);
+  return (
+    <button className="btn red block" disabled={busy === "clan_leave"} onClick={() => (sure ? void act("clan_leave", {}, "Ты вышел из клана") : setSure(true))}>
+      {sure ? "Уверен?" : "Выйти из клана"}
+    </button>
   );
 }
