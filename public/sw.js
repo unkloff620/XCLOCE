@@ -3,7 +3,7 @@
  * cache, which Telegram does not clean — the next visit takes them from there, without the network.
  * Only pictures (/assets/…, /bosses/….webp|png|jpg); the pages, the code and the game's data always go to the server.
  *   «?h=<hash>» addresses (src/client/asset-version.ts) never change: from the cache, the network only for a new one;
- *     the older versions of the same picture are dropped when a new one comes.
+ *     the older versions of the same picture are dropped by the full download at the next start.
  *     kept under one address «/path?h=<hash>» whatever else the screen adds (?v=…): the full download (src/client/art-pack.ts)
  *     fills the store with those before the game opens.
  *   plain addresses (the CSS files' pictures): from the cache at once (any version of that file), refreshed in the background.
@@ -38,17 +38,16 @@ async function trim(c) {
 async function store(c, req, res, url) {
   if (!res || !res.ok || res.type !== "basic") return;
   await c.put(req, res);
-  // a new version of a picture: the older ones go
-  if (url.searchParams.has("h")) {
-    for (const k of await c.keys(req, { ignoreSearch: true })) if (k.url !== req.url) await c.delete(k);
-  }
-  if (++puts % 200 === 0) await trim(c);
+  // the older versions of a redrawn picture are dropped by the full download (art-pack.ts) at the next start — looking
+  // through the whole store on every save made each one slow
+  if (++puts % 500 === 0) await trim(c);
 }
 
 self.addEventListener("fetch", (e) => {
   if (OFF || e.request.method !== "GET") return;
   const url = new URL(e.request.url);
-  if (!isArt(url)) return;
+  // not ours, or the full download's own request (src/client/art-pack.ts saves it itself)
+  if (!isArt(url) || url.searchParams.has("pack")) return;
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
     const h = url.searchParams.get("h");

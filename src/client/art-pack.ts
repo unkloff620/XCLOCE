@@ -16,7 +16,7 @@ import { SW_ON } from "./sw-register.ts";
 
 /** the store's name: the same as in public/sw.js */
 const CACHE = "xc-art-v1";
-const LANES = 8;
+const LANES = 12;
 /** one file given up after this; the whole download after this long with no file done */
 const FILE_MS = 20_000, STALL_MS = 30_000;
 
@@ -68,7 +68,9 @@ export async function downloadPack(look: LookLite | null, onProgress: (p: PackPr
           const ab = new AbortController();
           const t = setTimeout(() => ab.abort(), FILE_MS);
           try {
-            const res = await fetch(w.url, { signal: ab.signal, cache: "no-store" }); // only into the store, not twice (the browser's own cache too)
+            // «&pack» — straight from the network, past the store's worker (it would save it a second time, scanning the
+            // whole store for each file — 20 minutes for the game); only into the store, not into the browser's cache too
+            const res = await fetch(`${w.url}&pack`, { signal: ab.signal, cache: "no-store" });
             if (res.ok) await c.put(w.url, res);
           } catch { /* offline or a broken file: its screen loads it later */ }
           clearTimeout(t);
