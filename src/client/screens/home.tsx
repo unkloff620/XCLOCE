@@ -34,7 +34,6 @@ import { todayUpdates } from "../../content/updates.ts";
 import { tosyaLookById } from "../../content/tosya.ts";
 import { heistReady } from "./heist.tsx";
 
-const MENU_KEY = "xc2_home_menu";
 
 /** The login reward pops up by itself once per app start; later only from the button. */
 
@@ -85,25 +84,6 @@ export function HomeScreen() {
   const [messages, setMessages] = useState(false);
   const [quests, setQuests] = useState(false);
   const [dayQuests, setDayQuests] = useState(false);
-  // the [≡] menu remembers whether it was left open or closed (per device)
-  const [menuOpen, setMenuOpenRaw] = useState(false);
-  useEffect(() => {
-    try {
-      if (localStorage.getItem(MENU_KEY) === "1") setMenuOpenRaw(true);
-    } catch {
-      /* storage can be blocked */
-    }
-  }, []);
-  const setMenuOpen = (next: boolean | ((v: boolean) => boolean)) =>
-    setMenuOpenRaw((v) => {
-      const open = typeof next === "function" ? next(v) : next;
-      try {
-        localStorage.setItem(MENU_KEY, open ? "1" : "0");
-      } catch {
-        /* storage can be blocked */
-      }
-      return open;
-    });
   // the room editor: what would stand in the room (preview until saved) and the picked thing
   const [decorating, setDecorating] = useState<RoomDraft | null>(null);
   const [roomTab, setRoomTab] = useState<RoomTab>("chair");
@@ -152,7 +132,6 @@ export function HomeScreen() {
   const fb = f ? bossById(f.bossId)! : null;
   const mon = state.monthly;
   const questsAlert = mon ? mon.claimable : state.quests.claimable;
-  const menuAlert = questsAlert || state.prizes.length > 0 || (!!mon && state.quests.claimable);
   const openWardrobe = () => {
     setDecorating(null);
     setStyling({ look: { ...state.look.body }, worn: { ...state.look.equipped } });
@@ -231,60 +210,8 @@ export function HomeScreen() {
             <p className="small muted">Нажми на любую валюту вверху — откроется обменник. Валюта игровая и ничего не стоит в реальном мире.</p>
           </Help>
         </div>
-        {/* the right side: the [≡] menu and the messages */}
+        {/* the right side (the user 2026-11-29): the news, the tasks, the messages, the stashes, the rating */}
         <div className="room-right">
-          {/* everything for the home sits folded in one [≡] button; its dot shows when anything inside waits */}
-          <button className={`menu-toggle ${menuOpen ? "open" : ""} ${menuAlert && !menuOpen ? "glow" : ""}`} onClick={() => setMenuOpen((v) => !v)} aria-label="Меню" aria-expanded={menuOpen} title="Меню">
-            <span className="menu-bars" aria-hidden="true"><i /><i /><i /></span>
-            {menuAlert && !menuOpen && <i className="side-dot" />}
-          </button>
-          {/* «Сообщения»: stashes sent by other players wait here to be accepted */}
-          <button className={`menu-toggle msg-toggle ${messagesWaiting(state) > 0 ? "glow" : ""}`} onClick={() => setMessages(true)} aria-label="Сообщения" title="Сообщения">
-            <Icon name="mail" size={36} />
-            {messagesWaiting(state) > 0 && <span className="msg-count num">{messagesWaiting(state)}</span>}
-          </button>
-          {/* «Новичок»: Баба Зина's tasks for the first 3 days */}
-          <NewbieButton />
-          {/* «Тося» is here: his pies (screens/tosya.tsx); every pie bought (next: null) — the button goes away */}
-          {state.tosya && state.tosya.next !== null && (
-            <Link href="/event/tosya" className="menu-toggle event-toggle" aria-label="Ивент: Тося" title={tosyaLookById(state.tosya.look).w.brought}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/assets/tosya/portrait${tosyaLookById(state.tosya.look).art}.webp?v=2`} alt="" draggable={false} />
-              <span className="event-tag">ТОСЯ</span>
-            </Link>
-          )}
-          {/* «Взлом» (screens/heist.tsx): while the event is on, or boxes are still in the cells */}
-          {state.heist && (
-            <Link href="/event/heist" className="menu-toggle event-toggle" aria-label="Ивент: Взлом" title="Ивент «Взлом»: ящики с замками">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/assets/heist/box/gold-closed.webp" alt="" draggable={false} style={{ objectFit: "contain" }} />
-              <span className="event-tag">ВЗЛОМ</span>
-              {heistReady(state.heist, Date.now()) > 0 && <span className="msg-count num">{heistReady(state.heist, Date.now())}</span>}
-            </Link>
-          )}
-          {/* the event bosses the admin has put in the game (admin panel «Ивенты») */}
-          {EVENT_BOSSES.filter((b) => state.eventBosses?.includes(b.id)).map((b) => (
-            <Link key={b.id} href={b.href} className="menu-toggle event-toggle" aria-label={`Ивент: ${b.name}`} title={`Ивент: ${b.name}`}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={usedUrl(b.portrait)} alt="" draggable={false} />
-              <span className="event-tag">ИВЕНТ</span>
-            </Link>
-          ))}
-          {menuOpen && (
-            <div className="menu-drop">
-              <button className="icon-btn-art" style={{ ["--c" as string]: "#b98bff" }} onClick={() => setWish(true)} aria-label="Попросить нычки и детали" title="Попросить нычки и детали">
-                <ItemArt id="stash-cigs" size={54} />
-                {(state.stashWish?.length ?? 0) > 0 && <span className="side-count num">{state.stashWish!.length}/6</span>}
-              </button>
-              <button onClick={() => setTop(true)} className={`icon-btn-art ${state.prizes.length ? "glow" : ""}`} style={{ ["--c" as string]: "#ffcc33" }} aria-label="Рейтинг" title="Рейтинг">
-                <Icon name="trophy" size={54} />
-                {state.prizes.length > 0 && <i className="side-dot" />}
-              </button>
-            </div>
-          )}
-        </div>
-        {/* the left side: events and the running boss fight */}
-        <div className="room-left">
           {/* «Что нового»: today's notes (Moscow day), the feed starts over at 0:00 МСК */}
           <button className={`menu-toggle news-toggle ${newsUnread ? "glow" : ""}`} onClick={openNews} aria-label="Что нового" title="Что нового">
             <Icon name="news" size={40} />
@@ -304,6 +231,26 @@ export function HomeScreen() {
               <span className="side-count num">{state.quests.list.filter((x) => x.claimed).length}/{state.quests.list.length}</span>
             </button>
           )}
+          {/* «Сообщения»: stashes sent by other players wait here to be accepted */}
+          <button className={`menu-toggle msg-toggle ${messagesWaiting(state) > 0 ? "glow" : ""}`} onClick={() => setMessages(true)} aria-label="Сообщения" title="Сообщения">
+            <Icon name="mail" size={36} />
+            {messagesWaiting(state) > 0 && <span className="msg-count num">{messagesWaiting(state)}</span>}
+          </button>
+          {/* «Новичок»: Баба Зина's tasks for the first 3 days */}
+          <NewbieButton />
+          {/* «Нычки»: ask the others for stashes and parts */}
+          <button className="menu-toggle" onClick={() => setWish(true)} aria-label="Попросить нычки и детали" title="Попросить нычки и детали">
+            <ItemArt id="stash-cigs" size={40} />
+            {(state.stashWish?.length ?? 0) > 0 && <span className="side-count num">{state.stashWish!.length}/6</span>}
+          </button>
+          {/* «Рейтинг» */}
+          <button onClick={() => setTop(true)} className={`menu-toggle ${state.prizes.length ? "glow" : ""}`} aria-label="Рейтинг" title="Рейтинг">
+            <Icon name="trophy" size={40} />
+            {state.prizes.length > 0 && <i className="side-dot" />}
+          </button>
+        </div>
+        {/* the left side: the events (Зарубы, Общак, Взлом, then the others) and the running boss fight */}
+        <div className="room-left">
           {/* «Зарубы» (screens/zarub.tsx) */}
           <Link href="/zarub" className="menu-toggle event-toggle zr-toggle" aria-label="Зарубы" title="Зарубы">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -317,6 +264,31 @@ export function HomeScreen() {
             <span className="event-tag">ОБЩАК</span>
             {state.obshak?.ready && <i className="side-dot" />}
           </button>
+          {/* «Взлом» (screens/heist.tsx): while the event is on, or boxes are still in the cells */}
+          {state.heist && (
+            <Link href="/event/heist" className="menu-toggle event-toggle" aria-label="Ивент: Взлом" title="Ивент «Взлом»: ящики с замками">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/assets/heist/box/gold-closed.webp" alt="" draggable={false} style={{ objectFit: "contain" }} />
+              <span className="event-tag">ВЗЛОМ</span>
+              {heistReady(state.heist, Date.now()) > 0 && <span className="msg-count num">{heistReady(state.heist, Date.now())}</span>}
+            </Link>
+          )}
+          {/* «Тося» is here: his pies (screens/tosya.tsx); every pie bought (next: null) — the button goes away */}
+          {state.tosya && state.tosya.next !== null && (
+            <Link href="/event/tosya" className="menu-toggle event-toggle" aria-label="Ивент: Тося" title={tosyaLookById(state.tosya.look).w.brought}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/assets/tosya/portrait${tosyaLookById(state.tosya.look).art}.webp?v=2`} alt="" draggable={false} />
+              <span className="event-tag">ТОСЯ</span>
+            </Link>
+          )}
+          {/* the event bosses the admin has put in the game (admin panel «Ивенты») */}
+          {EVENT_BOSSES.filter((b) => state.eventBosses?.includes(b.id)).map((b) => (
+            <Link key={b.id} href={b.href} className="menu-toggle event-toggle" aria-label={`Ивент: ${b.name}`} title={`Ивент: ${b.name}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={usedUrl(b.portrait)} alt="" draggable={false} />
+              <span className="event-tag">ИВЕНТ</span>
+            </Link>
+          ))}
           {f && fb && !fightOpen && (
             <button className="menu-toggle event-toggle fight-sq" style={{ ["--acc" as string]: fb.theme.accent, ["--hp" as string]: hpPct }} onClick={() => setFightOpen(true)} aria-label={`Идёт бой: ${fb.name}`} title="Идёт бой">
               {/* the running fight: the boss's face in a square like the other buttons, his HP a bar along its bottom, the time left under it */}
