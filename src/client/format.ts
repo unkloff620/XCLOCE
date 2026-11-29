@@ -5,6 +5,7 @@ const nf = new Intl.NumberFormat("ru-RU");
 /** 1 234 · 12.4K · 1.2M — for the HUD and tight places. */
 export function short(v: number): string {
   const a = Math.abs(v);
+  if (a >= 1e12) return (v / 1e12).toFixed(1).replace(/\.0$/, "") + "T";
   if (a >= 1e9) return (v / 1e9).toFixed(1).replace(/\.0$/, "") + "B";
   if (a >= 1e6) return (v / 1e6).toFixed(1).replace(/\.0$/, "") + "M";
   if (a >= 1e4) return (v / 1e3).toFixed(1).replace(/\.0$/, "") + "K";

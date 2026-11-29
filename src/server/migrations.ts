@@ -2018,4 +2018,9 @@ ON CONFLICT (player_id, item_id) DO UPDATE SET qty = GREATEST(inventory.qty, 1);
     sql: `ALTER TABLE fights ALTER COLUMN hp_max TYPE BIGINT;
     ALTER TABLE raid_fights ALTER COLUMN hp_max TYPE BIGINT;`,
   },
+  {
+    // one hit (a pack of 5 000) past 2 147 483 647 did not fit (bosses of 200 000 000 000 coming, the user 2026-11-29)
+    id: "v2-159-hit-damage-bigint",
+    sql: `ALTER TABLE boss_hits ALTER COLUMN damage TYPE BIGINT;`,
+  },
 ];
