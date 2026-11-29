@@ -84,11 +84,29 @@ def load(name):
     return im
 
 
-layers = {"ring-back": load("ring-back"), "thumb": load("thumb")}
+# the hand's skin matched to the hero's own (the user 2026-11-29: the hands the same colour as the body): the colour of
+# its skin pixels (Lab mean and spread) moved onto the forearm's (tools/rig/source/v2/foreR.png), the lines kept
+_BODY = np.array(Image.open(os.path.join(HERE, "source", "v2", "foreR.png")).convert("RGBA"))
+def _stats(im):
+    w = skin_weight(im)[..., 0] * (im[:, :, 3] > 200)
+    L = lab(im[:, :, :3])[w > 0.6]
+    return L.mean(0), L.std(0) + 1e-3
+BODY_M, BODY_S = _stats(_BODY)
+def match_skin(im):
+    m, sd = _stats(im)
+    L = lab(im[:, :, :3])
+    w = skin_weight(im)
+    new = (L - m) / sd * BODY_S + BODY_M
+    out = im.copy()
+    out[:, :, :3] = rgb_(L * (1 - w) + new * w)
+    return out
+
+
+layers = {"ring-back": load("ring-back"), "thumb": match_skin(load("thumb"))}
 keys = [f"key-{i}" for i in range(1, 8)]
 for k in keys:
     layers[k] = load(k)
-hand = load("hand")
+hand = match_skin(load("hand"))
 # the wrist: the cut edge melts into the sleeve / the forearm under it instead of a hard line
 # (the artist's line: solid up to it, gone at the cut edge)
 def past(line, h, w):
