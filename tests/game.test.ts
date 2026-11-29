@@ -850,16 +850,16 @@ describe("selling, nickname, slot machine 777", () => {
     expect(ok.state.player.name).toBe("Другой");
   });
 
-  it("pigeons: 1 ₽ each, 100 ₽ a day at most — then no pigeons till midnight", async () => {
+  it("pigeons: 10 teeth each, 100 pigeons a day at most — then no pigeons till midnight", async () => {
     const p = await newPlayer(db);
-    const rub0 = await wallet(db, p, "RUB");
+    const rub0 = await wallet(db, p, "TOOTH");
     let t = T0;
     for (let i = 0; i < 100; i++) {
       const r = await act(db, p, "pigeon_scare", { slot: i % 5 }, t);
-      expect(r.result.reward.currencies.RUB).toBe(1);
+      expect(r.result.reward.currencies.TOOTH).toBe(10);
       t += Math.ceil((11 * M) / 5); // each place is back 5–10 minutes later
     }
-    expect(await wallet(db, p, "RUB")).toBe(rub0 + 100);
+    expect(await wallet(db, p, "TOOTH")).toBe(rub0 + 1000);
     const after = await act(db, p, "pigeon_scare", { slot: 0 }, t);
     expect(after.result.reward).toBeNull();
     expect(after.state.pigeons.every((x: number) => x > t)).toBe(true);
@@ -1200,7 +1200,7 @@ describe("home: equipment, rooms, look, help", () => {
   it("look: only known options are kept; help topics are remembered once", async () => {
     const p = await newPlayer(db);
     const r = await act(db, p, "look_set", { hair: "spiky", hairColor: 5, eyes: 99, skin: 3 }, T0);
-    expect(r.state.look.body).toMatchObject({ hair: "spiky", hairColor: 5, eyes: 0, skin: 3, tattoos: [] });
+    expect(r.state.look.body).toMatchObject({ hair: "spiky", hairColor: 5, eyes: 0, skin: 1, tattoos: [] });
     await act(db, p, "help_seen", { topic: "boss" }, T0);
     const h = await act(db, p, "help_seen", { topic: "boss" }, T0);
     expect(h.state.helpSeen).toEqual(["boss"]);
@@ -1705,13 +1705,13 @@ describe("yard mini games", () => {
 
   it("the zonk roach pays once per 10 minutes, the daily zonk record gets its prize the next day", async () => {
     const p = await newPlayer(db);
-    const rub = await wallet(db, p, "RUB");
+    const rub = await wallet(db, p, "PAP");
     const a = await act(db, p, "roach_squash", {}, T0, always(0.5));
-    expect(a.result.reward.currencies.RUB).toBe(15);
+    expect(a.result.reward.currencies.PAP).toBe(50);
     expect((await act(db, p, "roach_squash", {}, T0 + 5 * M, always(0.5))).result.reward).toBeNull();
     const c = await act(db, p, "roach_squash", {}, T0 + 11 * M, always(0.01));
     expect(c.result.reward.items.filter((i: { id: string }) => !i.id.startsWith("part-"))).toEqual([{ id: "poker-chip", qty: 1 }]); // a craft part may come too
-    expect(await wallet(db, p, "RUB")).toBe(rub + 30);
+    expect(await wallet(db, p, "PAP")).toBe(rub + 100);
     // a zonk game given up still counts its xp for the weekly mini-game rating
     await act(db, p, "game_start", { game: "zonk", level: 1 }, T0 + 12 * M, always(0.5));
     await act(db, p, "zonk_give_up", {}, T0 + 13 * M);

@@ -99,7 +99,7 @@ function ZonkHelp() {
       <p>Не набрал цель или нажал «Сдаться» — +{ZONK_FAIL_XP} опыта. Каждые 100 опыта — новый уровень зонка.</p>
       <p>Очки попыток пишутся мелом слева, стрелка показывает текущую. На листке сверху — лучший счёт дня среди всех игроков: в полночь по Москве он получает приз: {ZONK_DAY_PRIZE.currencies?.RUB} ₽ и {ZONK_DAY_PRIZE.items?.[0]?.qty} фишки. На листе справа — комбинации.</p>
       <p>Набрал цель уровня — можно выбрать: «Закончить» и забрать награду или «Продолжить» ради рекорда дня на свой страх и риск. Продолжение награду не увеличит, два зонка подряд отнимают {full(ZONK_CONT_PENALTY)} очков, и если к концу очков станет меньше цели — уровень не пройден.</p>
-      <p>По стене бегает таракан — прихлопни его, это пара рублей (иногда фишка для покера).</p>
+      <p>По стене бегает таракан — прихлопни его, это 50 папирос (иногда фишка для покера).</p>
       <p><b>Дуэли:</b> в меню уровней нажми [+] в «Дуэлях», выбери игрока и ставку. Если он не в игре — ему придёт сообщение в Telegram. У каждого {DUEL_ROUNDS} попыток, очки соперника видны прямо во время партии. Больше очков — забираешь банк (минус {Math.round(DUEL_FEE * 100)}%), ничья — ставки назад.</p>
     </Help>
   );
@@ -191,7 +191,7 @@ function RoachRunner({ run, onDone }: { run: RoachRun; onDone: () => void }) {
   // the legs stop while it stands (the run itself holds still in the CSS keyframes over the same share)
   const [still, setStill] = useState(false);
   // a tap squashes it: it stays flat where it was hit, what it paid floats up, then it is gone
-  const [dead, setDead] = useState<{ text: string | null } | null>(null);
+  const [dead, setDead] = useState<{ text: ReactNode } | null>(null);
   useEffect(() => {
     const a = setTimeout(() => setStill(true), ROACH_STOP[0] * l.dur * 1000);
     const b = setTimeout(() => setStill(false), ROACH_STOP[1] * l.dur * 1000);
@@ -203,9 +203,9 @@ function RoachRunner({ run, onDone }: { run: RoachRun; onDone: () => void }) {
     haptic.ok();
     sfx("splat");
     const r = await act<{ reward: { currencies?: Partial<Record<string, number>>; items?: { id: string; qty: number }[] } | null }>("roach_squash", {});
-    const rub = r?.reward?.currencies?.RUB;
+    const pap = r?.reward?.currencies?.PAP;
     const chip = r?.reward?.items?.some((i) => i.id === POKER_CHIP);
-    setDead({ text: r?.reward ? `+${rub ?? 0} ₽${chip ? " +фишка" : ""}` : "" });
+    setDead({ text: r?.reward ? <>+{pap ?? 0} <Icon name="PAP" size={16} />{chip ? " +фишка" : ""}</> : "" });
     if (chip) sfx("chips");
     setTimeout(onDone, 1400);
   };

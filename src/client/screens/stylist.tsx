@@ -396,6 +396,13 @@ export function Stylist({ draft, setDraft, onClose, focus, setFocus, onRoom }: {
           <small>{draft.bare ? "Одеться" : "Раздеться"}</small>
         </button>
       )}
+      {/* «Вещи»: the lines on the hero off for a clean look at the things (like «Раздеться» for the tattoos) */}
+      {mode === "items" && !inkTab && !focus.back && (
+        <button type="button" className={`sty-bare ${focus.plain ? "on" : ""}`} onClick={() => { haptic.tap(); setFocus({ ...focus, plain: !focus.plain }); }}
+          aria-pressed={!!focus.plain} aria-label={focus.plain ? "Вернуть обводку" : "Убрать обводку"} title={focus.plain ? "Вернуть обводку" : "Убрать обводку"}>
+          <small>{focus.plain ? "Вернуть обводку" : "Убрать обводку"}</small>
+        </button>
+      )}
       <button type="button" className="sty-big ok" disabled={!changed || saving || !!busy} onClick={save} aria-label={changed ? "Сохранить" : "Без изменений"} title={changed ? "Сохранить" : "Без изменений"}><img src="/assets/ui/btn-ok.webp" alt="" draggable={false} /></button>
       {/* eslint-enable @next/next/no-img-element */}
       <div className="sty-body">

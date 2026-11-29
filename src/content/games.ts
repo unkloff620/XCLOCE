@@ -372,8 +372,8 @@ export const GAME_BOARDS: { id: GameBoard; name: string; unit: string; col: stri
 /** a poker hand as a number for the weekly rating: royal flush 10 … high card 1 */
 export const pokerRank = (hand: PokerHand) => POKER_HANDS.length - POKER_HANDS.findIndex((h) => h.id === hand);
 export const pokerHandOfRank = (rank: number) => POKER_HANDS[POKER_HANDS.length - rank] ?? null;
-/** the cockroach in the zonk room: a tap squashes it for a few roubles (and now and then a «Фишка»), not too often */
-export const ROACH_RULES = { reward: { currencies: { RUB: 15 } } as Reward, chipChance: 0.05, cooldownMs: 10 * 60_000, perDay: 12 };
+/** the cockroach in the zonk room: a tap squashes it for 50 papirosы (the user 2026-11-29; was 15 roubles) and now and then a «Фишка», not too often */
+export const ROACH_RULES = { reward: { currencies: { PAP: 50 } } as Reward, chipChance: 0.05, cooldownMs: 10 * 60_000, perDay: 12 };
 
 /*
  * Zonk duels 1 on 1: a player calls another one with a stake (USD); the stake is taken from both when the call is

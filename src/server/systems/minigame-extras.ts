@@ -178,19 +178,19 @@ export async function dayTop(q: Queryable, pid: number, game: "bj" | "poker", wh
 
 /**
  * Pigeons in the yard, kept by the server so they cannot be farmed: PIGEON_SLOTS places, each has a pigeon when its
- * time has come (counter "pigeonNext:<slot>", ms); scaring it pays 1 rouble, at most rubPerDay a Moscow day — then no
+ * time has come (counter "pigeonNext:<slot>", ms); scaring it pays 10 teeth (the user 2026-11-29; was 1 rouble), at most perDay pigeons a Moscow day — then no
  * more pigeons in the yard till midnight (Moscow). The next one comes to that place 5–10 minutes later. Counted for
  * «Прогнать голубя».
  */
 export const PIGEON_SLOTS = 5;
-export const PIGEON_RULES = { rub: 1, rubPerDay: 100, backMin: 5 * 60_000, backMax: 10 * 60_000 };
-/** the roubles the pigeons paid today (Moscow day) */
+export const PIGEON_RULES = { tooth: 10, perDay: 100, backMin: 5 * 60_000, backMax: 10 * 60_000 };
+/** the pigeons scared today (Moscow day; the counter kept its old name — a pigeon paid 1 rouble then) */
 const pigeonPaidToday = (c: Record<string, number>, now: number) =>
   c.pigeonDay === Number(moscowDay(now).replace(/-/g, "")) ? c.pigeonDayRub ?? 0 : 0;
 export async function pigeonsView(q: Queryable, pid: number, now = Date.now()): Promise<number[]> {
   const c = await countersOf(q, pid);
-  // the day's roubles all taken: no pigeon anywhere till Moscow midnight
-  const shut = pigeonPaidToday(c, now) >= PIGEON_RULES.rubPerDay ? nextMoscowMidnight(now) : 0;
+  // the day's pigeons all scared: no pigeon anywhere till Moscow midnight
+  const shut = pigeonPaidToday(c, now) >= PIGEON_RULES.perDay ? nextMoscowMidnight(now) : 0;
   return Array.from({ length: PIGEON_SLOTS }, (_, i) => Math.max(c[`pigeonNext:${i}`] ?? 0, shut));
 }
 export async function scarePigeon(ctx: Ctx, slot: number) {
@@ -199,14 +199,14 @@ export async function scarePigeon(ctx: Ctx, slot: number) {
   const next = c[`pigeonNext:${slot}`] ?? 0;
   const paid = pigeonPaidToday(c, ctx.now);
   // no pigeon there yet (scared before, a second tap, or a reload), or the day's limit is reached: nothing
-  if (ctx.now < next || paid >= PIGEON_RULES.rubPerDay) return { reward: null, nextAt: Math.max(next, paid >= PIGEON_RULES.rubPerDay ? nextMoscowMidnight(ctx.now) : 0), slot };
+  if (ctx.now < next || paid >= PIGEON_RULES.perDay) return { reward: null, nextAt: Math.max(next, paid >= PIGEON_RULES.perDay ? nextMoscowMidnight(ctx.now) : 0), slot };
   const day = Number(moscowDay(ctx.now).replace(/-/g, ""));
-  const rub = Math.min(PIGEON_RULES.rubPerDay - paid, PIGEON_RULES.rub);
+  const rub = 1; // one pigeon more today
   await setTo(ctx.q, ctx.pid, "pigeonDay", day);
   await setTo(ctx.q, ctx.pid, "pigeonDayRub", paid + rub);
   await bump(ctx.q, ctx.pid, "pigeons", 1);
-  // the last rouble of the day: the pigeons are gone till midnight
-  const nextAt = paid + rub >= PIGEON_RULES.rubPerDay ? nextMoscowMidnight(ctx.now) : ctx.now + PIGEON_RULES.backMin + Math.floor(ctx.rng() * (PIGEON_RULES.backMax - PIGEON_RULES.backMin));
+  // the last pigeon of the day: the pigeons are gone till midnight
+  const nextAt = paid + rub >= PIGEON_RULES.perDay ? nextMoscowMidnight(ctx.now) : ctx.now + PIGEON_RULES.backMin + Math.floor(ctx.rng() * (PIGEON_RULES.backMax - PIGEON_RULES.backMin));
   await setTo(ctx.q, ctx.pid, `pigeonNext:${slot}`, nextAt);
-  return { reward: await grantReward(ctx, { currencies: { RUB: rub } }, "pigeon"), nextAt, slot };
+  return { reward: await grantReward(ctx, { currencies: { TOOTH: PIGEON_RULES.tooth } }, "pigeon"), nextAt, slot };
 }

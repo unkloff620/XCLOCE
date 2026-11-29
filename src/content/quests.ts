@@ -24,7 +24,9 @@ export interface QuestDef {
   reward: Reward;
 }
 
-const R = (rub: number, xp: number, extra: Reward = {}): Reward => ({ currencies: { RUB: rub }, xp, ...extra });
+// the daily tasks pay papirosы 500–1000 (the user 2026-11-29; they paid 5–25 roubles): the old roubles keep each task's weight
+const PAP_OF: Record<number, number> = { 5: 500, 10: 600, 15: 750, 20: 900, 25: 1000 };
+const R = (rub: number, xp: number, extra: Reward = {}): Reward => ({ currencies: { PAP: PAP_OF[rub] ?? 500 }, xp, ...extra });
 
 /** seven groups → seven quests a day */
 export const QUEST_GROUPS: QuestDef[][] = [

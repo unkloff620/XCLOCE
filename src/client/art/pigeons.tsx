@@ -76,12 +76,12 @@ function Pigeon({ area, delay, slot }: { area: PigeonArea; delay: number; slot: 
     scareRef.current = () => {
       if (st.act === "fly" || st.act === "gone" || st.act === "land") return;
       haptic.tap();
-      // a scared pigeon pays a few roubles right where it sat: the sum floats up there and fades
+      // a scared pigeon pays 10 teeth right where it sat: the sum floats up there and fades
       const at = { x: st.x, y: st.y };
       nextAt.current = Infinity; // not back before the server says when
       void actRef.current<{ reward: Granted | null; nextAt: number }>("pigeon_scare", { slot }).then((r) => {
         nextAt.current = r?.nextAt || Date.now() + 5 * 60_000;
-        const rub = r?.reward?.currencies?.RUB;
+        const rub = r?.reward?.currencies?.TOOTH;
         if (rub) setGain({ x: at.x, y: at.y, rub, key: Date.now() + slot });
       });
       st.act = "fly";
@@ -187,7 +187,7 @@ function Pigeon({ area, delay, slot }: { area: PigeonArea; delay: number; slot: 
 
   return (
     <>
-    {gain && <span key={gain.key} className="pg-gain num" style={{ left: `${gain.x}%`, bottom: `${gain.y + 4}%` }} onAnimationEnd={() => setGain(null)}><Icon name="RUB" size={18} />+{gain.rub}</span>}
+    {gain && <span key={gain.key} className="pg-gain num" style={{ left: `${gain.x}%`, bottom: `${gain.y + 4}%` }} onAnimationEnd={() => setGain(null)}><Icon name="TOOTH" size={18} />+{gain.rub}</span>}
     <button ref={root} type="button" className="pg" onClick={() => scareRef.current()} aria-label="Голубь">
       <span ref={flip} className="pg-flip">
         {/* eslint-disable @next/next/no-img-element */}
