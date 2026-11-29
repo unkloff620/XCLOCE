@@ -90,7 +90,7 @@ export async function exchange(ctx: Ctx, from: Currency, to: Currency, amount: n
 export async function energyRefill(ctx: Ctx) {
   const have = await itemQty(ctx.q, ctx.pid, "energy-drink");
   const add = ENERGY_DRINKS_MAX - have;
-  if (add <= 0) throw new GameError("drinks_full", `Энергетиков и так ${ENERGY_DRINKS_MAX} из ${ENERGY_DRINKS_MAX}`);
+  if (add <= 0) throw new GameError("drinks_full", `Кофе и так ${ENERGY_DRINKS_MAX} из ${ENERGY_DRINKS_MAX}`);
   await takeMoney(ctx, ENERGY_REFILL.currency, ENERGY_REFILL.amount, "energy-refill");
   await addItem(ctx, "energy-drink", add, "energy-refill");
   return { added: add, have: ENERGY_DRINKS_MAX };

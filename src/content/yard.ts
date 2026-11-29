@@ -20,7 +20,7 @@ export const YARD_DROPS: YardDrop[] = [
   // «Крафт»: a part lies on the ground (which one is rolled when it appears — the drop id becomes the part's id)
   { id: "parts-common", name: "Деталь", icon: "part-nails", weight: 10, reward: {} },
   { id: "parts-rare", name: "Редкая деталь", icon: "part-battery", weight: 10, reward: {} },
-  { id: "energy-drink", name: "Энергетик", icon: "energy-drink", weight: 10, reward: { items: [{ id: "energy-drink", qty: 1 }] } },
+  { id: "energy-drink", name: "Кофе", icon: "energy-drink", weight: 10, reward: { items: [{ id: "energy-drink", qty: 1 }] } },
   { id: "keyboard", name: "Нож", icon: "keyboard", weight: 10, reward: { items: [{ id: "keyboard", qty: 1 }] } },
 ];
 

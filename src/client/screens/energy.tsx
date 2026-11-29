@@ -44,7 +44,7 @@ export function EnergyWindow({ onClose }: { onClose: () => void }) {
             <ItemArt id="energy-drink" size={20} /> Выпить
           </button>
           <button className="btn gold grow" disabled={have >= ENERGY_DRINKS_MAX || !canPay || busy === "energy_refill"}
-            onClick={() => { haptic.tap(); void act("energy_refill", {}, `Энергетиков ${ENERGY_DRINKS_MAX} / ${ENERGY_DRINKS_MAX}`); }}>
+            onClick={() => { haptic.tap(); void act("energy_refill", {}, `Кофе ${ENERGY_DRINKS_MAX} / ${ENERGY_DRINKS_MAX}`); }}>
             <Icon name={ENERGY_REFILL.currency} size={18} />{money(ENERGY_REFILL.currency, ENERGY_REFILL.amount)} Пополнить
           </button>
         </div>

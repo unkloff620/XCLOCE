@@ -45,7 +45,7 @@ export const SECTORS: Sector[] = [
   { id: "rpg", kind: "reward", icon: "rug-pull-gun", label: "1", name: "Пушка", weight: 4, reward: { items: [{ id: "rug-pull-gun", qty: 1 }] } },
   { id: "keys60", kind: "reward", icon: KEYCAP_ID, label: "60", name: "60 кнопок", weight: 4, reward: { items: [{ id: KEYCAP_ID, qty: 60 }] } },
   { id: "ticket", kind: "reward", icon: TICKET_ID, label: "1", name: "Билет", weight: 9, reward: { items: [{ id: TICKET_ID, qty: 1 }] } },
-  { id: "energy", kind: "reward", icon: "energy-drink", label: "1", name: "Энергетик", weight: 8, reward: { items: [{ id: "energy-drink", qty: 1 }] } },
+  { id: "energy", kind: "reward", icon: "energy-drink", label: "1", name: "Кофе", weight: 8, reward: { items: [{ id: "energy-drink", qty: 1 }] } },
   // the wheel's own tattoo set (for the spins, not the bags' sets): the set is not drawn yet — weight 0, it never
   // falls until it comes (then: its id in WHEEL_TATTOO_SET and a weight here)
   { id: "tattoo", kind: "tattoo", icon: "tattoo", label: "", name: "Наколка", weight: 0 },
