@@ -1217,6 +1217,8 @@ describe("levels and auth", () => {
     expect(levelFromXp(16_241).level).toBe(41);
     expect(levelFromXp(72_101).level).toBe(88);
     expect(levelFromXp(93_300).level).toBe(100);
+    expect(levelFromXp(13_000_000).level).toBeGreaterThan(999); // no ceiling
+    for (const x of [0, 99, 100, 5_853, 1e6, 5e8]) { const l = levelFromXp(x); expect(l.need).toBeGreaterThan(0); expect(l.into).toBeLessThan(l.need); expect(l.into).toBeGreaterThanOrEqual(0); }
   });
   it("Telegram initData and Login Widget signatures", () => {
     const token = "123:ABC";
