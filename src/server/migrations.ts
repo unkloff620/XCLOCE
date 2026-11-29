@@ -2000,4 +2000,10 @@ ON CONFLICT (player_id, item_id) DO UPDATE SET qty = GREATEST(inventory.qty, 1);
     id: "v2-155-camp-no-protect",
     sql: `UPDATE raid_holds SET protect_until = NULL WHERE protect_until IS NOT NULL;`,
   },
+  {
+    // «Лагеря»: the wins spent breaking a barricade (v2-154 had run in production before this line was added to it)
+    id: "v2-156-raid-breaks",
+    sql: `ALTER TABLE raid_progress ADD COLUMN IF NOT EXISTS breaks INT NOT NULL DEFAULT 0;
+    UPDATE clans SET raid_camp_at = now() WHERE raid_camp IS NOT NULL AND raid_camp_at IS NULL;`,
+  },
 ];
