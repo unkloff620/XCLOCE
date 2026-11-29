@@ -10,14 +10,14 @@ import { addGameWeekly, setGameBest } from "./minigame-extras.ts";
 import { duelScore } from "./duels.ts";
 import { addItem, addMoney, grantReward, itemQty, ledger, moscowDay, takeItem, takeMoney, type Ctx, type Granted } from "../core.ts";
 import { useItem } from "./shop.ts";
-import { ZONK_BAGS, ZONK_BAG_DONE, ZONK_BAG_TATTOO_CHANCE, ZONK_MATCHES, ZONK_CONT_PENALTY, UPGRADE_RULES, POKER_RULES, POKER_FREE, POKER_RESET, POKER_CHIP, POKER_CASES, POKER_CASE_RUB, POKER_CASE_STASH, POKER_CASE_TATTOO, POKER_CASE_GOLD, POKER_CASE_XP, POKER_STICKER, pokerCheats, pokerHand, pokerHandDef, pokerLevel, pokerPay,
+import { ZONK_BAGS, ZONK_BAG_DONE, ZONK_BAG_TATTOO_CHANCE, ZONK_BAG_LOOT, ZONK_MATCHES, ZONK_CONT_PENALTY, UPGRADE_RULES, POKER_RULES, POKER_FREE, POKER_RESET, POKER_CHIP, POKER_CASES, POKER_CASE_RUB, POKER_CASE_STASH, POKER_CASE_TATTOO, POKER_CASE_GOLD, POKER_CASE_XP, POKER_STICKER, pokerCheats, pokerHand, pokerHandDef, pokerLevel, pokerPay,
   GAME_RULES, ITEM_VALUES, ZONK_BANK_MIN, ZONK_DICE, ZONK_FAIL_XP, ZONK_LEVELS, ZONK_ROUNDS, upgradeChanceOf, upgradeMode, upgradeTarget, upgradeValue,
   zonkCombos, zonkHasScore, zonkLevelDef, zonkScore, zonkXpLevel,
   type Card, type GameKind,
   pokerRank,
 } from "../../content/games.ts";
 import { itemById } from "../../content/items.ts";
-import type { Reward } from "../../content/rewards.ts";
+import { mergeRewards, type Reward } from "../../content/rewards.ts";
 import { TATTOO_SETS } from "../../content/tattoos.ts";
 import { STASH_IDS } from "../../content/stashes.ts";
 
@@ -570,12 +570,15 @@ export async function zonkBagOpen(ctx: Ctx, id: string) {
   const all = set ? set.pieces.map((p) => p.id) : [];
   const own = new Set((await ctx.q.query<{ item_id: string }>("SELECT item_id FROM inventory WHERE player_id=$1 AND qty > 0 AND item_id = ANY($2)", [ctx.pid, all])).map((x) => x.item_id));
   const left = all.filter((x) => !own.has(x));
+  const between = ([a, b]: readonly [number, number]) => a + (Math.floor(ctx.rng() * (b - a + 1)) % (b - a + 1));
+  const loot: Reward = mergeRewards({ xp: between(ZONK_BAG_LOOT.xp), currencies: { PAP: between(ZONK_BAG_LOOT.PAP) } },
+    ...Array.from({ length: between(ZONK_BAG_LOOT.stash) }, () => ({ items: [{ id: STASH_IDS[Math.floor(ctx.rng() * STASH_IDS.length) % STASH_IDS.length], qty: 1 }] })));
   let tattoo: string | null = null;
-  let reward: Granted | null = null;
-  if (!left.length) reward = await grantReward(ctx, { currencies: { ...ZONK_BAG_DONE } }, `zonk_bag:${bag.id}`);
+  if (!left.length) loot.currencies = { ...loot.currencies, PAP: (loot.currencies?.PAP ?? 0) + ZONK_BAG_DONE.PAP, TOOTH: ZONK_BAG_DONE.TOOTH };
   else if (ctx.rng() < ZONK_BAG_TATTOO_CHANCE) {
     tattoo = left[Math.floor(ctx.rng() * left.length) % left.length];
-    reward = await grantReward(ctx, { items: [{ id: tattoo, qty: 1 }] }, `zonk_bag:${bag.id}`);
+    loot.items = [...(loot.items ?? []), { id: tattoo, qty: 1 }];
   }
+  const reward = await grantReward(ctx, loot, `zonk_bag:${bag.id}`);
   return { bag: bag.id, tattoo, reward, matches: await itemQty(ctx.q, ctx.pid, ZONK_MATCHES) };
 }

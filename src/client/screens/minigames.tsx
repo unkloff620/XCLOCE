@@ -27,7 +27,7 @@ import {
   ZONK_BANK_MIN, ZONK_CONT_PENALTY, ZONK_DAY_PRIZE, ZONK_FAIL_XP, ZONK_LEVELS,
   POKER_CHEATS, POKER_HANDS, POKER_MAX_LEVEL, POKER_RULES, POKER_FREE, POKER_CHIP, POKER_STICKER, POKER_CASES, POKER_CASE_TATTOO, pokerCheats, pokerHandDef, pokerPay,
   type PokerHand, type UpgradeMode, DUEL_FEE, DUEL_ROUNDS, DUEL_STAKES,
-  ZONK_DICE, GAME_RULES, ZONK_BAGS, ZONK_BAG_DONE, ZONK_BAG_TATTOO_CHANCE, ZONK_MATCHES,
+  ZONK_DICE, GAME_RULES, ZONK_BAGS, ZONK_BAG_TATTOO_CHANCE, ZONK_MATCHES,
 } from "../../content/games.ts";
 
 /* ---------------- a playing card (poker) ---------------- */
@@ -408,44 +408,102 @@ function DuelsList({ onPlay, onShow }: { onPlay: (id: number) => void; onShow: (
   );
 }
 
-/** a zonk bag: ZONK_BAG_TATTOO_CHANCE of a piece of its set for its matches; the set all got — papirosы and teeth */
-function ZonkBag({ id, onClose }: { id: string; onClose: () => void }) {
+/** the zonk's holdall: its bags (ZONK_BAGS) one by one, ‹ › or a swipe; each for its matches — authority, papirosы,
+ *  нычки and ZONK_BAG_TATTOO_CHANCE of a piece of its set (the set all got — papirosы and teeth on top) */
+function ZonkBags({ onClose }: { onClose: () => void }) {
   const { state, act, busy } = useGame();
-  const b = ZONK_BAGS.find((x) => x.id === id)!;
+  const [i, setI] = useState(0);
+  const [got, setGot] = useState<{ reward: Granted; tattoo: string | null } | null>(null);
+  const [shake, setShake] = useState(0);
+  const [turn, setTurn] = useState<{ n: number; dir: 1 | -1; from: number } | null>(null);
+  const [drag, setDrag] = useState(0);
+  const touch = useRef<number | null>(null);
+  const b = ZONK_BAGS[i];
   const set = TATTOO_SETS.find((x) => x.id === b.set);
   const own = new Set((state?.inventory ?? []).filter((x) => x.qty > 0).map((x) => x.id));
   const mine = set ? set.pieces.filter((p) => own.has(p.id)).length : 0;
   const matches = (state?.inventory ?? []).find((x) => x.id === ZONK_MATCHES)?.qty ?? 0;
-  // the last opening: a piece, the set all got ("done") or nothing this time ("empty")
-  const [got, setGot] = useState<string | null>(null);
-  const [shake, setShake] = useState(0);
+  const go = (d: 1 | -1) => {
+    setTurn((t) => ({ n: (t?.n ?? 0) + 1, dir: d, from: i }));
+    setI((v) => (v + d + ZONK_BAGS.length) % ZONK_BAGS.length);
+    setGot(null);
+    haptic.tap();
+  };
+  useEffect(() => {
+    if (!turn) return;
+    const t = window.setTimeout(() => setTurn((x) => (x && x.n === turn.n ? { ...x, from: -1 } : x)), 380);
+    return () => clearTimeout(t);
+  }, [turn]);
+  const pic = (k: number, extra = "") => (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img className={`fo-bags-pic zbags-pic ${extra}`} src={ZONK_BAGS[k].img} alt="" draggable={false} />
+  );
   const open = async () => {
+    if (matches < b.price) return;
+    setGot(null);
     haptic.tap();
     setShake((v) => v + 1);
-    const r = await act<{ tattoo: string | null; reward: Granted | null }>("zonk_bag", { bag: b.id });
+    const r = await act<{ tattoo: string | null; reward: Granted }>("zonk_bag", { bag: b.id });
     if (!r) return;
-    setGot(r.tattoo ?? (r.reward ? "done" : "empty"));
-    if (r.tattoo) { haptic.big(); sfx("win"); } else { haptic.ok(); sfx("casedrop"); }
+    setGot(r);
+    // the «win» sound only for a tattoo piece
+    if (r.tattoo) { haptic.big(); sfx("win"); } else { haptic.ok(); sfx("reward"); }
   };
   return (
-    <Modal title={b.name} onClose={onClose} maxWidth={420}>
-      <div className="zbag">
-        <span key={shake} className={`zbag-pic ${shake ? "shake" : ""}`}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={b.img} alt="" draggable={false} />
-        </span>
-        <div className="zbag-got">
-          {got === "done" ? (Object.keys(ZONK_BAG_DONE) as (keyof typeof ZONK_BAG_DONE)[]).map((c) => <b key={c} className="num"><Icon name={c} size={30} />+{full(ZONK_BAG_DONE[c])}</b>)
-            : got === "empty" ? <b>Пусто</b>
-            : got ? <><ItemArt id={got} size={64} /><b>{itemById(got)?.name ?? "Наколка"}</b></>
-            : set ? <span className="zbag-set"><b>{set.name}</b><span className="num">{mine}/{set.pieces.length} · {Math.round(ZONK_BAG_TATTOO_CHANCE * 100)}%</span></span> : null}
+    <div className="fo-bags zbags-full" role="dialog" aria-label="Сумка"
+      onTouchStart={(e) => { touch.current = e.touches[0].clientX; setDrag(0); }}
+      onTouchMove={(e) => { if (touch.current != null) setDrag(e.touches[0].clientX - touch.current); }}
+      onTouchEnd={(e) => { const x0 = touch.current; touch.current = null; setDrag(0); if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); }}>
+      <div className="fo-bags-head">
+        <button type="button" className="back-btn" onClick={onClose} aria-label="Назад">‹</button>
+        <b>{b.name}</b>
+        <span className="fo-chip"><ItemArt id={ZONK_MATCHES} size={20} /><b className="num">{full(matches)}</b></span>
+      </div>
+      <div className="fo-bags-dots">{ZONK_BAGS.map((x, k) => <i key={x.id} className={k === i ? "on" : ""} />)}</div>
+      <div className="fo-bags-stage">
+        <button type="button" className="fo-bags-arrow" onClick={() => go(-1)} aria-label="Предыдущий">‹</button>
+        {turn && turn.from >= 0 && (
+          <div key={`out-${turn.n}`} className={`fo-bags-bag fo-bags-out-bag ${turn.dir > 0 ? "out-l" : "out-r"}`} aria-hidden="true">{pic(turn.from)}</div>
+        )}
+        <div key={`in-${turn?.n ?? 0}`} className={`fo-bags-bag ${turn ? (turn.dir > 0 ? "in-r" : "in-l") : ""} ${drag ? "drag" : ""}`}
+          style={drag ? { transform: `translateX(${drag}px) rotate(${drag / 40}deg)` } : undefined}>
+          <span key={`${b.id}-${shake}`} className="fo-bags-pic-wrap">{pic(i, shake ? "shake" : "")}</span>
+          {!got && (
+            <div className="fo-bags-can" aria-label="Что может выпасть">
+              <span title="Авторитет"><Icon name="xp" size={26} /></span>
+              <span title="Папиросы"><Icon name="PAP" size={26} /></span>
+              <span title="Нычки"><Icon name="chest" size={26} /></span>
+              {set && (
+                <span className="tat" title={`Наколка сета «${set.name}» — ${Math.round(ZONK_BAG_TATTOO_CHANCE * 100)}%`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/assets/fortune/tattoo-icon.webp?v=2" alt="" />
+                  <b className="tat-of num">{mine}/{set.pieces.length}</b>
+                </span>
+              )}
+            </div>
+          )}
         </div>
-        <button type="button" className="btn gold block zbag-open" disabled={matches < b.price || busy === "zonk_bag"} onClick={() => void open()}>
+        <button type="button" className="fo-bags-arrow" onClick={() => go(1)} aria-label="Следующий">›</button>
+      </div>
+      <button type="button" className={`fo-bags-out ${got ? "on" : ""}`} onClick={() => setGot(null)} disabled={!got} aria-label="Убрать награду">
+        {got && (
+          <>
+            <RewardChips r={{ ...got.reward, items: got.reward.items?.filter((x) => x.id !== got.tattoo) }} size={40} />
+            {got.tattoo && (
+              <span className="fo-paper">
+                <ItemArt id={got.tattoo} size={64} />
+                <span>Наколка!</span>
+              </span>
+            )}
+          </>
+        )}
+      </button>
+      <div className="fo-bags-foot">
+        <button type="button" className="btn gold rb-open" disabled={busy === "zonk_bag" || matches < b.price} onClick={() => void open()}>
           {got ? "Ещё раз" : "Открыть"} · <ItemArt id={ZONK_MATCHES} size={22} /> {full(b.price)}
         </button>
-        <span className="zbag-have num"><ItemArt id={ZONK_MATCHES} size={18} /> {full(matches)}</span>
       </div>
-    </Modal>
+    </div>
   );
 }
 
@@ -765,16 +823,12 @@ export function ZonkWindow({ onClose }: { onClose: () => void }) {
           <button className={`zb-btn grey ${canBank ? "ready" : ""}`} style={{ left: zx(630), top: zy(1383), width: zx(164), height: zy(61) }} disabled={!canBank || busy === "zonk_move"}
             onClick={() => run("zonk_move", { pick, then: "bank" })}>Сохранить</button>
 
-          {/* the bags on the table under the board (the user 2026-11-29): matches for the zonk's tattoo sets */}
-          <div className="zb-bags" style={{ left: zx(226), top: zy(1405), width: zx(390), height: zy(225) }}>
-            {ZONK_BAGS.map((b) => (
-              <button key={b.id} type="button" className="zb-bag" onClick={() => { haptic.tap(); setBag(b.id); }} aria-label={b.name}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={b.img} alt="" draggable={false} />
-              </button>
-            ))}
-          </div>
-          {bag && <ZonkBag id={bag} onClose={() => setBag(null)} />}
+          {/* the holdall on the table under the board (the user 2026-11-29): the zonk's bags inside, for matches */}
+          <button type="button" className="zb-hold" style={{ left: zx(300), top: zy(1395), width: zx(240), height: zy(235) }} onClick={() => { haptic.tap(); setBag("open"); }} aria-label="Сумка">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/assets/zonk/holdall.webp" alt="" draggable={false} />
+          </button>
+          {bag && <ZonkBags onClose={() => setBag(null)} />}
 
           {/* the target reached: the prize is already paid — finish, or play on for the day record */}
           {playing && !show && g?.ask && (

@@ -204,6 +204,8 @@ export const ZONK_BAGS = [
   { id: "chifir", name: "Сидор «Чифир»", set: "zk-chifir", price: 1500, img: "/assets/zonk/bag-2.webp" },
 ] as const;
 export const ZONK_BAG_TATTOO_CHANCE = 0.3;
+/** every opening besides (the user 2026-11-29): authority, papirosы and нычки in these ranges */
+export const ZONK_BAG_LOOT = { xp: [120, 212], PAP: [1120, 1324], stash: [5, 10] } as const;
 export const ZONK_BAG_DONE = { PAP: 500, TOOTH: 500 } as const;
 export interface ZonkLevelDef { level: ZonkLevel; target: number; entry: { currency: Currency; amount: number }; win: Reward; winXp: number; fail: Reward }
 export const ZONK_LEVELS: ZonkLevelDef[] = [

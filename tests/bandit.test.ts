@@ -160,7 +160,11 @@ describe("the zonk's bags", () => {
     await expect(act(db, p, "zonk_bag", { bag: "kosti" })).rejects.toMatchObject({ code: "no_matches" });
     await db.query("INSERT INTO inventory (player_id, item_id, qty) VALUES ($1, 'matches', 5000)", [p]);
     const e = await act(db, p, "zonk_bag", { bag: "kosti" }, undefined, always(0.5));
-    expect(e.result).toMatchObject({ tattoo: null, reward: null, matches: 4000 });
+    expect(e.result).toMatchObject({ tattoo: null, matches: 4000 });
+    // every opening: 120–212 authority, 1120–1324 papirosы, 5–10 нычки
+    expect(e.result.reward.xp).toBeGreaterThanOrEqual(120);
+    expect(e.result.reward.currencies.PAP).toBeGreaterThanOrEqual(1120);
+    expect(e.result.reward.items.reduce((a: number, x: { qty: number }) => a + x.qty, 0)).toBeGreaterThanOrEqual(5);
     const r = await act(db, p, "zonk_bag", { bag: "chifir" }, undefined, always(0.1));
     expect(r.result.tattoo).toMatch(/^tat-zk-chifir-/);
     expect(r.result.matches).toBe(2500);
@@ -169,6 +173,6 @@ describe("the zonk's bags", () => {
       await db.query("INSERT INTO inventory (player_id, item_id, qty) VALUES ($1,$2,1) ON CONFLICT (player_id, item_id) DO UPDATE SET qty=1", [p, pc.id]);
     const pap = await wallet(db, p, "PAP");
     await act(db, p, "zonk_bag", { bag: "kosti" }, undefined, always(0.9));
-    expect(await wallet(db, p, "PAP")).toBe(pap + 500);
+    expect(await wallet(db, p, "PAP")).toBeGreaterThanOrEqual(pap + 500 + 1120);
   });
 });
