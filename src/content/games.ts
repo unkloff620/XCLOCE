@@ -195,8 +195,16 @@ export const ZONK_BANK_MIN = 300;
  * в плюс выходит тот, кому везёт и кто вовремя рискует.
  */
 export type ZonkLevel = 1 | 2 | 3 | 4 | 5;
-/** «Спички»: the zonk's own prize (a box to open them for tattoo sets comes later) */
+/** «Спички»: the zonk's own prize — spent on the zonk's bags (ZONK_BAGS) */
 export const ZONK_MATCHES = "matches";
+/** the zonk's bags (the user 2026-11-29): matches for a TATTOO_CHANCE of a piece of the bag's set not got yet; the set
+ *  all got — ZONK_BAG_DONE papirosы and teeth each opening */
+export const ZONK_BAGS = [
+  { id: "kosti", name: "Сидор «Кости»", set: "zk-kosti", price: 1000, img: "/assets/zonk/bag-1.webp" },
+  { id: "chifir", name: "Сидор «Чифир»", set: "zk-chifir", price: 1500, img: "/assets/zonk/bag-2.webp" },
+] as const;
+export const ZONK_BAG_TATTOO_CHANCE = 0.3;
+export const ZONK_BAG_DONE = { PAP: 500, TOOTH: 500 } as const;
 export interface ZonkLevelDef { level: ZonkLevel; target: number; entry: { currency: Currency; amount: number }; win: Reward; winXp: number; fail: Reward }
 export const ZONK_LEVELS: ZonkLevelDef[] = [
   // the user's table: the entry in roubles, the win in спички (+ roubles from level 2), no consolation money

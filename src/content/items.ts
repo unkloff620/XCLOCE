@@ -184,7 +184,7 @@ export const ENERGY_REFILL = { currency: "GOLD" as const, amount: 5 };
 const MISC: ItemDef[] = [
   { id: "energy-drink", name: "Кофе", category: "item", rarity: "common", maxStack: ENERGY_DRINKS_MAX, description: "Энергия сразу до полной (сверх лимита — нельзя).", sources: ["Двор"], use: { energyFull: true } },
   // the poker's prize (a pair of nothing — 100, three of a kind — 500): buys the poker's cases
-  { id: "matches", name: "Спички", category: "item", rarity: "common", maxStack: 99_999_999, description: "Спички с чёрной головкой — награда за зонк. Скоро из них можно будет открывать ящик с наколками.", sources: ["Зонк"] },
+  { id: "matches", name: "Спички", category: "item", rarity: "common", maxStack: 99_999_999, description: "Спички с чёрной головкой — награда за зонк. За них открываются сидоры с наколками.", sources: ["Зонк"] },
   { id: "poker-sticker", name: "Стикер", category: "item", rarity: "common", maxStack: 99_999_999, description: "Липкий трофей покерного стола. За стикеры открываются чемоданы в покере.", sources: ["Покер"] },
   { id: "sticker-hodl", name: "Стикер HODL", category: "item", rarity: "common", maxStack: 999, description: "Клеится на ноутбук и на мораль.", sources: ["Двор"] },
   { id: "bottle-cap", name: "Крышка от термоса", category: "item", rarity: "common", maxStack: 999, description: "Собери 1000 и… ничего не будет.", sources: ["Двор"] },

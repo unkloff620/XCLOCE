@@ -10,7 +10,7 @@ import { addGameWeekly, setGameBest } from "./minigame-extras.ts";
 import { duelScore } from "./duels.ts";
 import { addItem, addMoney, grantReward, itemQty, ledger, moscowDay, takeItem, takeMoney, type Ctx, type Granted } from "../core.ts";
 import { useItem } from "./shop.ts";
-import { ZONK_CONT_PENALTY, UPGRADE_RULES, POKER_RULES, POKER_FREE, POKER_RESET, POKER_CHIP, POKER_CASES, POKER_CASE_RUB, POKER_CASE_STASH, POKER_CASE_TATTOO, POKER_CASE_GOLD, POKER_CASE_XP, POKER_STICKER, pokerCheats, pokerHand, pokerHandDef, pokerLevel, pokerPay,
+import { ZONK_BAGS, ZONK_BAG_DONE, ZONK_BAG_TATTOO_CHANCE, ZONK_MATCHES, ZONK_CONT_PENALTY, UPGRADE_RULES, POKER_RULES, POKER_FREE, POKER_RESET, POKER_CHIP, POKER_CASES, POKER_CASE_RUB, POKER_CASE_STASH, POKER_CASE_TATTOO, POKER_CASE_GOLD, POKER_CASE_XP, POKER_STICKER, pokerCheats, pokerHand, pokerHandDef, pokerLevel, pokerPay,
   GAME_RULES, ITEM_VALUES, ZONK_BANK_MIN, ZONK_DICE, ZONK_FAIL_XP, ZONK_LEVELS, ZONK_ROUNDS, upgradeChanceOf, upgradeMode, upgradeTarget, upgradeValue,
   zonkCombos, zonkHasScore, zonkLevelDef, zonkScore, zonkXpLevel,
   type Card, type GameKind,
@@ -557,4 +557,25 @@ export async function pokerStand(ctx: Ctx) {
   const g = await activePoker(ctx.q, ctx.pid);
   if (!g) throw new GameError("no_game", "Раздача не начата");
   return settlePoker(ctx, g.id, g.state.cards, g.state.swapped, false, !!g.state.free);
+}
+
+/** a zonk bag (content/games.ts ZONK_BAGS): its matches for a ZONK_BAG_TATTOO_CHANCE of a piece of its set not got yet;
+ *  the set all got — ZONK_BAG_DONE papirosы and teeth */
+export async function zonkBagOpen(ctx: Ctx, id: string) {
+  const bag = ZONK_BAGS.find((b) => b.id === id);
+  if (!bag) throw new GameError("bad_request", "Нет такого сидора", 400);
+  if ((await itemQty(ctx.q, ctx.pid, ZONK_MATCHES)) < bag.price) throw new GameError("no_matches", `Нужно ${bag.price} спичек`);
+  await takeItem(ctx, ZONK_MATCHES, bag.price, `zonk_bag:${bag.id}`);
+  const set = TATTOO_SETS.find((s) => s.id === bag.set);
+  const all = set ? set.pieces.map((p) => p.id) : [];
+  const own = new Set((await ctx.q.query<{ item_id: string }>("SELECT item_id FROM inventory WHERE player_id=$1 AND qty > 0 AND item_id = ANY($2)", [ctx.pid, all])).map((x) => x.item_id));
+  const left = all.filter((x) => !own.has(x));
+  let tattoo: string | null = null;
+  let reward: Granted | null = null;
+  if (!left.length) reward = await grantReward(ctx, { currencies: { ...ZONK_BAG_DONE } }, `zonk_bag:${bag.id}`);
+  else if (ctx.rng() < ZONK_BAG_TATTOO_CHANCE) {
+    tattoo = left[Math.floor(ctx.rng() * left.length) % left.length];
+    reward = await grantReward(ctx, { items: [{ id: tattoo, qty: 1 }] }, `zonk_bag:${bag.id}`);
+  }
+  return { bag: bag.id, tattoo, reward, matches: await itemQty(ctx.q, ctx.pid, ZONK_MATCHES) };
 }

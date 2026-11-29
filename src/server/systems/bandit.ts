@@ -10,7 +10,7 @@
 import { GameError, type Queryable } from "../db.ts";
 import { grantReward, takeMoney, type Ctx } from "../core.ts";
 import { TATTOO_SETS } from "../../content/tattoos.ts";
-import { BANDIT_BET_MAX, BANDIT_BET_MIN, BANDIT_CHEST_PRICE, BANDIT_CHEST_DONE, BANDIT_GIFT_MAX, banditGifts, ROULETTE_PAY, ROULETTE_PULLS, ROULETTE_SHOT, banditLevel, banditSpin } from "../../content/bandit.ts";
+import { BANDIT_BET_MAX, BANDIT_BET_MIN, BANDIT_CHEST_PRICE, BANDIT_CHEST_DONE, BANDIT_CHEST_TATTOO_CHANCE, BANDIT_GIFT_MAX, banditGifts, ROULETTE_PAY, ROULETTE_PULLS, ROULETTE_SHOT, banditLevel, banditSpin } from "../../content/bandit.ts";
 
 interface Row { free: number; free_bet: number; carry: number; spins: number; won: string | number; xp: string | number; boxes: string | number; blue: string | number; bet: number; gifts: number; gifts_at: Date | string | null; roul_left: number; roul_round: number; roul_pulls: number; roul_bet: number; roul_pot?: number }
 
@@ -108,6 +108,8 @@ export async function banditChest(ctx: Ctx) {
     const reward = await grantReward(ctx, { currencies: { ...BANDIT_CHEST_DONE } }, "bandit:chest");
     return { tattoo: null, reward, ...(await banditView(ctx.q, ctx.pid)) };
   }
+  // a piece by chance only (the user 2026-11-29: 30%), the boxes are spent either way
+  if (ctx.rng() >= BANDIT_CHEST_TATTOO_CHANCE) return { tattoo: null, reward: null, ...(await banditView(ctx.q, ctx.pid)) };
   const id = left[Math.floor(ctx.rng() * left.length) % left.length];
   const reward = await grantReward(ctx, { items: [{ id, qty: 1 }] }, "bandit:chest");
   return { tattoo: id, reward, ...(await banditView(ctx.q, ctx.pid)) };

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { act, freshDb, newPlayer, qty, setMoney, wallet } from "./helpers.ts";
+import { act, always, freshDb, newPlayer, qty, setMoney, wallet } from "./helpers.ts";
 import { BANDIT_RTP, ROULETTE_PAY, banditLevel, banditPay, banditSpin, type BanditCell } from "../src/content/bandit.ts";
 
 const lcg = (seed: number) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
@@ -106,12 +106,15 @@ describe("«Бандитский фарт»", () => {
     await expect(act(db, p, "bandit_spin", { bet: 1 })).rejects.toMatchObject({ code: "no_money" });
   });
 
-  it("the chest: 500 matchboxes — a piece of the machine's own sets; all of them got — 500 papirosы and 500 teeth", async () => {
+  it("the chest: 500 matchboxes — 30% a piece of the machine's own sets, else nothing; all of them got — 500 papirosы and 500 teeth", async () => {
     const db = await freshDb();
     const p = await newPlayer(db);
     await expect(act(db, p, "bandit_chest")).rejects.toMatchObject({ code: "no_boxes" });
-    await db.query("INSERT INTO bandit_state (player_id, boxes) VALUES ($1, 1200)", [p]);
-    const r = await act(db, p, "bandit_chest");
+    await db.query("INSERT INTO bandit_state (player_id, boxes) VALUES ($1, 1700)", [p]);
+    // the 70%: the boxes go, nothing comes
+    const e = await act(db, p, "bandit_chest", {}, undefined, always(0.5));
+    expect(e.result).toMatchObject({ tattoo: null, reward: null, boxes: 1200 });
+    const r = await act(db, p, "bandit_chest", {}, undefined, always(0.1));
     expect(r.result.tattoo).toMatch(/^tat-bd-/);
     expect(r.result.boxes).toBe(700);
     expect(await qty(db, p, r.result.tattoo)).toBe(1);
@@ -147,5 +150,25 @@ describe("«Бандитский фарт»", () => {
     await db.query("UPDATE bandit_state SET roul_left=0, free=0 WHERE player_id=$1", [p]);
     const c = await act(db, p, "bandit_spin", { bet: 1 }, T + 7 * 24 * 3_600_000);
     expect(c.result).toMatchObject({ wasGift: true, gifts: 11 });
+  });
+});
+
+describe("the zonk's bags", () => {
+  it("1000 / 1500 matches — 30% a piece of the bag's set, else nothing; the set all got — 500 papirosы and 500 teeth", async () => {
+    const db = await freshDb();
+    const p = await newPlayer(db);
+    await expect(act(db, p, "zonk_bag", { bag: "kosti" })).rejects.toMatchObject({ code: "no_matches" });
+    await db.query("INSERT INTO inventory (player_id, item_id, qty) VALUES ($1, 'matches', 5000)", [p]);
+    const e = await act(db, p, "zonk_bag", { bag: "kosti" }, undefined, always(0.5));
+    expect(e.result).toMatchObject({ tattoo: null, reward: null, matches: 4000 });
+    const r = await act(db, p, "zonk_bag", { bag: "chifir" }, undefined, always(0.1));
+    expect(r.result.tattoo).toMatch(/^tat-zk-chifir-/);
+    expect(r.result.matches).toBe(2500);
+    const { TATTOO_SETS } = await import("../src/content/tattoos.ts");
+    for (const pc of TATTOO_SETS.find((x) => x.id === "zk-kosti")!.pieces)
+      await db.query("INSERT INTO inventory (player_id, item_id, qty) VALUES ($1,$2,1) ON CONFLICT (player_id, item_id) DO UPDATE SET qty=1", [p, pc.id]);
+    const pap = await wallet(db, p, "PAP");
+    await act(db, p, "zonk_bag", { bag: "kosti" }, undefined, always(0.9));
+    expect(await wallet(db, p, "PAP")).toBe(pap + 500);
   });
 });

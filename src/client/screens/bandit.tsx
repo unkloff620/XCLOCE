@@ -302,16 +302,23 @@ function ChestWindow({ v, onClose, onView }: { v: View; onClose: () => void; onV
   const [got, setGot] = useState<string | null>(null);
   const open = async () => {
     haptic.tap();
-    const r = await act<View & { tattoo: string | null }>("bandit_chest", {});
+    const r = await act<View & { tattoo: string | null; reward: unknown }>("bandit_chest", {});
     if (!r) return;
     sfx("casedrop");
-    setGot(r.tattoo ?? "done");
+    // a piece (30%), the sets all got ("done"), or nothing this time ("empty")
+    setGot(r.tattoo ?? (r.reward ? "done" : "empty"));
     onView(viewOf(r));
   };
   return (
     <Modal title="Сундук" onClose={onClose}>
       <div className="bd-chest-in">
-        {got === "done" ? (
+        {got === "empty" ? (
+          <div className="bd-chest-got">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/assets/bandit/ui/chest.webp${V}`} alt="" draggable={false} style={{ opacity: 0.55 }} />
+            <b>Пусто</b>
+          </div>
+        ) : got === "done" ? (
           <div className="bd-chest-got bd-chest-cur">
             {(Object.keys(BANDIT_CHEST_DONE) as (keyof typeof BANDIT_CHEST_DONE)[]).map((c) => (
               <b key={c} className="num"><Icon name={c} size={40} />+{fmt(BANDIT_CHEST_DONE[c])}</b>
