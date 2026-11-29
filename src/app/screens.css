@@ -5892,7 +5892,7 @@ html.eco .hs-page::after, html.eco .hs-page::before { animation: none; }
 .hs-title { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 6px 10px; border-radius: 12px; background: rgba(30, 18, 10, 0.8); border: 2px solid var(--line); color: #f6ead8; line-height: 1.2; }
 .hs-title > b { font-size: 20px; color: #ffd27a; }
 /* stands on the workbench, right above the cards (their row is ~22% of the width tall, the hint ~30px) */
-.hs-stage { position: absolute; z-index: 2; left: 8px; right: 8px; bottom: calc(var(--bottom) + 22cqw + 52px); display: flex; align-items: flex-end; gap: 2%; }
+.hs-stage { position: absolute; z-index: 2; left: 8px; right: 8px; bottom: calc(var(--bottom) + 56cqw + 52px) /* on the workbench (the new background, the user 2026-11-29) */; display: flex; align-items: flex-end; gap: 2%; }
 .hs-main { flex: 0 0 58%; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .hs-main > .hs-chest { width: 100%; }
 .hs-status { padding: 5px 12px; border-radius: 12px; background: rgba(20, 12, 6, 0.88); color: #ffd678; font-size: 13px; font-weight: 700; text-align: center; }

@@ -1,6 +1,6 @@
 /*
  * What a weapon really hits for, as the server counts it (systems/combat.ts):
- * (base damage + this weapon's talent damage) × (1 + room/equipment/trophy bonus); crit = × (1.5 + the weapon's «Сила крита» talents), ×2 at most.
+ * (base damage + this weapon's talent damage + the sets + «Заначка» when on) × (1 + room/equipment/trophy bonus); crit = × (1.5 + the weapon's «Сила крита» talents), ×2 at most.
  * Every place that shows a weapon's damage uses this, so the number is the same everywhere.
  */
 import type { GameState } from "./api.ts";
@@ -16,6 +16,9 @@ export function weaponStats(state: GameState | null | undefined, weaponId: strin
   const t = weaponTalentBonus(state?.weaponTalents ?? {}, weaponId);
   const bonus = home.damage;
   // the room's fist bonus and the complete boss sets' bonus (Командате's set: the keyboard +30)
-  const flat = t.flat + (weaponId === "fist" ? (home as { fistDamage?: number }).fistDamage ?? 0 : 0) + (state?.setBonus?.[weaponId] ?? 0);
+  // «Заначка» switched on: the level-3 craft things in the stash add to their weapons (as the server's craftBoostFlat)
+  const sb = state?.player.stashBoost;
+  const stash = sb && Date.now() < sb.until ? sb.dmg[weaponId] ?? 0 : 0;
+  const flat = t.flat + (weaponId === "fist" ? (home as { fistDamage?: number }).fistDamage ?? 0 : 0) + (state?.setBonus?.[weaponId] ?? 0) + stash;
   return { base, damage: Math.round((base + flat) * (1 + bonus)), bonus, flat, crit: Math.min(CRIT_MULT_MAX, BASE_CRIT_MULT + t.critDamage), critChance: critChanceOf(home.critChance, t.critChance) };
 }
