@@ -30,8 +30,11 @@ export function ResultWindow() {
   const [got, setGot] = useState<Granted | null>(null);
   const claimed = useRef<number | null>(null);
 
+  // a fight whose window could not load is not tried again and again (the user 2026-11-29: an endless vibration — each
+  // try buzzed «ok» and asked the server once more)
+  const failed = useRef(new Set<number>());
   useEffect(() => {
-    if (!active && next) setActive(next);
+    if (!active && next && !failed.current.has(next.fightId)) setActive(next);
   }, [next, active]);
 
   useEffect(() => {
@@ -39,10 +42,14 @@ export function ResultWindow() {
     setGot(null);
     if (!active) return;
     let alive = true;
-    api.get<{ fight: FightView }>(`/api/live?fight=${active.fightId}&since=0`).then((r) => alive && setView(r.fight)).catch(() => alive && setActive(null));
-    if (active.status === "won") haptic.ok();
-    // a boss that got away (time out or a flight): the loss sound
-    else { haptic.err(); sfx("fail"); }
+    api.get<{ fight: FightView }>(`/api/live?fight=${active.fightId}&since=0`).then((r) => {
+      if (!alive) return;
+      setView(r.fight);
+      // the window is up: its sound and buzz once
+      if (active.status === "won") haptic.ok();
+      // a boss that got away (time out or a flight): the loss sound
+      else { haptic.err(); sfx("fail"); }
+    }).catch(() => { failed.current.add(active.fightId); if (alive) setActive(null); });
     return () => {
       alive = false;
     };

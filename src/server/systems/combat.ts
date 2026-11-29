@@ -385,7 +385,7 @@ export async function attack(ctx: Ctx, weaponId: string, idem?: string, want = 1
         [bossId, ctx.pid, damage, count],
       );
       await ctx.q.query(
-        "UPDATE player_stats SET total_damage = total_damage + $2, weapons = jsonb_set(weapons, ARRAY[$3::text], to_jsonb(COALESCE((weapons->>$3)::int, 0) + $4)) WHERE player_id=$1",
+        "UPDATE player_stats SET total_damage = total_damage + $2, weapons = jsonb_set(weapons, ARRAY[$3::text], to_jsonb(COALESCE((weapons->>$3)::bigint, 0) + $4)) WHERE player_id=$1",
         [ctx.pid, damage, wid, count],
       );
       await gain(ctx, "damage", damage);
@@ -657,7 +657,7 @@ export async function fightView(q: Queryable, pid: number, fightId: number, sinc
   // a solo fight shows only my own hits: the others' damage does not touch it
   const hits = await hitsInWindow(q, scope, Math.max(f.start_seq, sinceSeq), upTo, 20, f.solo ? pid : null);
   const top = await q.query<{ player_id: number; display_name: string; dmg: number; hits: number }>(
-    `SELECT h.player_id, p.display_name, SUM(h.damage)::int AS dmg, COUNT(*)::int AS hits FROM boss_hits h JOIN players p ON p.id=h.player_id
+    `SELECT h.player_id, p.display_name, SUM(h.damage)::bigint AS dmg, COUNT(*)::int AS hits FROM boss_hits h JOIN players p ON p.id=h.player_id
      WHERE ($1::text IS NULL OR h.boss_id=$1) AND h.seq > $2 AND ($3::bigint IS NULL OR h.seq <= $3) AND ($4::int IS NULL OR h.player_id = $4) AND h.weapon <> 'needle' GROUP BY h.player_id, p.display_name ORDER BY dmg DESC LIMIT 10`,
     [scope, f.start_seq, upTo, f.solo ? pid : null],
   );
