@@ -27,7 +27,7 @@ import { BadgesPanel, type AchRow } from "../badges.tsx";
 import { peekAchFocus } from "../ach-focus.ts";
 import { CasesPanel, type CaseRow } from "../cases.tsx";
 import { TalentPanel } from "./talents.tsx";
-import { EYE_COLORS, SKIN_TONES, type Look } from "../../content/home.ts";
+import { EYE_COLORS, type Look } from "../../content/home.ts";
 import { clock, full, money } from "../format.ts";
 
 /** the names in the «Сводка» balances (the user 2026-11-21) */
@@ -823,7 +823,7 @@ function SettingsPanel() {
     <div className="panel col" style={{ gap: 8 }}>
       <div className="small muted">НАСТРОЙКИ</div>
       <VolumeSliders />
-      <button className="btn gold block wide" onClick={() => setLooks(true)}>Внешность: кожа и глаза</button>
+      <button className="btn gold block wide" onClick={() => setLooks(true)}>Внешность: глаза</button>
       {looks && <LooksWindow onClose={() => setLooks(false)} />}
       <NotifySwitch />
       <button className="btn gold block wide" onClick={() => setNews(true)}>Что нового в игре</button>
@@ -847,12 +847,6 @@ function LooksWindow({ onClose }: { onClose: () => void }) {
       <div className="col" style={{ gap: 12, alignItems: "center" }}>
         <HeroRig size={220} still look={look} worn={state.look.equipped} />
         <div className="col" style={{ gap: 6, width: "100%" }}>
-          <span className="tiny muted">Кожа</span>
-          <div className="sty-opts">
-            {SKIN_TONES.map((t, i) => (
-              <button key={t.base} className={`swatch ${look.skin === i ? "on" : ""}`} style={{ background: t.base }} onClick={() => setLook({ ...look, skin: i })} aria-label={`тон кожи ${i + 1}`} />
-            ))}
-          </div>
           <span className="tiny muted">Цвет глаз</span>
           <div className="sty-opts">
             {EYE_COLORS.map((c, i) => (

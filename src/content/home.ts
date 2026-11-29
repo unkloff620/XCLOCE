@@ -237,7 +237,8 @@ export function normalizeLook(v: unknown): Look {
     hair: typeof o.hair === "string" && HAIR_STYLES.some((h) => h.id === o.hair) ? o.hair : DEFAULT_LOOK.hair,
     hairColor: idx(o.hairColor, HAIR_COLORS.length, DEFAULT_LOOK.hairColor),
     eyes: idx(o.eyes, EYE_COLORS.length, DEFAULT_LOOK.eyes),
-    skin: idx(o.skin, SKIN_TONES.length, DEFAULT_LOOK.skin),
+    // one skin for everyone (the user 2026-11-29): the tone choice is gone, the hair and the eyes stay
+    skin: DEFAULT_LOOK.skin,
     tattoos: Array.isArray(o.tattoos) ? oneTattooPerZone([...new Set(o.tattoos.filter((t): t is string => typeof t === "string" && TATTOO_IDS.includes(t)))]) : [],
   };
 }
