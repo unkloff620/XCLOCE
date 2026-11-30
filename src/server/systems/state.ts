@@ -85,7 +85,7 @@ export async function gameState(ctx: Ctx) {
       boost: await myBoost(ctx.q, ctx.pid, ctx.now),
       // «Заначка»: the level-3 craft things' timed boost (the panel's «Усиление»)
       stashBoost: await stashBoostView(ctx.q, ctx.pid, ctx.now),
-      acid: await acidView(ctx.q, ctx.pid),
+      acid: await acidView(ctx.q, ctx.pid, ctx.now),
       // the talent counter: boss damage of all time
       talentDamage: await talentDamageOf(ctx.q, ctx.pid),
     },

@@ -250,27 +250,29 @@ export async function stashBoostOn(ctx: Ctx) {
 /*
  * «Кислота» (вещь 4 ур., the user 2026-11-30): lying in the stash, it is switched on in a fight («Усиление»): the next ONE
  * hit (any weapon, a pack of any size at once is one hit) deals ×CRAFT_ACID.mult; switching it on starts the reload
- * (CRAFT_ACID.reloadHours). Counters: "craftAcid:armed" (1 — waits for the hit), "craftAcid:ready" (ms, usable again).
+ * (CRAFT_ACID.reloadHours); not used within CRAFT_ACID.armedMin it is gone (the user 2026-11-30). Counters:
+ * "craftAcid:armed" (ms — it waits for the hit till then), "craftAcid:ready" (ms, usable again).
  */
 const ACID_ARMED = "craftAcid:armed";
 const ACID_READY = "craftAcid:ready";
-export interface AcidView { have: boolean; armed: boolean; readyAt: number; mult: number; hours: number }
-export async function acidView(q: Queryable, pid: number): Promise<AcidView> {
+export interface AcidView { have: boolean; armed: boolean; armedUntil: number; readyAt: number; mult: number; hours: number }
+export async function acidView(q: Queryable, pid: number, now = Date.now()): Promise<AcidView> {
   const have = (await craftBoxes(q, pid)).some((id) => id ? !!craftById(id)?.acid : false);
   const c = await countersOf(q, pid);
-  return { have, armed: (c[ACID_ARMED] ?? 0) > 0, readyAt: c[ACID_READY] ?? 0, mult: CRAFT_ACID.mult, hours: CRAFT_ACID.reloadHours };
+  const until = c[ACID_ARMED] ?? 0;
+  return { have, armed: until > now, armedUntil: until > now ? until : 0, readyAt: c[ACID_READY] ?? 0, mult: CRAFT_ACID.mult, hours: CRAFT_ACID.reloadHours };
 }
 export async function acidOn(ctx: Ctx) {
-  const v = await acidView(ctx.q, ctx.pid);
+  const v = await acidView(ctx.q, ctx.pid, ctx.now);
   if (!v.have) throw new GameError("not_in_stash", "Положи в занык «Кислоту»");
   if (v.armed) throw new GameError("acid_armed", "Кислота уже ждёт удара");
   if (ctx.now < v.readyAt) throw new GameError("acid_reload", "Кислота ещё перезаряжается");
-  await setTo(ctx.q, ctx.pid, ACID_ARMED, 1);
+  await setTo(ctx.q, ctx.pid, ACID_ARMED, ctx.now + CRAFT_ACID.armedMin * 60_000);
   await setTo(ctx.q, ctx.pid, ACID_READY, ctx.now + CRAFT_ACID.reloadHours * HOUR);
-  return { acid: await acidView(ctx.q, ctx.pid) };
+  return { acid: await acidView(ctx.q, ctx.pid, ctx.now) };
 }
-/** the hit takes the armed acid: its multiplier (1 — none) */
-export async function acidTake(q: Queryable, pid: number): Promise<number> {
-  const r = await q.query("UPDATE player_counters SET n = 0 WHERE player_id=$1 AND key=$2 AND n > 0 RETURNING n", [pid, ACID_ARMED]);
+/** the hit takes the armed acid (still within its hour): its multiplier (1 — none) */
+export async function acidTake(q: Queryable, pid: number, now: number): Promise<number> {
+  const r = await q.query("UPDATE player_counters SET n = 0 WHERE player_id=$1 AND key=$2 AND n > $3 RETURNING n", [pid, ACID_ARMED, now]);
   return r.length ? CRAFT_ACID.mult : 1;
 }

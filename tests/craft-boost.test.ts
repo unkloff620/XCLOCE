@@ -37,12 +37,17 @@ describe("«Кислота»: вещь 4 ур. (the user 2026-11-30)", () => {
     await act(db, p, "fight_start", { boss: "datsik" }, T);
     const plain = await act(db, p, "attack", { weapon: "keyboard", count: 10 }, T, () => 0.99);
     const r = await act(db, p, "acid_on", {}, T);
-    expect(r.result.acid).toMatchObject({ armed: true, readyAt: T + 72 * H });
+    expect(r.result.acid).toMatchObject({ armed: true, armedUntil: T + H, readyAt: T + 72 * H });
     await expect(act(db, p, "acid_on", {}, T)).rejects.toMatchObject({ code: "acid_armed" });
     const hot = await act(db, p, "attack", { weapon: "keyboard", count: 10 }, T, () => 0.99);
     expect(hot.result.damage).toBe(plain.result.damage * 2);
     const after = await act(db, p, "attack", { weapon: "keyboard" }, T, () => 0.99);
     expect(after.result.damage).toBe(plain.result.damage / 10);
     await expect(act(db, p, "acid_on", {}, T + 71 * H)).rejects.toMatchObject({ code: "acid_reload" });
+    // switched on and not used within the hour: gone, the reload goes on
+    await act(db, p, "acid_on", {}, T + 72 * H);
+    await act(db, p, "fight_start", { boss: "datsik" }, T + 72 * H + 61 * 60_000).catch(() => null);
+    const late = await act(db, p, "attack", { weapon: "keyboard" }, T + 72 * H + 61 * 60_000, () => 0.99);
+    expect(late.result.damage).toBe(plain.result.damage / 10);
   });
 });

@@ -36,7 +36,7 @@ export interface GameState {
     boost?: { weapon: string | null; until: number | null; on: boolean; pct: number } | null;
     /** «Заначка»: the level-3 craft things' timed boost — damage per weapon, on till `until`, again from `readyAt` */
     stashBoost?: { dmg: Record<string, number>; until: number; readyAt: number; on: boolean; hours: number };
-    acid?: { have: boolean; armed: boolean; readyAt: number; mult: number; hours: number };
+    acid?: { have: boolean; armed: boolean; armedUntil: number; readyAt: number; mult: number; hours: number };
   };
   weaponTalents: WeaponTalents;
   wallet: Record<Currency, number>;

@@ -312,7 +312,7 @@ export async function strike(ctx: Ctx, w: NonNullable<ReturnType<typeof weaponBy
   const chance = critChanceOf(bonus.critChance, wt.critChance);
   const crit = chance > 0 && ctx.rng() < chance;
   // «Кислота» armed in the fight: this one hit (the whole pack) ×2
-  const acid = await acidTake(ctx.q, ctx.pid);
+  const acid = await acidTake(ctx.q, ctx.pid, ctx.now);
   const damage = (crit ? critOne : one) * count * acid;
   const crits = crit ? count : 0;
   if (w.weapon.kind === "consumable") left = await takeItem(ctx, w.id, count, reason);

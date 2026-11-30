@@ -207,17 +207,19 @@ export function WeaponPanel({ tray, onClose }: { tray: Tray[]; onClose: () => vo
                 );
               })()}
               {/* «Кислота» (вещь 4 ур.): the next one hit ×2, then 72 hours of reload */}
-              {acid?.have && (() => {
-                const ready = !acid.armed && tick >= acid.readyAt;
+              {/* shown always (the user 2026-11-30): without it in the stash the button is off */}
+              {acid && (() => {
+                const armed = tick < acid.armedUntil;
+                const ready = acid.have && !armed && tick >= acid.readyAt;
                 return (
-                  <div className={`wboost ${acid.armed ? "on" : ""}`}>
+                  <div className={`wboost ${armed ? "on" : ""} ${acid.have ? "" : "off"}`}>
                     <ItemArt id={ACID_ID} size={48} />
                     <span className="wboost-t">
                       <b>Кислота</b>
                       <small className="wboost-dmg">Один удар ×{acid.mult}</small>
                     </span>
-                    <button type="button" className={`btn sm num ${ready ? "gold" : ""}`} disabled={!ready} onClick={() => act("acid_on", {}, "Кислота: следующий удар ×2")}>
-                      {acid.armed ? "Ждёт" : ready ? `×${acid.mult}` : clock(acid.readyAt - tick)}
+                    <button type="button" className={`btn sm num ${ready || armed ? "gold" : ""}`} disabled={!ready} onClick={() => act("acid_on", {}, "Кислота: следующий удар ×2")}>
+                      {!acid.have ? "Нет" : armed ? clock(acid.armedUntil - tick) : ready ? `×${acid.mult}` : clock(acid.readyAt - tick)}
                     </button>
                   </div>
                 );
@@ -268,7 +270,7 @@ export function BoostIcons() {
   const st = state?.player.stashBoost;
   const stashOn = !!st && now < st.until && Object.keys(st.dmg).length > 0;
   // «Кислота» armed: its flask with ×2 until the hit takes it
-  const acidOn = !!state?.player.acid?.armed;
+  const acidOn = !!state?.player.acid && now < state.player.acid.armedUntil;
   const on = shod || stashOn || acidOn;
   useLayoutEffect(() => {
     if (!on) return;
