@@ -2071,7 +2071,7 @@ function sourceName(reason: unknown) {
   if (!b || /^\d+$/.test(b)) return name;
   return `${name} · ${SOURCE_SUB[b] ?? b}`;
 }
-const FARM_NAMES: [string, string][] = [["RUB", "Рубли"], ["PAP", "Папиросы"], ["TOOTH", "Зубы"], ["TOKEN", "Жетоны"], ["GOLD", "Слитки"], ["weapons", "Оружие"], ["parts", "Детали"]];
+const FARM_NAMES: [string, string][] = [["xp", "Авторитет"], ["RUB", "Рубли"], ["PAP", "Папиросы"], ["TOOTH", "Зубы"], ["TOKEN", "Жетоны"], ["GOLD", "Слитки"], ["weapons", "Оружие"], ["parts", "Детали"]];
 type FarmRow = Row & { id: number; got: number; times: number; perHour: number; flag: boolean; banned: boolean };
 function Farm() {
   const [key, setKey] = useState("RUB");
@@ -2115,7 +2115,7 @@ function FarmPlayer({ id, hours, onClose }: { id: number; hours: number; onClose
     <Box title={<>Что получил <a href={`#player/${id}`}>{data?.name ?? `игрок #${id}`}</a> и откуда</>} right={<button className="adm-btn" onClick={onClose}>Закрыть</button>}>
       <Err e={err} />
       <Table rows={data?.rows ?? []} empty={data ? "Ничего" : "Загрузка…"} cols={[
-        ["Что", (r) => (r.kind === "item" ? <span className="row" style={{ gap: 6 }}><ItemArt id={String(r.key)} size={22} />{itemById(String(r.key))?.name ?? String(r.key)}</span> : String(r.key))],
+        ["Что", (r) => (r.kind === "item" ? <span className="row" style={{ gap: 6 }}><ItemArt id={String(r.key)} size={22} />{itemById(String(r.key))?.name ?? String(r.key)}</span> : r.kind === "xp" ? "Авторитет" : String(r.key))],
         ["Откуда", (r) => <span title={String(r.reason)}>{sourceName(r.reason)}</span>],
         ["Сколько", (r) => fmt(r.got), "r"],
         ["Раз", (r) => fmt(r.times), "r"],

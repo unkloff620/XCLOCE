@@ -23,3 +23,21 @@ describe("admin «Слежка»", () => {
     expect(one.rows[0]).toMatchObject({ key: "RUB", reason: "bandit:win", got: 9000 });
   });
 });
+
+describe("«Слежка»: authority by its source", () => {
+  it("every authority granted is written with its reason; the farm top and the player's sources show it", async () => {
+    const { freshDb, newPlayer } = await import("./helpers.ts");
+    const { grantReward } = await import("../src/server/core.ts");
+    const { loadConfig } = await import("../src/server/config.ts");
+    const admin = await import("../src/server/admin.ts");
+    const db = await freshDb();
+    const p = await newPlayer(db);
+    const ctx = { q: db, pid: p, now: Date.now(), cfg: await loadConfig(db), rng: Math.random } as never;
+    await grantReward(ctx, { xp: 500 }, "location:yard");
+    await grantReward(ctx, { xp: 120 }, "zonk_bag:kosti");
+    const top = await admin.farmTop(db, "xp", 24);
+    expect(JSON.stringify(top)).toContain("620");
+    const me = await admin.farmPlayer(db, p, 24);
+    expect(me.rows.filter((r) => r.kind === "xp").map((r) => r.got).sort((a, b) => a - b)).toEqual([120, 500]);
+  });
+});

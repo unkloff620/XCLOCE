@@ -747,11 +747,12 @@ export async function watchActivity(db: Db) {
 }
 
 /** the resources of the farm top: the currencies, then the weapons and the craft parts all together */
-export const FARM_KEYS = ["RUB", "PAP", "TOOTH", "TOKEN", "GOLD", "weapons", "parts"] as const;
+export const FARM_KEYS = ["xp", "RUB", "PAP", "TOOTH", "TOKEN", "GOLD", "weapons", "parts"] as const;
 export async function farmTop(db: Db, key: (typeof FARM_KEYS)[number], hours = 24) {
   const h = Math.min(168, Math.max(1, Math.round(hours)));
   const filter = key === "weapons" ? `l.kind='item' AND l.key IN ('keyboard','gpu','rug-pull-gun')`
     : key === "parts" ? `l.kind='item' AND l.key LIKE 'part-%'`
+    : key === "xp" ? `l.kind='xp'`
     : `l.kind='currency' AND l.key = '${key}'`;
   const rows = await db.query<{ id: number; display_name: string; username: string | null; photo_url: string | null; banned: boolean; got: string; times: number; first_at: Date; last_at: Date }>(
     `SELECT p.id, p.display_name, p.username, p.photo_url, p.banned_at IS NOT NULL AS banned, SUM(l.delta) AS got, COUNT(*)::int AS times,
@@ -780,7 +781,7 @@ export async function farmPlayer(db: Db, pid: number, hours = 24) {
   const h = Math.min(168, Math.max(1, Math.round(hours)));
   const rows = await db.query<{ kind: string; key: string; reason: string; got: string; times: number }>(
     `SELECT kind, key, regexp_replace(reason, '^([^:]+(:[^:]+)?).*$', '\\1') AS reason, SUM(delta) AS got, COUNT(*)::int AS times FROM ledger
-     WHERE player_id=$1 AND delta > 0 AND kind IN ('currency','item') AND created_at > now() - make_interval(hours => $2)
+     WHERE player_id=$1 AND delta > 0 AND kind IN ('currency','item','xp') AND created_at > now() - make_interval(hours => $2)
      GROUP BY 1, 2, 3 ORDER BY 1, 2, 4 DESC`, [pid, h]);
   const [p] = await db.query<{ display_name: string }>("SELECT display_name FROM players WHERE id=$1", [pid]);
   return { name: p?.display_name, rows: rows.map((r) => ({ kind: r.kind, key: r.key, reason: r.reason, got: Number(r.got), times: Number(r.times) })), hours: h };

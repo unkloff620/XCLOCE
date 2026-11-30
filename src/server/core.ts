@@ -240,6 +240,8 @@ export async function grantReward(ctx: Ctx, r: Reward, reason: string): Promise<
     const [p] = await ctx.q.query<{ xp: number }>("UPDATE players SET xp = xp + $2 WHERE id=$1 RETURNING xp", [ctx.pid, r.xp]);
     out.xp = r.xp;
     await gain(ctx, "xp", r.xp);
+    // where the authority came from (the admin's «Слежка», the user 2026-11-30)
+    if (r.xp > 0) await ctx.q.query("INSERT INTO ledger (player_id, kind, key, delta, reason, created_at) VALUES ($1,'xp','xp',$2,$3,$4)", [ctx.pid, r.xp, reason.slice(0, 60), new Date(ctx.now)]);
     const before = levelFromXp(p.xp - r.xp, ctx.cfg.levels).level;
     const after = levelFromXp(p.xp, ctx.cfg.levels).level;
     if (after > before) out.levelUp = { from: before, to: after };
