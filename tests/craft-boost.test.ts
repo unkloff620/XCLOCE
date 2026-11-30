@@ -24,3 +24,25 @@ describe("«Заначка»: the level-3 craft things' timed boost (the user 20
     await act(db, p, "stash_boost_on", {}, T + 20 * H);
   });
 });
+
+describe("«Кислота»: вещь 4 ур. (the user 2026-11-30)", () => {
+  it("in the stash, switched on in a fight: the next one hit (a whole pack) ×2, then 72 hours of reload", async () => {
+    const { give } = await import("./helpers.ts");
+    const db = await freshDb();
+    const p = await newPlayer(db);
+    const T = Date.UTC(2026, 11, 2, 10);
+    await expect(act(db, p, "acid_on", {}, T)).rejects.toMatchObject({ code: "not_in_stash" });
+    await db.query("INSERT INTO player_craft_box (player_id, slot, item_id) VALUES ($1, 0, 'craft4-acid')", [p]);
+    await give(db, p, "keyboard", 30);
+    await act(db, p, "fight_start", { boss: "datsik" }, T);
+    const plain = await act(db, p, "attack", { weapon: "keyboard", count: 10 }, T, () => 0.99);
+    const r = await act(db, p, "acid_on", {}, T);
+    expect(r.result.acid).toMatchObject({ armed: true, readyAt: T + 72 * H });
+    await expect(act(db, p, "acid_on", {}, T)).rejects.toMatchObject({ code: "acid_armed" });
+    const hot = await act(db, p, "attack", { weapon: "keyboard", count: 10 }, T, () => 0.99);
+    expect(hot.result.damage).toBe(plain.result.damage * 2);
+    const after = await act(db, p, "attack", { weapon: "keyboard" }, T, () => 0.99);
+    expect(after.result.damage).toBe(plain.result.damage / 10);
+    await expect(act(db, p, "acid_on", {}, T + 71 * H)).rejects.toMatchObject({ code: "acid_reload" });
+  });
+});

@@ -21,7 +21,7 @@ import { CRIT_MULT_MAX, critChanceOf, reloadMin, talentExtras, weaponTalentBonus
 import { playerBonus, weaponTalents } from "./home.ts";
 import { setBonuses } from "./collection.ts";
 import { heistDrop } from "./heist.ts";
-import { craftBonus, craftBoostFlat } from "./craft.ts";
+import { acidTake, craftBonus, craftBoostFlat } from "./craft.ts";
 import { CRAFT_WEAPONS } from "../../content/craft.ts";
 import { fightMode, type FightMode } from "../../content/medals.ts";
 import { tattooSetsOfBoss } from "../../content/tattoos.ts";
@@ -311,10 +311,12 @@ export async function strike(ctx: Ctx, w: NonNullable<ReturnType<typeof weaponBy
   // ×1000 at once is one blow — a crit makes all of it ×2, else none of it
   const chance = critChanceOf(bonus.critChance, wt.critChance);
   const crit = chance > 0 && ctx.rng() < chance;
-  const damage = (crit ? critOne : one) * count;
+  // «Кислота» armed in the fight: this one hit (the whole pack) ×2
+  const acid = await acidTake(ctx.q, ctx.pid);
+  const damage = (crit ? critOne : one) * count * acid;
   const crits = crit ? count : 0;
   if (w.weapon.kind === "consumable") left = await takeItem(ctx, w.id, count, reason);
-  return { damage, crit, crits, count, left, readyAt, phraseIdx, phrases };
+  return { damage, crit, crits, count, left, readyAt, phraseIdx, phrases, acid: acid > 1 };
 }
 
 /** one hit of a weapon without a crit: its base, the talents, the room and the sets, the home's +damage, «Сходняк» */

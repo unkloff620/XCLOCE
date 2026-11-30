@@ -20,7 +20,7 @@ import { full } from "../format.ts";
 import { itemById } from "../../content/items.ts";
 import { BicepsArt } from "./profile.tsx";
 import { StashWishWindow } from "./stash-swap.tsx";
-import { CRAFT_ALL, CRAFT_BOOST, CRAFT_BLOCK_BONUS, CRAFT_BOXES, CRAFT_BOX_PRICES, CRAFT_BOX_TALENTS, CRAFT_LEVEL_NAME, craftBonusOf, craftById, craftBoxesOpen, type CraftBonus, type CraftDef } from "../../content/craft.ts";
+import { CRAFT_ACID, CRAFT_ALL, CRAFT_BOOST, CRAFT_BLOCK_BONUS, CRAFT_BOXES, CRAFT_BOX_PRICES, CRAFT_BOX_TALENTS, CRAFT_LEVEL_NAME, craftBonusOf, craftById, craftBoxesOpen, type CraftBonus, type CraftDef } from "../../content/craft.ts";
 import { talentsForDamage } from "../../content/talents.ts";
 
 type Filter = "all" | "mine" | 0 | 1 | 2 | 3 | 4;
@@ -222,7 +222,7 @@ export function CraftScreen() {
         </div>
         {/* the filters: all, mine, then by level (4 — soon); fixed with the stash (the user 2026-11-29) */}
         <div className="cf-tabs">
-          {(["all", "mine", ...levels, 4] as Filter[]).map((f) => (
+          {(["all", "mine", ...levels] as Filter[]).map((f) => (
             <button key={String(f)} type="button" className={`cf-tab ${filter === f ? "on" : ""}`} onClick={() => setFilter(f)}>
               {f === "all" ? "Все" : f === "mine" ? "Мои" : f === 0 ? "Детали" : `${f} ур.`}
             </button>
@@ -232,7 +232,6 @@ export function CraftScreen() {
 
 
       <div className="cf-grid">
-        {filter === 4 && <div className="cf-soon display">Скоро</div>}
         {list.map((c) => {
           const have = qty.get(c.id) ?? 0;
           const boxed = inBox.get(c.id) ?? 0;
@@ -251,6 +250,10 @@ export function CraftScreen() {
               {c.boost && (
                 // the timed boost: switched on in a fight («Усиление»)
                 <span className="cf-bonus cf-boost"><span><ItemArt id={c.boost.weapon} size={16} /><span className="grow">+{c.boost.damage} урона: {itemById(c.boost.weapon)?.name}</span><span className="cf-timed" title={`Временное: ${CRAFT_BOOST.hours} ч, включается в бою`}><Icon name="clock" size={15} /></span></span></span>
+              )}
+              {c.acid && (
+                // «Кислота»: switched on in a fight, the next one hit ×2, then a reload
+                <span className="cf-bonus cf-boost"><span><ItemArt id="fist" size={16} /><span className="grow">Один удар ×{CRAFT_ACID.mult}</span><span className="cf-timed" title={`Включается в бою, перезарядка ${CRAFT_ACID.reloadHours} ч`}><Icon name="clock" size={15} /></span></span></span>
               )}
               <span className="tiny cf-sub">Крутизна +{c.power}</span>
             </div>

@@ -81,6 +81,7 @@ export function WeaponPanel({ tray, onClose }: { tray: Tray[]; onClose: () => vo
   const start = useRef<{ x: number; y: number } | null>(null);
   const boost = state?.player.boost;
   const stash = state?.player.stashBoost;
+  const acid = state?.player.acid;
   const tick = useNow();
 
   const put = (i: number, s: FightSlot) => {
@@ -205,6 +206,22 @@ export function WeaponPanel({ tray, onClose }: { tray: Tray[]; onClose: () => vo
                   </div>
                 );
               })()}
+              {/* «Кислота» (вещь 4 ур.): the next one hit ×2, then 72 hours of reload */}
+              {acid?.have && (() => {
+                const ready = !acid.armed && tick >= acid.readyAt;
+                return (
+                  <div className={`wboost ${acid.armed ? "on" : ""}`}>
+                    <ItemArt id={ACID_ID} size={48} />
+                    <span className="wboost-t">
+                      <b>Кислота</b>
+                      <small className="wboost-dmg">Один удар ×{acid.mult}</small>
+                    </span>
+                    <button type="button" className={`btn sm num ${ready ? "gold" : ""}`} disabled={!ready} onClick={() => act("acid_on", {}, "Кислота: следующий удар ×2")}>
+                      {acid.armed ? "Ждёт" : ready ? `×${acid.mult}` : clock(acid.readyAt - tick)}
+                    </button>
+                  </div>
+                );
+              })()}
               {boost && (boost.weapon === null ? (
                 <p className="wpanel-hint">Клан взял 1 место «Сходняка»! Выбери оружие для усиления на странице Сходняка в клане.</p>
               ) : (
@@ -238,6 +255,7 @@ export function WeaponPanel({ tray, onClose }: { tray: Tray[]; onClose: () => vo
  * permanent ones later) */
 /** «Заначка»'s picture (the craft stash's chest) */
 const STASH_PIC = "/assets/ui/stash-tin.webp";
+const ACID_ID = "craft4-acid";
 
 export function BoostIcons() {
   const { state } = useGame();
@@ -249,7 +267,9 @@ export function BoostIcons() {
   // «Заначка» switched on: its icon darkens clockwise as its hours go, and goes when they are over
   const st = state?.player.stashBoost;
   const stashOn = !!st && now < st.until && Object.keys(st.dmg).length > 0;
-  const on = shod || stashOn;
+  // «Кислота» armed: its flask with ×2 until the hit takes it
+  const acidOn = !!state?.player.acid?.armed;
+  const on = shod || stashOn || acidOn;
   useLayoutEffect(() => {
     if (!on) return;
     const t = document.querySelector(".arena-time")?.getBoundingClientRect().bottom;
@@ -262,6 +282,12 @@ export function BoostIcons() {
         <span className="fboost" title={`${itemById(b.weapon)?.name}: +${b.pct}% урона (Сходняк), ещё ${clock(Math.max(0, (b.until ?? 0) - Date.now()))}`}>
           <ItemArt id={b.weapon} size={28} />
           <b className="num">+{b.pct}%</b>
+        </span>
+      )}
+      {acidOn && (
+        <span className="fboost" title="Кислота: следующий удар ×2">
+          <ItemArt id={ACID_ID} size={28} />
+          <b className="num">×{state?.player.acid?.mult ?? 2}</b>
         </span>
       )}
       {stashOn && st && (() => {

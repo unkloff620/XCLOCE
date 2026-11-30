@@ -5,7 +5,7 @@ const FIGHT_BOSSES = [...BOSSES, ...EVENT_FIGHTS];
 import { STASH_SETS_ORDERED } from "./stashes.ts";
 import { LOCATIONS } from "./locations.ts";
 import { POKER_HANDS } from "./games.ts";
-import { CRAFT_ITEMS, CRAFT_ITEMS_2, CRAFT_ITEMS_3, CRAFT_PARTS } from "./craft.ts";
+import { CRAFT_ITEMS, CRAFT_ITEMS_2, CRAFT_ITEMS_3, CRAFT_ITEMS_4, CRAFT_PARTS } from "./craft.ts";
 import { MASTERS } from "./masters.ts";
 import { HEIST_BOXES, HEIST_SET_BOSS } from "./heist.ts";
 import { TATTOO_SETS } from "./tattoos.ts";
@@ -150,7 +150,7 @@ const RUNS_POINTS = [1, 3, 6, 12, 20, 35];
 /** «Крафт»: a part of each kind found */
 const PART_POINTS = { common: 1, rare: 2, epic: 4 } as Record<string, number>;
 /** «Крафт»: every thing made, by its level */
-const CRAFT_POINTS = { 1: 5, 2: 10, 3: 20 } as const;
+const CRAFT_POINTS = { 1: 5, 2: 10, 3: 20, 4: 40 } as const;
 
 const perBoss = (id: string, section: AchSection, name: string, icon: string, stat: (b: string) => string, label: string, hint: (b: string) => string, bosses = FIGHT_BOSSES, idOf = (b: string) => `${id}-${b}`): AchCategory => ({
   id, section, name, icon, kind: "boss",
@@ -236,10 +236,10 @@ export const ACH_CATEGORIES: AchCategory[] = [
     };
   })),
   // ---------------- Крафт: every thing made, one by one ----------------
-  ...([[1, CRAFT_ITEMS, "ach-craft1"], [2, CRAFT_ITEMS_2, "ach-craft2"], [3, CRAFT_ITEMS_3, "ach-craft3"]] as const).map(([lv, list, icon]): AchCategory => ({
+  ...([[1, CRAFT_ITEMS, "ach-craft1"], [2, CRAFT_ITEMS_2, "ach-craft2"], [3, CRAFT_ITEMS_3, "ach-craft3"], [4, CRAFT_ITEMS_4, "ach-craft3"]] as const).map(([lv, list, icon]): AchCategory => ({
     id: `craft${lv}`, section: "craft", name: `Вещи ${lv} уровня`, icon, kind: "list",
     lines: list.map((c, i) => line(`craft${lv}`, i, list.length, {
-      id: `craft-${c.id}`, name: c.name, hint: `Собери в крафте «${c.name}»`, stat: `craft:${c.id}`, target: 1, icon: c.id, label: `${lv} ур`, points: CRAFT_POINTS[lv], tier: (lv * 2 - 1) as AchTier,
+      id: `craft-${c.id}`, name: c.name, hint: `Собери в крафте «${c.name}»`, stat: `craft:${c.id}`, target: 1, icon: c.id, label: `${lv} ур`, points: CRAFT_POINTS[lv], tier: Math.min(5, lv * 2 - 1) as AchTier,
     })),
   })),
   // the parts (level 0): each kind found once (the user 2026-11-29: an achievement for every part of every level)

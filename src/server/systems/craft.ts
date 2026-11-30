@@ -10,7 +10,7 @@ import { addItem, ledger, moscowDay, takeItem, takeMoney, type Ctx } from "../co
 import { TOOLBOX_DISC_GRACE, TOOLBOX_DISC_MS, rollToolbox, rollToolboxDiscount, toolboxPrice } from "../../content/toolbox.ts";
 import { countersOf, setTo } from "./counters.ts";
 import { DEALER_STOCK, PART_TOKEN, dealerParts } from "../../content/craft-drops.ts";
-import { CRAFT_BOXES, CRAFT_BOX_PRICES, CRAFT_BOX_TALENTS, CRAFT_BOOST, CRAFT_ITEMS_3, craftBonusOf, craftById, craftBoxesOpen } from "../../content/craft.ts";
+import { CRAFT_ACID, CRAFT_BOXES, CRAFT_BOX_PRICES, CRAFT_BOX_TALENTS, CRAFT_BOOST, CRAFT_ITEMS_3, craftBonusOf, craftById, craftBoxesOpen } from "../../content/craft.ts";
 import { talentsForDamage } from "../../content/talents.ts";
 import { syncTalentExtras } from "./home.ts";
 
@@ -245,4 +245,32 @@ export async function stashBoostOn(ctx: Ctx) {
   if (ctx.now < v.readyAt) throw new GameError("boost_reload", "Заначка ещё перезаряжается");
   await setTo(ctx.q, ctx.pid, STASH_KEY, ctx.now + CRAFT_BOOST.hours * HOUR);
   return { stashBoost: await stashBoostView(ctx.q, ctx.pid, ctx.now) };
+}
+
+/*
+ * «Кислота» (вещь 4 ур., the user 2026-11-30): lying in the stash, it is switched on in a fight («Усиление»): the next ONE
+ * hit (any weapon, a pack of any size at once is one hit) deals ×CRAFT_ACID.mult; switching it on starts the reload
+ * (CRAFT_ACID.reloadHours). Counters: "craftAcid:armed" (1 — waits for the hit), "craftAcid:ready" (ms, usable again).
+ */
+const ACID_ARMED = "craftAcid:armed";
+const ACID_READY = "craftAcid:ready";
+export interface AcidView { have: boolean; armed: boolean; readyAt: number; mult: number; hours: number }
+export async function acidView(q: Queryable, pid: number): Promise<AcidView> {
+  const have = (await craftBoxes(q, pid)).some((id) => id ? !!craftById(id)?.acid : false);
+  const c = await countersOf(q, pid);
+  return { have, armed: (c[ACID_ARMED] ?? 0) > 0, readyAt: c[ACID_READY] ?? 0, mult: CRAFT_ACID.mult, hours: CRAFT_ACID.reloadHours };
+}
+export async function acidOn(ctx: Ctx) {
+  const v = await acidView(ctx.q, ctx.pid);
+  if (!v.have) throw new GameError("not_in_stash", "Положи в занык «Кислоту»");
+  if (v.armed) throw new GameError("acid_armed", "Кислота уже ждёт удара");
+  if (ctx.now < v.readyAt) throw new GameError("acid_reload", "Кислота ещё перезаряжается");
+  await setTo(ctx.q, ctx.pid, ACID_ARMED, 1);
+  await setTo(ctx.q, ctx.pid, ACID_READY, ctx.now + CRAFT_ACID.reloadHours * HOUR);
+  return { acid: await acidView(ctx.q, ctx.pid) };
+}
+/** the hit takes the armed acid: its multiplier (1 — none) */
+export async function acidTake(q: Queryable, pid: number): Promise<number> {
+  const r = await q.query("UPDATE player_counters SET n = 0 WHERE player_id=$1 AND key=$2 AND n > 0 RETURNING n", [pid, ACID_ARMED]);
+  return r.length ? CRAFT_ACID.mult : 1;
 }

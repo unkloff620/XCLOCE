@@ -14,8 +14,8 @@ export interface CraftBonus { energy?: number; biceps?: number; clock?: number; 
 export interface CraftDef {
   id: string;
   name: string;
-  /** 0 — деталь; 1–3 — собранная вещь */
-  level: 0 | 1 | 2 | 3;
+  /** 0 — деталь; 1–4 — собранная вещь */
+  level: 0 | 1 | 2 | 3 | 4;
   rarity: Rarity;
   description: string;
   bonus: CraftBonus;
@@ -25,6 +25,8 @@ export interface CraftDef {
   recipe?: { id: string; qty: number }[];
   /** вещь 3 ур.: the timed boost to a weapon, switched on in a fight («Усиление»): CRAFT_BOOST_HOURS on, then CRAFT_BOOST_RELOAD_HOURS */
   boost?: { weapon: string; damage: number };
+  /** вещь 4 ур. «Кислота»: in a fight («Усиление») the next hit is ×CRAFT_ACID.mult, then CRAFT_ACID.reloadHours */
+  acid?: true;
   /** вещь 3 ур.: оружие (permanent, its own reload) */
   weapon?: { damage: number; cooldownMin: number; animation: "fist" | "mouse" | "candle" | "keyboard" | "gpu" | "rugpull" | "flame"; action: string };
 }
@@ -195,11 +197,19 @@ export const CRAFT_ITEMS_3: CraftDef[] = [
     "Гидравлика, титан и злость. Один удар — и босс в нокауте.", { damage: 3000, cooldownMin: 720, animation: "fist", action: "Врезать кулаком экзоскелета" }),
 ];
 
-export const CRAFT_ALL: CraftDef[] = [...CRAFT_PARTS, ...CRAFT_ITEMS, ...CRAFT_ITEMS_2, ...CRAFT_ITEMS_3];
+/** «Кислота» (the user 2026-11-30): a boost — the next ONE hit deals ×2 (a pack of 5 000 weapons at once is one hit too),
+ *  then 72 hours of reload; it works while it lies in the stash */
+export const CRAFT_ACID = { mult: 2, reloadHours: 72 } as const;
+export const CRAFT_ITEMS_4: CraftDef[] = [
+  { id: "craft4-acid", name: "Кислота", level: 4, rarity: "legendary", bonus: {}, power: 3000, acid: true,
+    description: "Разъедает всё, даже график босса. Один удар — вдвое.",
+    recipe: [{ id: "craft3-railgun", qty: 1 }, { id: "craft3-bear-market", qty: 1 }, { id: "craft3-mech-fist", qty: 1 }, { id: "part-sulfur", qty: 30 }, { id: "part-saltpeter", qty: 30 }] },
+];
+export const CRAFT_ALL: CraftDef[] = [...CRAFT_PARTS, ...CRAFT_ITEMS, ...CRAFT_ITEMS_2, ...CRAFT_ITEMS_3, ...CRAFT_ITEMS_4];
 /** level-3 things that are weapons (none for now: they only add damage in the stash) */
 export const CRAFT_WEAPONS = CRAFT_ITEMS_3.filter((c) => c.weapon);
 export const craftById = (id: string) => CRAFT_ALL.find((c) => c.id === id);
-export const CRAFT_LEVEL_NAME = ["Деталь", "Вещь 1 ур.", "Вещь 2 ур.", "Вещь 3 ур."];
+export const CRAFT_LEVEL_NAME = ["Деталь", "Вещь 1 ур.", "Вещь 2 ур.", "Вещь 3 ур.", "Вещь 4 ур."];
 
 /** what the stash gives in all: the sum of every thing in it (null cells skipped) */
 export function craftBonusOf(boxes: (string | null)[]): { energy: number; biceps: number; clock: number; dmg: Record<string, number>; power: number } {

@@ -35,7 +35,7 @@ import { framesFor, prizesView, settleWeeks } from "./rating.ts";
 import { vanView } from "./van.ts";
 import { pigeonsView, settleGameWeeks, settleZonkDay } from "./minigame-extras.ts";
 import { casesView, setBonuses } from "./collection.ts";
-import { stashBoostView, craftBoxes, craftBoxesBought, craftPresets, dealerView } from "./craft.ts";
+import { acidView, stashBoostView, craftBoxes, craftBoxesBought, craftPresets, dealerView } from "./craft.ts";
 import { clanBossView } from "./clan-boss.ts";
 import { duelsView, expireDuels } from "./duels.ts";
 import { newsView, notesView, socialView } from "./social.ts";
@@ -85,6 +85,7 @@ export async function gameState(ctx: Ctx) {
       boost: await myBoost(ctx.q, ctx.pid, ctx.now),
       // «Заначка»: the level-3 craft things' timed boost (the panel's «Усиление»)
       stashBoost: await stashBoostView(ctx.q, ctx.pid, ctx.now),
+      acid: await acidView(ctx.q, ctx.pid),
       // the talent counter: boss damage of all time
       talentDamage: await talentDamageOf(ctx.q, ctx.pid),
     },
