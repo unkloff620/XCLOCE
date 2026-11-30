@@ -198,12 +198,12 @@ export const CRAFT_ITEMS_3: CraftDef[] = [
 ];
 
 /** «Кислота» (the user 2026-11-30): a boost — the next ONE hit deals ×2 (a pack of 5 000 weapons at once is one hit too),
- *  then 72 hours of reload; switched on, it waits 1 hour for the hit and is gone; it works while it lies in the stash */
+ *  then 72 hours of reload; switched on, it waits 1 hour for the hit and is gone; it works once made — no need to put it in the stash */
 export const CRAFT_ACID = { mult: 2, reloadHours: 72, armedMin: 60 } as const;
 export const CRAFT_ITEMS_4: CraftDef[] = [
   { id: "craft4-acid", name: "Кислота", level: 4, rarity: "legendary", bonus: {}, power: 3000, acid: true,
     description: "Разъедает всё, даже график босса. Один удар — вдвое.",
-    recipe: [{ id: "craft3-railgun", qty: 1 }, { id: "craft3-bear-market", qty: 1 }, { id: "craft3-mech-fist", qty: 1 }, { id: "part-sulfur", qty: 30 }, { id: "part-saltpeter", qty: 30 }] },
+    recipe: [{ id: "craft3-railgun", qty: 3 }, { id: "craft3-bear-market", qty: 3 }, { id: "craft3-mech-fist", qty: 3 }] },
 ];
 export const CRAFT_ALL: CraftDef[] = [...CRAFT_PARTS, ...CRAFT_ITEMS, ...CRAFT_ITEMS_2, ...CRAFT_ITEMS_3, ...CRAFT_ITEMS_4];
 /** level-3 things that are weapons (none for now: they only add damage in the stash) */

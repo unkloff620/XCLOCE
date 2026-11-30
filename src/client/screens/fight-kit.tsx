@@ -207,7 +207,7 @@ export function WeaponPanel({ tray, onClose }: { tray: Tray[]; onClose: () => vo
                 );
               })()}
               {/* «Кислота» (вещь 4 ур.): the next one hit ×2, then 72 hours of reload */}
-              {/* shown always (the user 2026-11-30): without it in the stash the button is off */}
+              {/* shown always (the user 2026-11-30): not made yet — the button is off */}
               {acid && (() => {
                 const armed = tick < acid.armedUntil;
                 const ready = acid.have && !armed && tick >= acid.readyAt;

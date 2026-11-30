@@ -248,7 +248,7 @@ export async function stashBoostOn(ctx: Ctx) {
 }
 
 /*
- * «Кислота» (вещь 4 ур., the user 2026-11-30): lying in the stash, it is switched on in a fight («Усиление»): the next ONE
+ * «Кислота» (вещь 4 ур., the user 2026-11-30): made once (on hand or in the stash), it is switched on in a fight («Усиление»): the next ONE
  * hit (any weapon, a pack of any size at once is one hit) deals ×CRAFT_ACID.mult; switching it on starts the reload
  * (CRAFT_ACID.reloadHours); not used within CRAFT_ACID.armedMin it is gone (the user 2026-11-30). Counters:
  * "craftAcid:armed" (ms — it waits for the hit till then), "craftAcid:ready" (ms, usable again).
@@ -257,14 +257,16 @@ const ACID_ARMED = "craftAcid:armed";
 const ACID_READY = "craftAcid:ready";
 export interface AcidView { have: boolean; armed: boolean; armedUntil: number; readyAt: number; mult: number; hours: number }
 export async function acidView(q: Queryable, pid: number, now = Date.now()): Promise<AcidView> {
-  const have = (await craftBoxes(q, pid)).some((id) => id ? !!craftById(id)?.acid : false);
+  // made once is enough: on hand or in the stash (the user 2026-11-30: «не обязательно класть в ячейку»)
+  const have = (await q.query("SELECT 1 FROM inventory WHERE player_id=$1 AND item_id='craft4-acid' AND qty > 0", [pid])).length > 0
+    || (await craftBoxes(q, pid)).some((id) => id ? !!craftById(id)?.acid : false);
   const c = await countersOf(q, pid);
   const until = c[ACID_ARMED] ?? 0;
   return { have, armed: until > now, armedUntil: until > now ? until : 0, readyAt: c[ACID_READY] ?? 0, mult: CRAFT_ACID.mult, hours: CRAFT_ACID.reloadHours };
 }
 export async function acidOn(ctx: Ctx) {
   const v = await acidView(ctx.q, ctx.pid, ctx.now);
-  if (!v.have) throw new GameError("not_in_stash", "Положи в занык «Кислоту»");
+  if (!v.have) throw new GameError("no_acid", "Сначала собери «Кислоту» в крафте");
   if (v.armed) throw new GameError("acid_armed", "Кислота уже ждёт удара");
   if (ctx.now < v.readyAt) throw new GameError("acid_reload", "Кислота ещё перезаряжается");
   await setTo(ctx.q, ctx.pid, ACID_ARMED, ctx.now + CRAFT_ACID.armedMin * 60_000);

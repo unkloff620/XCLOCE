@@ -16,6 +16,7 @@ import { CURRENCIES, CURRENCY_DEFS, type Currency } from "../content/currencies.
 import { TIPS, resourceLine } from "../content/loading.ts";
 import { isOutdated, loginWidget, reloadFresh } from "./api.ts";
 import { telegramBack } from "./telegram.ts";
+import { usePageFade } from "./page-fade.ts";
 import { isPhoneMode, onPhoneModeChange, phoneModeAvailable, setPhoneMode } from "./phone-mode.ts";
 import { ResultWindow } from "./screens/result.tsx";
 import { LevelUpOverlay } from "./levelup.tsx";
@@ -487,6 +488,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const body = state?.look.body;
   const look = useMemo<LookLite | null>(() => (body ? { hair: body.hair, hairColor: body.hairColor, skin: body.skin, tattoos: body.tattoos } : null), [body?.hair, body?.hairColor, body?.skin]); // eslint-disable-line react-hooks/exhaustive-deps
   usePauseWhenHidden();
+  usePageFade();
   const art = useArtReady(look, state?.look.room ?? "basic", auth === "ok" && !!state, path);
 
   return (

@@ -26,13 +26,14 @@ describe("«Заначка»: the level-3 craft things' timed boost (the user 20
 });
 
 describe("«Кислота»: вещь 4 ур. (the user 2026-11-30)", () => {
-  it("in the stash, switched on in a fight: the next one hit (a whole pack) ×2, then 72 hours of reload", async () => {
+  it("made once, switched on in a fight: the next one hit (a whole pack) ×2, then 72 hours of reload", async () => {
     const { give } = await import("./helpers.ts");
     const db = await freshDb();
     const p = await newPlayer(db);
     const T = Date.UTC(2026, 11, 2, 10);
-    await expect(act(db, p, "acid_on", {}, T)).rejects.toMatchObject({ code: "not_in_stash" });
-    await db.query("INSERT INTO player_craft_box (player_id, slot, item_id) VALUES ($1, 0, 'craft4-acid')", [p]);
+    await expect(act(db, p, "acid_on", {}, T)).rejects.toMatchObject({ code: "no_acid" });
+    // made once is enough — it need not lie in the stash
+    await give(db, p, "craft4-acid", 1);
     await give(db, p, "keyboard", 30);
     await act(db, p, "fight_start", { boss: "datsik" }, T);
     const plain = await act(db, p, "attack", { weapon: "keyboard", count: 10 }, T, () => 0.99);

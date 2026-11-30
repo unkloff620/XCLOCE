@@ -4,6 +4,12 @@ import { BANDIT_RTP, ROULETTE_PAY, banditLevel, banditPay, banditSpin, type Band
 
 const lcg = (seed: number) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 
+/** a fixed random sequence: the reels land the same way every run (the random ones once failed this test now and then) */
+function seeded(seed: number) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
 describe("«Бандитский фарт»", () => {
   it("gives back about BANDIT_RTP of the bets in red boxes over many spins (free spins included; the roulette pays blue ones)", () => {
     const rng = lcg(7);
@@ -78,9 +84,9 @@ describe("«Бандитский фарт»", () => {
     const db = await freshDb();
     const p = await newPlayer(db);
     await setMoney(db, p, "RUB", 100);
-    await expect(act(db, p, "bandit_spin", { bet: 11 })).rejects.toMatchObject({ code: "bad_bet" });
+    await expect(act(db, p, "bandit_spin", { bet: 11 }, undefined, seeded(7))).rejects.toMatchObject({ code: "bad_bet" });
     // a free attempt goes at the bet of 1 whatever bet is set, and the set bet stays
-    const g = await act(db, p, "bandit_spin", { bet: 10 });
+    const g = await act(db, p, "bandit_spin", { bet: 10 }, undefined, seeded(7));
     expect(g.result).toMatchObject({ wasGift: true, bet: 1, paid: 0 });
     expect(g.result.bet).toBe(1);
     expect(await wallet(db, p, "RUB")).toBe(100);
@@ -88,7 +94,7 @@ describe("«Бандитский фарт»", () => {
     await db.query("UPDATE bandit_state SET roul_left=0, free=0, boxes=0, xp=0, carry=0 WHERE player_id=$1", [p]);
     // no free attempts left (they go before the roubles)
     await db.query("UPDATE bandit_state SET gifts=0, gifts_at=now() WHERE player_id=$1", [p]);
-    const r = await act(db, p, "bandit_spin", { bet: 10 });
+    const r = await act(db, p, "bandit_spin", { bet: 10 }, undefined, seeded(7));
     expect(r.result.paid).toBe(10);
     expect(await wallet(db, p, "RUB")).toBe(90);
     expect(r.result.xp).toBe(10);
@@ -96,14 +102,14 @@ describe("«Бандитский фарт»", () => {
     await db.query("UPDATE bandit_state SET roul_left=0 WHERE player_id=$1", [p]);
     await db.query("UPDATE bandit_state SET free=2, free_bet=7 WHERE player_id=$1", [p]);
     const before = await wallet(db, p, "RUB");
-    const f = await act(db, p, "bandit_spin", { bet: 1 });
+    const f = await act(db, p, "bandit_spin", { bet: 1 }, undefined, seeded(7));
     expect(f.result).toMatchObject({ wasFree: true, bet: 7, paid: 0 });
     expect(f.result.xp).toBe(10);
     expect(f.result.boxes).toBe(r.result.win + f.result.win);
     expect(await wallet(db, p, "RUB")).toBe(before);
     await setMoney(db, p, "RUB", 0);
     await db.query("UPDATE bandit_state SET free=0 WHERE player_id=$1", [p]);
-    await expect(act(db, p, "bandit_spin", { bet: 1 })).rejects.toMatchObject({ code: "no_money" });
+    await expect(act(db, p, "bandit_spin", { bet: 1 }, undefined, seeded(7))).rejects.toMatchObject({ code: "no_money" });
   });
 
   it("the chest: 500 matchboxes — 30% a piece of the machine's own sets, else nothing; all of them got — 500 papirosы and 500 teeth", async () => {
