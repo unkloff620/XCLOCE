@@ -1,6 +1,6 @@
 /*
  * What a weapon really hits for, as the server counts it (systems/combat.ts):
- * (base damage + this weapon's talent damage + the sets + «Заначка» when on) × (1 + room/equipment/trophy bonus); crit = × (1.5 + the weapon's «Сила крита» talents), ×2 at most.
+ * (base damage + this weapon's talent damage + the sets + «Заначка» when on) × (1 + room/equipment/trophy bonus) × 2 while «Кислота» waits; crit = × (1.5 + the weapon's «Сила крита» talents), ×2 at most.
  * Every place that shows a weapon's damage uses this, so the number is the same everywhere.
  */
 import type { GameState } from "./api.ts";
@@ -20,5 +20,8 @@ export function weaponStats(state: GameState | null | undefined, weaponId: strin
   const sb = state?.player.stashBoost;
   const stash = sb && Date.now() < sb.until ? sb.dmg[weaponId] ?? 0 : 0;
   const flat = t.flat + (weaponId === "fist" ? (home as { fistDamage?: number }).fistDamage ?? 0 : 0) + (state?.setBonus?.[weaponId] ?? 0) + stash;
-  return { base, damage: Math.round((base + flat) * (1 + bonus)), bonus, flat, crit: Math.min(CRIT_MULT_MAX, BASE_CRIT_MULT + t.critDamage), critChance: critChanceOf(home.critChance, t.critChance) };
+  // «Кислота» switched on and waiting: the next hit (any weapon, a whole pack) ×2 — the number shows it (the server's acidTake)
+  const ac = state?.player.acid;
+  const acid = ac && Date.now() < ac.armedUntil ? ac.mult : 1;
+  return { base, damage: Math.round((base + flat) * (1 + bonus)) * acid, bonus, flat, crit: Math.min(CRIT_MULT_MAX, BASE_CRIT_MULT + t.critDamage), critChance: critChanceOf(home.critChance, t.critChance) };
 }
