@@ -20,9 +20,24 @@ const vtOf = (): VT | null => {
 
 /** waiters for the next path: resolved by the hook when the new screen is in */
 let waiters: (() => void)[] = [];
+/*
+ * The old screen is held until the new one is WHOLE: its path is in and the route loader (route-loader.tsx, the class
+ * «routing» on <html>) has shown it with its pictures — the fade went into an empty dark screen before (the user
+ * 2026-12-01). A slow screen: after HOLD_MS the fade goes on and the route loader covers the rest as before.
+ */
+const HOLD_MS = 2500;
 const nextPath = () => new Promise<void>((done) => {
-  waiters.push(done);
-  setTimeout(done, 700); // the same path, or slow: never hold the old screen longer
+  const from = window.location.pathname;
+  const t0 = Date.now();
+  let moved = false;
+  waiters.push(() => { moved = true; });
+  const check = () => {
+    const routing = document.documentElement.classList.contains("routing");
+    const there = moved || window.location.pathname !== from;
+    if ((there && !routing) || Date.now() - t0 > HOLD_MS || (!there && Date.now() - t0 > 700)) return done();
+    setTimeout(check, 30);
+  };
+  setTimeout(check, 30);
 });
 
 export function usePageFade() {
