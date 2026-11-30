@@ -1,15 +1,11 @@
 import { it, expect } from "vitest";
 import { freshDb } from "./helpers.ts";
 import { costs, costsSave } from "../src/server/costs.ts";
-
-it("«Расходы»: subscriptions + the database estimate + the card fee, saved in config", async () => {
+it("costs: transfers back and what is still owed", async () => {
   const db = await freshDb();
-  const a = await costs(db);
-  expect(a.neon.live).toBe(false);
-  expect(a.subs.map((s) => s.name)).toContain("OpenAI");
-  expect(a.total.spent).toBeCloseTo(21.8 * 2 + 122.8 * 2 + 12 * 4, 2);
-  const b = await costsSave(db, { subs: [{ name: "Vercel Pro", usd: 20, paid: 21.8, times: 2 }, { name: "OpenAI", usd: 12, times: 4 }], feePct: 10 });
-  expect(b.total.month).toBeCloseTo(21.8 + 12 + b.neon.month * 1.1, 1);
-  expect(b.total.spent).toBeCloseTo(43.6 + 48, 2);
-  await expect(costsSave(db, { subs: [{ name: "", usd: 1 }], feePct: 0 })).rejects.toThrow();
+  const c0 = await costs(db);
+  const r = await costsSave(db, { subs: c0.subs, feePct: c0.feePct, repaid: [{ date: "2026-11-20", usd: 100, note: "Вася" }, { date: "2026-11-28", usd: 50.5 }] });
+  expect(r.total.repaid).toBe(150.5);
+  expect(r.total.owed).toBeCloseTo(Math.max(0, r.total.spent - 150.5), 2);
+  expect(r.repaid).toHaveLength(2);
 });

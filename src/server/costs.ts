@@ -10,7 +10,9 @@ import { GameError, type Db } from "./db.ts";
 /** usd: the price; paid: what the card is actually charged (with the bank fee); times: payments made so far */
 export interface CostLine { name: string; usd: number; paid?: number; times?: number; note?: string }
 /** feePct: the fee on the database bill (Neon is paid through Vercel, so Vercel's own fee) */
-export interface CostsConfig { v: 2; subs: CostLine[]; feePct: number }
+/** a transfer the admin got back for the costs (the user 2026-11-30: «сколько мне уже оплатили») */
+export interface Repay { date: string; usd: number; note?: string }
+export interface CostsConfig { v: 2; subs: CostLine[]; feePct: number; repaid?: Repay[] }
 
 /** Neon «Launch» prices (neon.com/pricing, Nov 2026) */
 export const NEON_PRICE = { cuHour: 0.106, storageGbMonth: 0.35, transferFreeGb: 500, transferGb: 0.1 };
@@ -33,7 +35,7 @@ async function readCosts(db: Db): Promise<CostsConfig> {
   const v = (typeof row?.value === "string" ? JSON.parse(row.value) : row?.value) as Partial<CostsConfig> | undefined;
   // the first version had no «paid» / «times»: start over from the real numbers
   if (!v || v.v !== 2 || !Array.isArray(v.subs)) return DEFAULTS;
-  return { v: 2, subs: v.subs, feePct: Number(v.feePct) || 0 };
+  return { v: 2, subs: v.subs, feePct: Number(v.feePct) || 0, repaid: Array.isArray(v.repaid) ? v.repaid : [] };
 }
 
 type NeonProject = {
@@ -109,12 +111,18 @@ export async function costs(db: Db, now = Date.now()) {
     neon: { ...neon, paid: neonPaid, spent: neonSpent },
     subs,
     feePct: cfg.feePct,
-    total: { price, month, fee: r2(month - price), spent: r2(subs.reduce((a, s) => a + s.spent, 0) + neonSpent) },
+    repaid: cfg.repaid ?? [],
+    total: (() => {
+      const spent = r2(subs.reduce((a, s) => a + s.spent, 0) + neonSpent);
+      const back = r2((cfg.repaid ?? []).reduce((a, x) => a + x.usd, 0));
+      // what is still owed for the costs: spent minus what came back
+      return { price, month, fee: r2(month - price), spent, repaid: back, owed: r2(Math.max(0, spent - back)) };
+    })(),
   };
 }
 
 export async function costsSave(db: Db, input: unknown) {
-  const v = (input ?? {}) as { subs?: unknown; feePct?: unknown };
+  const v = (input ?? {}) as { subs?: unknown; feePct?: unknown; repaid?: unknown };
   if (!Array.isArray(v.subs) || v.subs.length > 20) throw new GameError("bad_costs", "Список расходов: до 20 строк", 400);
   const subs: CostLine[] = v.subs.map((x) => {
     const o = (x ?? {}) as Record<string, unknown>;
@@ -131,6 +139,16 @@ export async function costsSave(db: Db, input: unknown) {
   });
   const feePct = Number(v.feePct ?? 0);
   if (!Number.isFinite(feePct) || feePct < 0 || feePct > 50) throw new GameError("bad_costs", "Комиссия: от 0 до 50 %", 400);
-  await db.query("INSERT INTO config (key, value) VALUES ('costs', $1) ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_at = now()", [JSON.stringify({ v: 2, subs, feePct: r2(feePct) })]);
+  const rp = Array.isArray(v.repaid) ? v.repaid : [];
+  if (rp.length > 200) throw new GameError("bad_costs", "Переводов: до 200", 400);
+  const repaid: Repay[] = rp.map((x) => {
+    const o = (x ?? {}) as Record<string, unknown>;
+    const usd = Number(o.usd);
+    if (!Number.isFinite(usd) || usd <= 0 || usd > 1_000_000) throw new GameError("bad_costs", "Перевод: сумма больше 0", 400);
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(o.date ?? "")) ? String(o.date) : new Date().toISOString().slice(0, 10);
+    const note = String(o.note ?? "").trim().slice(0, 80);
+    return { date, usd: r2(usd), ...(note ? { note } : {}) };
+  });
+  await db.query("INSERT INTO config (key, value) VALUES ('costs', $1) ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_at = now()", [JSON.stringify({ v: 2, subs, feePct: r2(feePct), repaid })]);
   return costs(db);
 }

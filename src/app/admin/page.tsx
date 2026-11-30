@@ -1044,8 +1044,10 @@ type CostsView = {
     | { live: false; storageGb: number; error: string | null; month: number }) & { paid: number; spent: number };
   subs: CostLine[];
   feePct: number;
-  total: { price: number; month: number; fee: number; spent: number };
+  repaid: Repay[];
+  total: { price: number; month: number; fee: number; spent: number; repaid: number; owed: number };
 };
+type Repay = { date: string; usd: number; note?: string };
 const usd = (v: number) => `$${v.toLocaleString("ru-RU", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
 const dayOf = (iso: string) => new Date(iso).toLocaleDateString("ru-RU", { day: "numeric", month: "long" });
 
@@ -1130,13 +1132,14 @@ function Support() {
 
 function Costs() {
   const c = useLoad(() => admin<CostsView>("costs"), []);
-  const [draft, setDraft] = useState<{ subs: CostLine[]; feePct: number } | null>(null);
+  const [draft, setDraft] = useState<{ subs: CostLine[]; feePct: number; repaid: Repay[] } | null>(null);
   const [busy, setBusy] = useState(false);
   if (c.err) return <Err e={c.err} />;
   if (!c.data) return <div className="muted">Загрузка…</div>;
   const d = c.data;
   const n = d.neon;
-  const edit = draft ?? { subs: d.subs, feePct: d.feePct };
+  const edit = draft ?? { subs: d.subs, feePct: d.feePct, repaid: d.repaid ?? [] };
+  const setRepay = (i: number, patch: Partial<Repay>) => setDraft({ ...edit, repaid: edit.repaid.map((x, k) => (k === i ? { ...x, ...patch } : x)) });
   const setLine = (i: number, patch: Partial<CostLine>) => setDraft({ ...edit, subs: edit.subs.map((s, k) => (k === i ? { ...s, ...patch } : s)) });
   const save = async () => {
     setBusy(true);
@@ -1148,8 +1151,10 @@ function Costs() {
     <>
       <section className="adm-card adm-cost-total">
         <div className="adm-quick">
-          <div className="adm-q"><b className="adm-cost-big">{usd(d.total.month)}</b><span className="muted small">в месяц с комиссиями</span></div>
-          <div className="adm-q"><b className="adm-cost-big">{usd(d.total.spent)}</b><span className="muted small">уже потрачено всего</span></div>
+          <div className="adm-q adm-cost-q"><b className="adm-cost-big">{usd(d.total.month)}</b><span className="muted small">в месяц с комиссиями</span></div>
+          <div className="adm-q adm-cost-q"><b className="adm-cost-big">{usd(d.total.spent)}</b><span className="muted small">уже потрачено всего</span></div>
+          <div className="adm-q adm-cost-q"><b className="adm-cost-big">{usd(d.total.repaid)}</b><span className="muted small">мне уже перевели</span></div>
+          <div className="adm-q adm-cost-q adm-cost-owed"><b className="adm-cost-big">{usd(d.total.owed)}</b><span className="muted small">ещё должны перевести</span></div>
         </div>
         <div className="muted small">
           по ценам {usd(d.total.price)} + комиссии банков {usd(d.total.fee)} · в день ≈ {usd(d.total.month / 30)}
@@ -1189,6 +1194,26 @@ function Costs() {
             <p className="muted tiny">Как подключить: console.neon.tech → слева внизу Settings организации → API keys → Create new API key (имя «xclose-admin») → скопировать ключ. Потом Vercel → проект xcloce → Settings → Environment Variables → Add: имя <code>NEON_API_KEY</code>, значение — ключ, окружение Production, тип Sensitive → Save → Redeploy.</p>
           </>
         )}
+      </Box>
+
+      <Box title="💸 Мне перевели за расходы">
+        <p className="muted tiny">Каждый перевод — строкой: дата, сумма в $, от кого или за что. «Ещё должны» = потрачено всего − переведено. Меняй и жми «Сохранить».</p>
+        <div className="col" style={{ gap: 6 }}>
+          {edit.repaid.map((x, i) => (
+            <div key={i} className="row adm-cost-row">
+              <input className="adm-in" type="date" style={{ width: 150 }} value={x.date} onChange={(e) => setRepay(i, { date: e.target.value })} />
+              <input className="adm-in num" type="number" min={0} step="0.01" title="Сумма, $" value={x.usd} onChange={(e) => setRepay(i, { usd: Number(e.target.value) })} />
+              <input className="adm-in grow" value={x.note ?? ""} placeholder="От кого / за что" onChange={(e) => setRepay(i, { note: e.target.value })} />
+              <button className="adm-btn ghost sm" title="Убрать" onClick={() => setDraft({ ...edit, repaid: edit.repaid.filter((_, k) => k !== i) })}>✕</button>
+            </div>
+          ))}
+          <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+            <button className="adm-btn ghost sm" onClick={() => setDraft({ ...edit, repaid: [...edit.repaid, { date: new Date().toISOString().slice(0, 10), usd: 0 }] })}>＋ Перевод</button>
+            <span className="grow" />
+            {draft && <button className="adm-btn ghost" disabled={busy} onClick={() => setDraft(null)}>Отмена</button>}
+            <button className="adm-btn" disabled={busy || !draft} onClick={save}>Сохранить</button>
+          </div>
+        </div>
       </Box>
 
       <Box title="🧾 Подписки и комиссия">
