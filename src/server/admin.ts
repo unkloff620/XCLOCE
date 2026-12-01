@@ -554,7 +554,7 @@ export async function fortuneSet(db: Db, adminTg: number, body: Record<string, u
     resetConfigCache();
   }
   if (typeof body.jackpot === "number" && Number.isFinite(body.jackpot) && body.jackpot >= 0) {
-    await db.query("UPDATE fortune_global SET jackpot=$1 WHERE id='_all'", [Math.floor(body.jackpot)]);
+    await db.query("INSERT INTO fortune_global (id, jackpot) VALUES ('_all', $1) ON CONFLICT (id) DO UPDATE SET jackpot=$1", [Math.floor(body.jackpot)]);
   }
   console.info(JSON.stringify({ msg: "admin.fortune", adminTg, on: body.on, jackpot: body.jackpot }));
   return fortuneAdmin(db);

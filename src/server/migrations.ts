@@ -2028,4 +2028,9 @@ ON CONFLICT (player_id, item_id) DO UPDATE SET qty = GREATEST(inventory.qty, 1);
     id: "v2-160-ledger-at",
     sql: `CREATE INDEX IF NOT EXISTS ledger_at ON ledger (created_at);`,
   },
+  {
+    // «Колесо удачи»: the jackpot's row back after a wipe emptied the table (the spins could not add to it)
+    id: "v2-161-fortune-row",
+    sql: `INSERT INTO fortune_global (id, jackpot) VALUES ('_all', 2500) ON CONFLICT DO NOTHING;`,
+  },
 ];

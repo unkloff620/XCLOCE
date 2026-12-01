@@ -49,6 +49,18 @@ describe("«Колесо удачи»", () => {
     expect(all.result.fortune.jackpot).toBe(before + 3 * JACKPOT_ADD);
   });
 
+  it("after a wipe (the jackpot's row gone) a spin makes it again and grows it", async () => {
+    const db = await freshDb();
+    await wheelOn(db);
+    const p = await newPlayer(db);
+    await db.query("DELETE FROM fortune_global");
+    await give(db, p, TICKET_ID, 2);
+    await act(db, p, "fortune_spin", {}, T);
+    expect(await jackpot(db)).toBe(JACKPOT_SEED + JACKPOT_ADD);
+    const r = await act(db, p, "fortune_spin", {}, T);
+    expect(r.result.fortune.jackpot).toBe(JACKPOT_SEED + 2 * JACKPOT_ADD);
+  });
+
   it("no ticket — no spin; «ПРИЗ» keeps a cups game for the player", async () => {
     const db = await freshDb();
     await wheelOn(db);

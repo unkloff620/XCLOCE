@@ -97,7 +97,11 @@ export async function fortuneSpin(ctx: Ctx, all = false) {
      ON CONFLICT (player_id) DO UPDATE SET xp = fortune_players.xp + $2, spins = fortune_players.spins + $3, cups = fortune_players.cups + $4`,
     [ctx.pid, xp, n, cups]);
   // the shared jackpot grows by every spin (one short update of the one row)
-  await ctx.q.query("UPDATE fortune_global SET jackpot = jackpot + $1, spins = spins + $2 WHERE id='_all'", [JACKPOT_ADD * n, n]);
+  // (the row is made again if it is gone — a wipe empties the table, and an UPDATE alone would add to nothing)
+  await ctx.q.query(
+    `INSERT INTO fortune_global (id, jackpot, spins) VALUES ('_all', $3::bigint + $1::bigint, $2)
+     ON CONFLICT (id) DO UPDATE SET jackpot = fortune_global.jackpot + $1, spins = fortune_global.spins + $2`,
+    [JACKPOT_ADD * n, n, JACKPOT_SEED]);
   const reward: Granted | null = rewards.length ? await grantReward(ctx, mergeRewards(...rewards), "fortune_spin") : null;
   return { spins: n, hits, last: hits[hits.length - 1], sector: SECTORS[hits[hits.length - 1]].id, reward, tattoos, xp, cups, empty, fortune: await fortuneView(ctx.q, ctx.pid) };
 }
@@ -142,7 +146,9 @@ export async function fortuneCupsPick(ctx: Ctx, index: number) {
   if (cup.kind === "jackpot") {
     const [g] = await ctx.q.query<{ jackpot: number }>("SELECT jackpot FROM fortune_global WHERE id='_all' FOR UPDATE");
     jackpot = Number(g?.jackpot ?? JACKPOT_SEED);
-    await ctx.q.query("UPDATE fortune_global SET jackpot=$1, winner_id=$2, winner_amount=$3, won_at=$4 WHERE id='_all'", [JACKPOT_SEED, ctx.pid, jackpot, new Date(ctx.now)]);
+    await ctx.q.query(
+      `INSERT INTO fortune_global (id, jackpot, winner_id, winner_amount, won_at) VALUES ('_all', $1, $2, $3, $4)
+       ON CONFLICT (id) DO UPDATE SET jackpot=$1, winner_id=$2, winner_amount=$3, won_at=$4`, [JACKPOT_SEED, ctx.pid, jackpot, new Date(ctx.now)]);
     reward = await grantReward(ctx, { currencies: { RUB: jackpot } }, "fortune_jackpot");
   } else if (cup.reward) reward = await grantReward(ctx, cup.reward, `fortune_cup:${cup.kind}`);
   return { index, kind: cup.kind, final, reward, jackpot, fortune: await fortuneView(ctx.q, ctx.pid) };
