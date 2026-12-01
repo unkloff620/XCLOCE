@@ -1,6 +1,6 @@
 import { GameError, type Queryable } from "../db.ts";
 import { addItem, grantReward, itemQty, ledger, takeMoney, type Ctx } from "../core.ts";
-import { EQUIPMENT, ROOM_DEFS, FIRST_STEPS_GIFT, pieceUnlockId, HELP_TOPICS, TROPHIES, baseBit, equipmentById, hasPiece, piecesCount, normalizeLook, roomById, roomUnlockId, roomsEnergyBonus, totalBonus, type HelpTopic, type Look, beardLevel, unshavenDays, REMOVABLE } from "../../content/home.ts";
+import { EQUIPMENT, ROOM_DEFS, FIRST_STEPS_GIFT, FIRST_STEPS_OBSHAK, GUIDE_GIFTS, pieceUnlockId, HELP_TOPICS, TROPHIES, baseBit, equipmentById, hasPiece, piecesCount, normalizeLook, roomById, roomUnlockId, roomsEnergyBonus, totalBonus, type HelpTopic, type Look, beardLevel, unshavenDays, REMOVABLE } from "../../content/home.ts";
 import { bossById } from "../../content/bosses.ts";
 import { craftBonus } from "./craft.ts";
 import { BAT_ID, TALENT_PATH, TALENT_RESET_PRICE, autoStop, autoTalentsOpen, stopLevel, stopOpen, talentExtras, talentStop, talentsSpent, type WeaponTalents } from "../../content/talents.ts";
@@ -261,7 +261,32 @@ export async function starterGift(ctx: Ctx) {
     [ctx.pid],
   );
   if (!r.length) throw new GameError("gift_taken", "Подарок уже получен");
-  return { reward: await grantReward(ctx, FIRST_STEPS_GIFT, "first-steps") };
+  // «Пацанский общак» for a week (the user 2026-12-01): a new one, or the days added to a running «Пацанский»;
+  // a higher one running is left as it is
+  const days = FIRST_STEPS_OBSHAK.days;
+  await ctx.q.query(
+    `INSERT INTO obshak (player_id, level, until, day, pool) VALUES ($1,$2,$3,NULL,0)
+     ON CONFLICT (player_id) DO UPDATE SET
+       until = CASE WHEN obshak.until <= $4 THEN EXCLUDED.until WHEN obshak.level = EXCLUDED.level THEN obshak.until + make_interval(days => $5) ELSE obshak.until END,
+       level = CASE WHEN obshak.until <= $4 THEN EXCLUDED.level ELSE obshak.level END,
+       day = CASE WHEN obshak.until <= $4 THEN NULL ELSE obshak.day END,
+       pool = CASE WHEN obshak.until <= $4 THEN 0 ELSE obshak.pool END`,
+    [ctx.pid, FIRST_STEPS_OBSHAK.level, new Date(ctx.now + days * 86_400_000), new Date(ctx.now), days],
+  );
+  return { reward: await grantReward(ctx, FIRST_STEPS_GIFT, "first-steps"), obshak: FIRST_STEPS_OBSHAK };
+}
+
+/** Баба Зина's step starts: what it needs, once a step, only while the first steps are not finished or skipped */
+export async function guideStep(ctx: Ctx, id: string) {
+  const g = GUIDE_GIFTS[id];
+  if (!g) throw new GameError("bad_step", "Нет такого шага");
+  const [p] = await ctx.q.query<{ seen: boolean }>("SELECT help_seen ? 'first-steps' AS seen FROM players WHERE id=$1", [ctx.pid]);
+  if (p?.seen) return { reward: null };
+  const fresh = await ctx.q.query(
+    "INSERT INTO player_counters (player_id, key, n) VALUES ($1,$2,1) ON CONFLICT (player_id, key) DO NOTHING RETURNING n", [ctx.pid, `guide:${id}`]);
+  if (!fresh.length) return { reward: null };
+  if (g.talents) await ctx.q.query("UPDATE players SET talents = talents + $2 WHERE id=$1", [ctx.pid, g.talents]);
+  return { reward: await grantReward(ctx, g.reward, `guide:${id}`), talents: g.talents ?? 0 };
 }
 
 export const EQUIPMENT_IDS = EQUIPMENT.map((e) => e.id);

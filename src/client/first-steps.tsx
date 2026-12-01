@@ -15,7 +15,7 @@ import { RewardChips } from "./ui.tsx";
 import { sfx } from "./sound.ts";
 import { haptic } from "./telegram.ts";
 import { usedUrl } from "./preload.ts";
-import { FIRST_STEPS_GIFT } from "../content/home.ts";
+import { FIRST_STEPS_GIFT, FIRST_STEPS_OBSHAK } from "../content/home.ts";
 
 const DONE_TOPIC = "first-steps";
 /** «Пройти обучение заново»: Баба Зина from the start */
@@ -24,7 +24,7 @@ const KEY = "xc-first-steps";
 
 /** where to point on a screen: the first rule whose path matches and whose element is on the page wins */
 interface Aim { at: (path: string) => boolean; sel: string }
-interface Step { id: string; title: string; say: string; pic: string; done: string[]; aims: Aim[]; talk?: boolean }
+interface Step { id: string; title: string; say: string; pic: string; done: string[]; aims: Aim[]; talk?: boolean; /** what the step needs is given when it starts (server GUIDE_GIFTS) */ gift?: true }
 
 /** the bottom-bar button to the screen — not while already on it (then the screen's own aims or nothing) */
 const navTo = (label: string, path: string): Aim => ({ at: (p) => p !== path && !p.startsWith(path + "/"), sel: `.nav a[aria-label="${label}"]` });
@@ -33,12 +33,11 @@ const navTo = (label: string, path: string): Aim => ({ at: (p) => p !== path && 
  * (the ring and the arrow show where); a «talk» step is read and «Дальше» (its ring shows what she talks about).
  */
 const STEPS: Step[] = [
-  { id: "hi", talk: true, title: "Здорово, внучок!", say: "Я Баба Зина. В этом дворе я всё знаю: кто кому должен, где что лежит и почему Дацкоу сидит в холодильнике. Держись меня — не пропадёшь.", pic: "", done: [], aims: [] },
+  { id: "hi", talk: true, title: "Здорово, внучок!", say: "Я Баба Зина. В этом дворе я всё знаю: кто кому должен, где что лежит и почему Дацкоу сидит в холодильнике. Пройдём весь двор — я тебе на каждое дело и денег подкину.", pic: "", done: [], aims: [] },
   {
     id: "yard", title: "Подбери находку", say: "Начнём с простого. Во дворе вечно что-то валяется — иди во двор и подбери находку. Папиросы найдёшь — мне половину.", pic: "/assets/items/cigarette.webp", done: ["yard_pick"],
     aims: [{ at: (p) => p === "/yard", sel: ".yard-item" }, { at: (p) => p === "/yard", sel: ".yard-timer" }, navTo("Двор", "/yard")],
   },
-  { id: "yard-talk", talk: true, title: "Находки", say: "Находки появляются сами, со временем. Ненужное барыга купит, а что-то пригодится в крафте. Ничего не выбрасывай — я вот пакеты 30 лет храню.", pic: "", done: [], aims: [] },
   {
     id: "task", title: "Выполни задание", say: "Теперь работа. Зайди в подъезд — там задания для жильцов. Каждое тратит энергию, зато платит рублями и авторитетом.", pic: "/assets/yard/court-entrance.webp", done: ["task"],
     aims: [
@@ -50,7 +49,22 @@ const STEPS: Step[] = [
   },
   { id: "energy", talk: true, title: "Энергия", say: "Вот твоя энергия — она сверху. Кончилась — подожди, она сама копится. Или кофе выпей. Только не кружку за кружкой, как Петрович.", pic: "", done: [], aims: [{ at: () => true, sel: ".energy-chip" }] },
   {
-    id: "boss", title: "Ударь босса", say: "А теперь главное — боссы. Дацкоу опять в холодильнике заперся. Иди открой дверь и врежь ему, для профилактики.", pic: "/bosses/datsik/portrait.webp?v=2", done: ["attack"],
+    id: "master", gift: true, title: "Сходи к мастеру", say: "Мастера во дворе учат ремеслу. Держи папирос — купи у Сявы Гвоздя его детали и сделай шаг обучения. За науку он платит и детали подкидывает.", pic: "/assets/masters/m01.webp", done: ["master_step"],
+    aims: [
+      { at: (p) => p.startsWith("/masters/"), sel: ".ms-part:not(.have):not([disabled])" },
+      { at: (p) => p.startsWith("/masters/"), sel: ".ms-do" },
+      { at: (p) => p === "/masters", sel: ".ms-row" },
+      { at: (p) => p === "/locations", sel: ".lp-tab2.at-m" },
+      { at: (p) => p === "/yard", sel: ".yard-entrance" },
+      navTo("Двор", "/yard"),
+    ],
+  },
+  {
+    id: "shop", gift: true, title: "Купи оружие", say: "С пустыми руками на босса не ходят. Вот тебе рублей — купи в магазине ножей.", pic: "/assets/items/keyboard.webp", done: ["buy"],
+    aims: [{ at: (p) => p === "/shop", sel: ".btn.gold.block:not([disabled])" }, navTo("Магазин", "/shop")],
+  },
+  {
+    id: "boss", title: "Ударь босса", say: "А теперь главное — боссы. Дацкоу опять в холодильнике заперся. Иди открой дверь и врежь ему ножом, для профилактики.", pic: "/bosses/datsik/portrait.webp?v=2", done: ["attack"],
     aims: [
       { at: (p) => p.startsWith("/bosses/"), sel: ".weapon:not(.empty):not(.cd)" },
       { at: (p) => p.startsWith("/bosses/"), sel: ".door-leaf:not([disabled])" },
@@ -58,9 +72,29 @@ const STEPS: Step[] = [
       navTo("Боссы", "/bosses"),
     ],
   },
-  { id: "boss-talk", talk: true, title: "Оружие и пропуска", say: "Каждое оружие бьёт и уходит на перезарядку — ножи, стволы, всё в магазине. Победишь босса — дадут пропуска к следующему. В «Пацанском» с боссов падают наколки, в «Блатном» — шмотки, а в «Авторитетном» — наколки и кресло босса.", pic: "", done: [], aims: [] },
+  { id: "boss-talk", talk: true, title: "Оружие и пропуска", say: "Каждое оружие бьёт и уходит на перезарядку. Победишь босса — дадут пропуска к следующему. В «Пацанском» с боссов падают наколки, в «Блатном» — шмотки. А с Гаркуши и дальше — «Комбо»: угадай порядок ударов и получи награду.", pic: "", done: [], aims: [] },
   {
-    id: "zonk", title: "Брось кости", say: "Отдохни — сыграй в кости во дворе. Зонк — моя молодость! Я весь подъезд обыгрывала. Ну, почти весь.", pic: "/assets/yard/game-zonk.webp", done: ["game_start", "zonk_move"],
+    id: "craft", gift: true, title: "Собери вещь", say: "Руки у тебя растут откуда надо? Держи деталей — собери в гараже «Палку с гвоздями». Вещи дают бонусы, если лежат в заныке.", pic: "/assets/items/craft-nail-bat.webp", done: ["craft_make"],
+    aims: [
+      { at: (p) => p === "/craft", sel: ".cf-ing-btn.go:not([disabled])" },
+      { at: (p) => p === "/craft", sel: '.cf-card[data-id="craft-nail-bat"]' },
+      navTo("Гараж", "/craft"),
+    ],
+  },
+  {
+    id: "look", title: "Приоденься", say: "Встречают по одёжке. Зайди домой, нажми на себя и переоденься — хоть причёску смени.", pic: "", done: ["look_set", "equip"],
+    aims: [{ at: (p) => p === "/", sel: '[aria-label="Персонаж: гардероб"]' }, navTo("Дом", "/")],
+  },
+  {
+    id: "room", gift: true, title: "Обставь хату", say: "А сидишь ты на табуретке, как бедный родственник. Держи рублей — купи себе кресло в редакторе комнаты.", pic: "/assets/home/thumb/chair-1.webp", done: ["piece_buy", "room_buy"],
+    aims: [{ at: () => true, sel: ".room-ed-info .btn.gold:not([disabled])" }, { at: (p) => p === "/", sel: '[aria-label="Персонаж: гардероб"]' }, navTo("Дом", "/")],
+  },
+  {
+    id: "talent", gift: true, title: "Вложи талант", say: "Таланты даются за урон по боссам. Один я тебе дарю — вложи его в личном деле, в любое оружие.", pic: "", done: ["talent_up"],
+    aims: [{ at: (p) => p.startsWith("/profile"), sel: ".tp-go:not([disabled])" }, { at: () => true, sel: ".hud-me" }],
+  },
+  {
+    id: "zonk", title: "Брось кости", say: "Отдохни — сыграй в кости во дворе. Зонк — моя молодость! Первая игра за день бесплатная.", pic: "/assets/yard/game-zonk.webp", done: ["game_start", "zonk_move"],
     aims: [
       { at: (p) => p === "/yard", sel: ".zb-lvl:not([disabled])" },
       { at: (p) => p === "/yard", sel: '.game-tile[data-game="zonk"]' },
@@ -68,10 +102,12 @@ const STEPS: Step[] = [
       navTo("Двор", "/yard"),
     ],
   },
-  { id: "shop", talk: true, title: "Магазин", say: "Магазин — тут оружие, энергия и шмотки. А валюту меняет барыга в гараже во дворе. Торгуйся, он это любит.", pic: "", done: [], aims: [{ at: () => true, sel: '.nav a[aria-label="Магазин"]' }] },
-  { id: "home", talk: true, title: "Твоя хата", say: "Дома — твоя хата. Нажми на героя — переоденешься, набьёшь наколки, обставишь комнату. Красота — она для своих.", pic: "", done: [], aims: [{ at: () => true, sel: '.nav a[aria-label="Дом"]' }] },
-  { id: "menu", talk: true, title: "Задания", say: "В меню дома — задания дня и календарь. Заходи каждый день, я проверю. У меня всё записано.", pic: "", done: [], aims: [{ at: (p) => p === "/", sel: '[aria-label="Меню"]' }] },
-  { id: "talents", talk: true, title: "Таланты и кланы", say: "Растёшь в уровнях — получаешь таланты, вкладывай их в личном деле. А с кланом боссов бить веселее — вступай, это как семья, только с бицухой.", pic: "", done: [], aims: [{ at: () => true, sel: '.nav a[aria-label="Кланы"]' }] },
+  {
+    id: "bandit", title: "Крутани автомат", say: "Во дворе стоит «Бандитский фарт». Пару раз в день он крутится бесплатно — попробуй, вдруг повезёт.", pic: "", done: ["bandit_spin"],
+    aims: [{ at: (p) => p === "/yard/bandit", sel: ".bd-spin:not([disabled])" }, { at: (p) => p === "/yard", sel: ".yard-bandit" }, navTo("Двор", "/yard")],
+  },
+  { id: "menu", talk: true, title: "Задания", say: "В меню дома — задания дня и «Делюги»: по заданию на каждый день месяца. Заходи каждый день, я проверю. У меня всё записано.", pic: "", done: [], aims: [{ at: (p) => p === "/", sel: '[aria-label="Меню"]' }] },
+  { id: "clans", talk: true, title: "Кланы", say: "А с кланом боссов бить веселее, и дворы захватывать. Вступай — это как семья, только с бицухой.", pic: "", done: [], aims: [{ at: () => true, sel: '.nav a[aria-label="Кланы"]' }] },
 ];
 
 /** a newcomer who has not finished (or skipped) the first steps — players who saw the old tour are not newcomers */
@@ -176,6 +212,14 @@ export function FirstSteps() {
   }, [pending, i]);
 
   const step = i >= 0 && i < STEPS.length ? STEPS[i] : null;
+  // a step that needs money or parts: Зина gives them when it starts (once; the server keeps track)
+  const [given, setGiven] = useState<{ id: string; reward: unknown } | null>(null);
+  useEffect(() => {
+    if (!pending || !step?.gift) return;
+    let alive = true;
+    void act<{ reward: unknown }>("guide_step", { step: step.id }, undefined, true).then((r) => { if (alive && r?.reward) setGiven({ id: step.id, reward: r.reward }); });
+    return () => { alive = false; };
+  }, [pending, step?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const rect = useAim(pending && step && !cheer ? step.aims : null, path);
   // in a fight the bottom is all buttons (the weapons, «Уйти», the boosts): Зина talks from the top there
   const [onFight, setOnFight] = useState(false);
@@ -229,10 +273,11 @@ export function FirstSteps() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="zn-big" src="/assets/guide/zina.webp?v=1" alt="Баба Зина" draggable={false} />
             <b className="display fs-hello-t">Баба Зина</b>
-            <p className="zn-hello-t">Ты новенький? Вижу, что новенький. Пойдём, покажу тебе наш двор — а в конце подарочек дам.</p>
+            <p className="zn-hello-t">Ты новенький? Вижу, что новенький. Пойдём, покажу тебе весь двор — на каждое дело денег дам, а в конце подарочек и «Пацанский общак» на неделю.</p>
             <div className="fs-hello-gift">
               <span className="tiny muted">в конце — подарок</span>
               <RewardChips r={FIRST_STEPS_GIFT} size={16} />
+              <span className="tiny">+ Пацанский общак на {FIRST_STEPS_OBSHAK.days} дней</span>
             </div>
             <button className="btn gold big block" onClick={start}>Пойдём, Баба Зина!</button>
             <button className="fs-skip" onClick={skip}>Я уже всё знаю</button>
@@ -255,6 +300,7 @@ export function FirstSteps() {
           <div className="zn-bubble">
             <b className="display zn-title">{cheer ? "Молодец, внучок!" : step.title}</b>
             <p className="zn-say">{cheer ? "Вот видишь — всё получается. Идём дальше." : step.say}</p>
+            {!cheer && given?.id === step.id && <div className="zn-given"><RewardChips r={given.reward as Parameters<typeof RewardChips>[0]["r"]} size={14} /></div>}
             <div className="zn-foot">
               {dots}
               {step.talk && !cheer && <button className="btn gold sm" onClick={next}>Дальше ›</button>}
@@ -272,7 +318,7 @@ export function FirstSteps() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="zn-big small" src="/assets/guide/zina.webp?v=1" alt="" draggable={false} />
             <b className="display fs-hello-t">Ты в теме!</b>
-            <p className="zn-hello-t">Держи подарочек. А ещё у меня для тебя задания на 3 дня — кнопка «Новичок» на главном экране. Сделаешь — озолочу!</p>
+            <p className="zn-hello-t">Держи подарочек и «Пацанский общак» на неделю — иглой бей боссов каждый день. А ещё у меня для тебя задания на 3 дня — кнопка «Новичок» на главном экране. Сделаешь — озолочу!</p>
             {gifted ? <button className="btn gold big block" onClick={done}>Играть</button> : (
               <>
                 <RewardChips r={FIRST_STEPS_GIFT} size={18} />

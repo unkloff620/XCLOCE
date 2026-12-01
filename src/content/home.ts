@@ -247,4 +247,18 @@ export function normalizeLook(v: unknown): Look {
 export const HELP_TOPICS = ["bosses", "boss", "yard", "slots", "home", "home-menu", "yard-menu", "exchange", "locations", "clans", "shop", "computer", "talents", "tutorial", "blackjack", "zonk", "upgrader", "poker", "first-steps", "craft", "fortune"] as const;
 export type HelpTopic = (typeof HELP_TOPICS)[number];
 /** the newcomer's first steps (pick a find, do a task, hit a boss, throw the dice) end with this gift, once */
+/** Баба Зина's steps that need something to be done (the user 2026-12-01): given once, when the step starts */
+export const GUIDE_GIFTS: Record<string, { reward: import("./rewards.ts").Reward; talents?: number }> = {
+  // the first master's five parts: 1 120 + 1 250 + 1 304 + 1 370 папирос and 2 ₽
+  master: { reward: { currencies: { PAP: 5_100, RUB: 2 } } },
+  // ten knives at 4 ₽
+  shop: { reward: { currencies: { RUB: 40 } } },
+  // «Палка с гвоздями»: five of each of its parts
+  craft: { reward: { items: ["board", "nails", "scotch", "rope", "sandpaper"].map((p) => ({ id: `part-${p}`, qty: 5 })) } },
+  // the office chair
+  room: { reward: { currencies: { RUB: 2_500 } } },
+  talent: { reward: {}, talents: 1 },
+};
+/** the end of the steps: «Пацанский общак» for so many days besides the gift */
+export const FIRST_STEPS_OBSHAK = { level: "pacan", days: 7 } as const;
 export const FIRST_STEPS_GIFT = { currencies: { RUB: 300 }, items: [{ id: "poker-chip", qty: 3 }, { id: "energy-drink", qty: 3 }] };

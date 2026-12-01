@@ -8871,3 +8871,6 @@ html.eco .rig-flask-bub { animation-iteration-count: 1; }
 
 /* «Кислота» not made yet: its card dim */
 .wboost.off { opacity: 0.55; }
+
+/* Баба Зина's gift for the step, under her words */
+.zn-given { margin-top: 4px; }

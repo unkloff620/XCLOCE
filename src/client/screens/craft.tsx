@@ -236,7 +236,7 @@ export function CraftScreen() {
           const have = qty.get(c.id) ?? 0;
           const boxed = inBox.get(c.id) ?? 0;
           return (
-            <div key={c.id} className={`cf-card r-${c.rarity} ${have ? "" : "none"} ${drag?.id === c.id ? "lifted" : ""}`} role="button" tabIndex={0}
+            <div key={c.id} data-id={c.id} className={`cf-card r-${c.rarity} ${have ? "" : "none"} ${drag?.id === c.id ? "lifted" : ""}`} role="button" tabIndex={0}
               onPointerDown={(e) => onDown(e, c)} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onCancel} onContextMenu={(e) => e.preventDefault()}
               onClick={() => tapCard(c)}>
               <div className="cf-card-top">
