@@ -140,7 +140,10 @@ export async function dispatchNotifications(db: Db, now = Date.now()): Promise<{
   if (!token) return { sent: 0, skipped: 0 };
   // quiet hours: only live calls (a duel, a blackjack seat) go out at night — they are gone by the morning
   const quiet = new Date(now + 3 * 3600_000).getUTCHours() < 9;
-  const claimed = await db.query("UPDATE notify_runs SET at=$1 WHERE id=1 AND at < $2 RETURNING id", [new Date(now), new Date(now - THROTTLE_MS)]);
+  // (an upsert: a wipe empties notify_runs, and an UPDATE alone would never claim a run again)
+  const claimed = await db.query(
+    "INSERT INTO notify_runs (id, at) VALUES (1, $1) ON CONFLICT (id) DO UPDATE SET at = EXCLUDED.at WHERE notify_runs.at < $2 RETURNING id",
+    [new Date(now), new Date(now - THROTTLE_MS)]);
   if (!claimed.length) return { sent: 0, skipped: 0 };
 
   const due = await db.query<Due>(
