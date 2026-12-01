@@ -5631,6 +5631,7 @@ html.paused *, html.paused *::before, html.paused *::after { animation-play-stat
 .zn-card { position: fixed; z-index: 96; left: 50%; bottom: calc(var(--nav-h) + var(--safe-b) + var(--strip-h, 0px) + 8px); transform: translateX(-50%);
   width: min(calc(100% - 16px), 400px); display: flex; align-items: flex-end; gap: 0; pointer-events: none; animation: zn-in 0.35s ease-out both; }
 .zn-card.top { bottom: auto; top: calc(var(--hud-h) + var(--safe-t) + 8px); }
+.zn-card.top.high { top: calc(var(--safe-t) + 8px); }
 @keyframes zn-in { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
 .zn-face { flex: none; width: 96px; margin-right: -14px; position: relative; z-index: 1; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5)); animation: zn-bob 3s ease-in-out infinite; }
 .zn-card.cheer .zn-face { animation: zn-hop 0.5s ease-out 2; }

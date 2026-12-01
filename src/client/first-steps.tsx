@@ -90,7 +90,14 @@ const STEPS: Step[] = [
   },
   {
     id: "look", title: "Приоденься", say: "Встречают по одёжке. Зайди домой, нажми на себя и переоденься — хоть причёску смени.", pic: "", done: ["look_set", "equip"],
-    aims: [{ at: (p) => p === "/", sel: '[aria-label="Персонаж: гардероб"]' }, navTo("Хата", "/")],
+    aims: [
+      // in the wardrobe: «save» once something changed, else a hairstyle, else the «Внешность» tab
+      { at: () => true, sel: ".sty-big.ok:not([disabled])" },
+      { at: () => true, sel: ".sty-panel .hair-pick:not(.on)" },
+      { at: () => true, sel: '.sty-side-tabs [aria-label="Изменить внешность"]:not(.on)' },
+      { at: (p) => p === "/", sel: '[aria-label="Персонаж: гардероб"]' },
+      navTo("Хата", "/"),
+    ],
   },
   {
     id: "room", gift: true, title: "Обставь хату", say: "А сидишь ты на табуретке, как бедный родственник. Держи рублей — купи себе кресло в редакторе комнаты.", pic: "/assets/home/thumb/chair-1.webp", done: ["piece_buy", "room_buy"],
@@ -229,10 +236,12 @@ export function FirstSteps() {
   }, [pending, step?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const rect = useAim(pending && step && !cheer ? step.aims : null, path);
   // in a fight the bottom is all buttons (the weapons, «Уйти», the boosts): Зина talks from the top there
+  // in the wardrobe the bottom is its panel and the hero's middle its tabs: she sits up over the HUD there
   const [onFight, setOnFight] = useState(false);
+  const [onWardrobe, setOnWardrobe] = useState(false);
   useEffect(() => {
     if (!pending) return;
-    const check = () => setOnFight(!!document.querySelector(".fight-bottom"));
+    const check = () => { setOnFight(!!document.querySelector(".fight-bottom")); setOnWardrobe(!!document.querySelector(".sty-panel")); };
     check();
     const t = setInterval(check, 400);
     return () => clearInterval(t);
@@ -301,7 +310,7 @@ export function FirstSteps() {
         </div>
       )}
       {step && (
-        <div className={`zn-card ${cheer ? "cheer" : ""} ${(rect && rect.bottom > (window.innerHeight / uiZoom()) * 0.55) || onFight ? "top" : ""}`} key={step.id}>
+        <div className={`zn-card ${cheer ? "cheer" : ""} ${(rect && rect.bottom > (window.innerHeight / uiZoom()) * 0.55) || onFight || onWardrobe ? "top" : ""} ${onWardrobe ? "high" : ""}`} key={step.id}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="zn-face" src="/assets/guide/zina.webp?v=1" alt="" draggable={false} />
           <div className="zn-bubble">
