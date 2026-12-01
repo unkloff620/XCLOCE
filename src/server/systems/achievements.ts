@@ -108,7 +108,8 @@ export async function statsFor(q: Queryable, pid: number, _cfg?: Config): Promis
   // wins over each boss not in a solo fight ("team:<boss>")
   const team = await q.query<{ boss_id: string; n: number }>(
     "SELECT boss_id, COUNT(*)::int AS n FROM fights WHERE player_id=$1 AND status='won' AND NOT solo GROUP BY boss_id", [pid]);
-  // the money collected, every gain counted ("earn:<currency>")
+  // the money saved up: what is in the wallet now ("have:<currency>"); and every gain counted ("earn:<currency>")
+  const have = await q.query<{ key: string; n: number }>("SELECT currency AS key, SUM(amount)::bigint AS n FROM wallets WHERE player_id=$1 GROUP BY currency", [pid]);
   const earn = await q.query<{ key: string; n: number }>(
     "SELECT key, SUM(delta)::bigint AS n FROM ledger WHERE player_id=$1 AND kind='currency' AND delta > 0 AND key = ANY($2) GROUP BY key",
     [pid, ["PAP", "RUB", "TOKEN", "TOOTH", "GOLD"]]);
@@ -143,6 +144,7 @@ export async function statsFor(q: Queryable, pid: number, _cfg?: Config): Promis
     ...Object.fromEntries(got.map((r) => [`got:${r.key}`, Number(r.n)])),
     ...Object.fromEntries(team.map((r) => [`team:${r.boss_id}`, Number(r.n)])),
     ...Object.fromEntries(earn.map((r) => [`earn:${r.key}`, Number(r.n)])),
+    ...Object.fromEntries(have.map((r) => [`have:${r.key}`, Number(r.n)])),
     ...Object.fromEntries(made.map((r) => [`craft:${r.key}`, Number(r.n)])),
     ...Object.fromEntries(yards.map((r) => [`raidyard:${r.yard}`, Number(r.n)])),
     clanLevel: cl?.xp == null ? 0 : clanLevelInfo(Number(cl.xp)).level,

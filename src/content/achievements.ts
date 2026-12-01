@@ -169,13 +169,13 @@ export const ACH_CATEGORIES: AchCategory[] = [
   perBoss("team", "boss", "Боссы", "ach-wins", (b) => `team:${b}`, "1", (n) => `Победи босса ${n} не в соло`),
   perBoss("fast", "boss", "Быстрое устранение", "clock", (b) => `fast:${b}`, "1 ч", (n) => `Убей босса ${n} меньше чем за час после начала боя`),
   series("talents", "boss", "Таланты", "talent", "talents", steps(10, 1_000, 17), pointsRange(1, 50, 17), (n) => `Прокачай ${n} талантов`),
-  // ---------------- Экономика: what was collected (everything gained, spent or not) ----------------
+  // ---------------- Экономика: the money saved up — what lies in the wallet at once (the user 2026-12-01), not everything ever gained ----------------
   series("authority", "eco", "Авторитет", "xp", "authority", steps(10_000, 400_000_000, 17), pointsRange(1, 100, 17), (n) => `Подними ${n} авторитета`),
-  series("earn-pap", "eco", "Папиросы", "PAP", "earn:PAP", steps(10_000, 20_000_000, 10), pointsRange(1, 20, 10), (n) => `Собери ${n} папирос`),
-  series("earn-rub", "eco", "Рубли", "RUB", "earn:RUB", steps(5, 5_000_000, 15), pointsRange(1, 100, 15), (n) => `Собери ${n} ₽`),
-  series("earn-token", "eco", "Жетоны", "TOKEN", "earn:TOKEN", steps(4, 5_000, 11), pointsRange(1, 30, 11), (n) => `Собери ${n} жетонов`),
-  series("earn-tooth", "eco", "Зубы", "TOOTH", "earn:TOOTH", steps(5_000, 5_000_000, 10), pointsRange(1, 40, 10), (n) => `Собери ${n} зубов`),
-  series("earn-gold", "eco", "Слитки", "GOLD", "earn:GOLD", steps(2, 5_000, 10), pointsRange(1, 30, 10), (n) => `Собери ${n} слитков`),
+  series("earn-pap", "eco", "Папиросы", "PAP", "have:PAP", steps(10_000, 20_000_000, 10), pointsRange(1, 20, 10), (n) => `Собери ${n} папирос`),
+  series("earn-rub", "eco", "Рубли", "RUB", "have:RUB", steps(5, 5_000_000, 15), pointsRange(1, 100, 15), (n) => `Собери ${n} ₽`),
+  series("earn-token", "eco", "Жетоны", "TOKEN", "have:TOKEN", steps(4, 5_000, 11), pointsRange(1, 30, 11), (n) => `Собери ${n} жетонов`),
+  series("earn-tooth", "eco", "Зубы", "TOOTH", "have:TOOTH", steps(5_000, 5_000_000, 10), pointsRange(1, 40, 10), (n) => `Собери ${n} зубов`),
+  series("earn-gold", "eco", "Слитки", "GOLD", "have:GOLD", steps(2, 5_000, 10), pointsRange(1, 30, 10), (n) => `Собери ${n} слитков`),
   // ---------------- Азартные ----------------
   series("poker-level", "games", "Покер: уровень", "ach-poker", "pokerLevel", steps(10, 300, 10), pointsRange(5, 30, 10), (n) => `Получи ${n} уровень в покере`),
   {
