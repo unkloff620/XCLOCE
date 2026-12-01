@@ -60,14 +60,19 @@ const STEPS: Step[] = [
     ],
   },
   {
-    id: "shop", gift: true, title: "Купи оружие", say: "С пустыми руками на босса не ходят. Вот тебе рублей — купи в магазине ножей.", pic: "/assets/items/keyboard.webp", done: ["buy"],
-    aims: [{ at: (p) => p === "/shop", sel: ".btn.gold.block:not([disabled])" }, navTo("Магазин", "/shop")],
+    id: "boss", title: "Ударь босса", say: "А теперь главное — боссы. Дацкоу опять в холодильнике заперся. Иди открой дверь и врежь ему — кулаком можно бесплатно.", pic: "/bosses/datsik/portrait.webp?v=2", done: ["attack"],
+    aims: [
+      { at: (p) => p.startsWith("/bosses/"), sel: ".fcell:not(.none):not(.cd)" },
+      { at: (p) => p.startsWith("/bosses/"), sel: ".door-leaf:not([disabled])" },
+      { at: (p) => p === "/bosses", sel: '.bcard[href="/bosses/datsik"]' },
+      navTo("Боссы", "/bosses"),
+    ],
   },
   {
-    id: "boss", title: "Ударь босса", say: "А теперь главное — боссы. Дацкоу опять в холодильнике заперся. Иди открой дверь и врежь ему ножом, для профилактики.", pic: "/bosses/datsik/portrait.webp?v=2", done: ["attack"],
+    id: "shop", gift: true, title: "Купи ножей", say: "Оружие покупают прямо в бою. Вот тебе рублей — нажми внизу на нож, которого нет, и купи себе ножей.", pic: "/assets/items/keyboard.webp", done: ["buy"],
     aims: [
-      { at: (p) => p.startsWith("/bosses/"), sel: ".weapon:not(.empty):not(.cd)" },
-      { at: (p) => p.startsWith("/bosses/"), sel: ".door-leaf:not([disabled])" },
+      { at: () => true, sel: ".modal .btn.gold.block:not([disabled])" },
+      { at: (p) => p.startsWith("/bosses/"), sel: ".fcell.none" },
       { at: (p) => p === "/bosses", sel: '.bcard[href="/bosses/datsik"]' },
       navTo("Боссы", "/bosses"),
     ],
