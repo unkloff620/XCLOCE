@@ -42,7 +42,9 @@ const STEPS: Step[] = [
     id: "task", title: "Выполни задание", say: "Теперь работа. Зайди в подъезд — там задания для жильцов. Каждое тратит энергию, зато платит рублями и авторитетом.", pic: "/assets/yard/court-entrance.webp", done: ["task"],
     aims: [
       { at: (p) => p.startsWith("/locations/"), sel: ".lp-stop.now" },
-      { at: (p) => p === "/locations", sel: ".loc-card.current" },
+      { at: (p) => p.startsWith("/locations/"), sel: ".lp-stop.open:not(.done)" },
+      { at: (p) => p === "/locations", sel: ".lc.current" },
+      { at: (p) => p === "/locations", sel: ".lc.ready > a, .lc:not(.locked)" },
       { at: (p) => p === "/yard", sel: ".yard-entrance" },
       navTo("Двор", "/yard"),
     ],
