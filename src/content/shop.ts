@@ -43,12 +43,12 @@ export const OFFERS: Offer[] = [
   { id: "gpu-1", section: "weapons", give: { item: "gpu", qty: 1 }, price: { currency: "RUB", amount: 5 }, title: "Ствол", bulk: true },
   { id: "rpg-1", section: "weapons", give: { item: "rug-pull-gun", qty: 1 }, price: { currency: "RUB", amount: 18 }, title: "Пушка", bulk: true },
   // energy drinks are not sold here any more: only «Пополнить» in the energy window (content/items.ts ENERGY_REFILL)
-  { id: "slippers", section: "clothing", give: { item: "slippers", qty: 1 }, price: { currency: "RUB", amount: 900 }, title: "Тапки" },
-  { id: "tee-pump", section: "clothing", give: { item: "tee-pump", qty: 1 }, price: { currency: "RUB", amount: 1500 }, title: "Футболка PUMP" },
-  { id: "mug-coin", section: "clothing", give: { item: "mug-coin", qty: 1 }, price: { currency: "RUB", amount: 2500 }, title: "Кружка с монетой" },
-  { id: "shorts-remote", section: "clothing", give: { item: "shorts-remote", qty: 1 }, price: { currency: "RUB", amount: 1800 }, title: "Шорты «на удалёнке»" },
-  { id: "cap-moon", section: "clothing", give: { item: "cap-moon", qty: 1 }, price: { currency: "RUB", amount: 1_300 }, title: "Чёрная кепка" },
-  { id: "hoodie-hodl", section: "clothing", give: { item: "hoodie-hodl", qty: 1 }, price: { currency: "RUB", amount: 3_000 }, title: "Худи HODL" },
-  { id: "gold-chain", section: "clothing", give: { item: "gold-chain", qty: 1 }, price: { currency: "RUB", amount: 1_900 }, title: "Серебряная цепь" },
+  { id: "slippers", section: "clothing", give: { item: "slippers", qty: 1 }, price: { currency: "PAP", amount: 900 }, title: "Тапки" },
+  { id: "tee-pump", section: "clothing", give: { item: "tee-pump", qty: 1 }, price: { currency: "PAP", amount: 1500 }, title: "Футболка PUMP" },
+  { id: "mug-coin", section: "clothing", give: { item: "mug-coin", qty: 1 }, price: { currency: "PAP", amount: 2500 }, title: "Кружка с монетой" },
+  { id: "shorts-remote", section: "clothing", give: { item: "shorts-remote", qty: 1 }, price: { currency: "PAP", amount: 1800 }, title: "Шорты «на удалёнке»" },
+  { id: "cap-moon", section: "clothing", give: { item: "cap-moon", qty: 1 }, price: { currency: "PAP", amount: 1_300 }, title: "Чёрная кепка" },
+  { id: "hoodie-hodl", section: "clothing", give: { item: "hoodie-hodl", qty: 1 }, price: { currency: "PAP", amount: 3_000 }, title: "Худи HODL" },
+  { id: "gold-chain", section: "clothing", give: { item: "gold-chain", qty: 1 }, price: { currency: "PAP", amount: 1_900 }, title: "Серебряная цепь" },
 ];
 export const offerById = (id: string) => OFFERS.find((o) => o.id === id);
