@@ -67,7 +67,7 @@ const STEPS: Step[] = [
       { at: (p) => p.startsWith("/bosses/"), sel: ".fcell:not(.none):not(.cd)" },
       { at: (p) => p.startsWith("/bosses/"), sel: ".door-leaf:not([disabled])" },
       { at: (p) => p === "/bosses", sel: '.bcard[href="/bosses/datsik"]' },
-      navTo("Боссы", "/bosses"),
+      navTo("Забив", "/bosses"),
     ],
   },
   {
@@ -76,7 +76,7 @@ const STEPS: Step[] = [
       { at: () => true, sel: ".modal .btn.gold.block:not([disabled])" },
       { at: (p) => p.startsWith("/bosses/"), sel: ".fcell.none" },
       { at: (p) => p === "/bosses", sel: '.bcard[href="/bosses/datsik"]' },
-      navTo("Боссы", "/bosses"),
+      navTo("Забив", "/bosses"),
     ],
   },
   { id: "boss-talk", talk: true, title: "Оружие и пропуска", say: "Каждое оружие бьёт и уходит на перезарядку. Победишь босса — дадут пропуска к следующему. В «Пацанском» с боссов падают наколки, в «Блатном» — шмотки. А с Гаркуши и дальше — «Комбо»: угадай порядок ударов и получи награду.", pic: "", done: [], aims: [] },
@@ -90,11 +90,11 @@ const STEPS: Step[] = [
   },
   {
     id: "look", title: "Приоденься", say: "Встречают по одёжке. Зайди домой, нажми на себя и переоденься — хоть причёску смени.", pic: "", done: ["look_set", "equip"],
-    aims: [{ at: (p) => p === "/", sel: '[aria-label="Персонаж: гардероб"]' }, navTo("Дом", "/")],
+    aims: [{ at: (p) => p === "/", sel: '[aria-label="Персонаж: гардероб"]' }, navTo("Хата", "/")],
   },
   {
     id: "room", gift: true, title: "Обставь хату", say: "А сидишь ты на табуретке, как бедный родственник. Держи рублей — купи себе кресло в редакторе комнаты.", pic: "/assets/home/thumb/chair-1.webp", done: ["piece_buy", "room_buy"],
-    aims: [{ at: () => true, sel: ".room-ed-info .btn.gold:not([disabled])" }, { at: (p) => p === "/", sel: '[aria-label="Персонаж: гардероб"]' }, navTo("Дом", "/")],
+    aims: [{ at: () => true, sel: ".room-ed-info .btn.gold:not([disabled])" }, { at: (p) => p === "/", sel: '[aria-label="Персонаж: гардероб"]' }, navTo("Хата", "/")],
   },
   {
     id: "talent", gift: true, title: "Вложи талант", say: "Таланты даются за урон по боссам. Один я тебе дарю — вложи его в личном деле, в любое оружие.", pic: "", done: ["talent_up"],
@@ -114,7 +114,7 @@ const STEPS: Step[] = [
     aims: [{ at: (p) => p === "/yard/bandit", sel: ".bd-spin:not([disabled])" }, { at: (p) => p === "/yard", sel: ".yard-bandit" }, navTo("Двор", "/yard")],
   },
   { id: "menu", talk: true, title: "Задания", say: "В меню дома — задания дня и «Делюги»: по заданию на каждый день месяца. Заходи каждый день, я проверю. У меня всё записано.", pic: "", done: [], aims: [{ at: (p) => p === "/", sel: '[aria-label="Меню"]' }] },
-  { id: "clans", talk: true, title: "Кланы", say: "А с кланом боссов бить веселее, и дворы захватывать. Вступай — это как семья, только с бицухой.", pic: "", done: [], aims: [{ at: () => true, sel: '.nav a[aria-label="Кланы"]' }] },
+  { id: "clans", talk: true, title: "Кланы", say: "А с кланом боссов бить веселее, и дворы захватывать. Вступай — это как семья, только с бицухой.", pic: "", done: [], aims: [{ at: () => true, sel: '.nav a[aria-label="Банда"]' }] },
 ];
 
 /** a newcomer who has not finished (or skipped) the first steps — players who saw the old tour are not newcomers */
