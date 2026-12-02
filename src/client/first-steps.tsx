@@ -125,8 +125,15 @@ const STEPS: Step[] = [
 ];
 
 /** a newcomer who has not finished (or skipped) the first steps — players who saw the old tour are not newcomers */
-export function firstStepsPending(state: GameState | null): boolean {
-  return !!state && state.player.level <= 3 && !state.helpSeen.includes(DONE_TOPIC) && !state.helpSeen.includes("tutorial");
+export function firstStepsPending(state: GameState | null, started = false): boolean {
+  // the level only decides who STARTS them: the steps themselves give authority (a newcomer is level 4–5 by the wardrobe),
+  // and once begun she stays to the end and the gift (it vanished at level 4 and the «общак» was never given — the user 2026-12-02)
+  return !!state && (state.player.level <= 3 || started) && !state.helpSeen.includes(DONE_TOPIC) && !state.helpSeen.includes("tutorial");
+}
+
+/** the steps were begun on this device (past the first one) */
+export function firstStepsStarted(): boolean {
+  return readStep() > 0;
 }
 
 function readStep(): number {
@@ -192,13 +199,14 @@ export function FirstSteps() {
   const [cheer, setCheer] = useState(false);
   // «Пройти обучение заново» (the profile settings) shows her again, for anyone
   const [replay, setReplay] = useState(false);
-  const pending = mounted && (firstStepsPending(state) || replay);
+  const [started, setStarted] = useState(false);
+  const pending = mounted && (firstStepsPending(state, started || i >= 0) || replay);
   // the gift was taken already (a replay): the end only says goodbye
   const gifted = !!state?.helpSeen.includes(DONE_TOPIC);
   useEffect(() => {
     setMounted(true);
     const k = readStep();
-    if (k > 0) setI(k);
+    if (k > 0) { setI(k); setStarted(true); }
     const again = () => { setI(-1); writeStep(0); setReplay(true); };
     window.addEventListener(GUIDE_REPLAY, again);
     return () => window.removeEventListener(GUIDE_REPLAY, again);

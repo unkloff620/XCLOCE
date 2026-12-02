@@ -8,7 +8,7 @@ import type { GameState } from "./api.ts";
 import { sfx } from "./sound.ts";
 import { haptic } from "./telegram.ts";
 import { usedUrl } from "./preload.ts";
-import { GUIDE_REPLAY, firstStepsPending } from "./first-steps.tsx";
+import { GUIDE_REPLAY, firstStepsPending, firstStepsStarted } from "./first-steps.tsx";
 
 /*
  * First-visit tour on the home screen: a spotlight walks over the key places one by one, each step a picture and a
@@ -100,7 +100,7 @@ export function replayTutorial() {
 }
 /** a newcomer still on the first steps (first-steps.tsx): other windows wait; the tour itself is only replayed now */
 export function tutorialPending(state: GameState | null): boolean {
-  return firstStepsPending(state);
+  return firstStepsPending(state, firstStepsStarted());
 }
 
 function useRect(selector: string | undefined, tick: number) {
