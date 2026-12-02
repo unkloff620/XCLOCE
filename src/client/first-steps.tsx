@@ -289,12 +289,17 @@ export function FirstSteps() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="zn-big" src="/assets/guide/zina.webp?v=1" alt="Баба Зина" draggable={false} />
             <b className="display fs-hello-t">Баба Зина</b>
-            <p className="zn-hello-t">Ты новенький? Вижу, что новенький. Пойдём, покажу тебе весь двор — на каждое дело денег дам, а в конце подарочек и «Пацанский общак» на неделю.</p>
-            <div className="fs-hello-gift">
-              <span className="tiny muted">в конце — подарок</span>
-              <RewardChips r={FIRST_STEPS_GIFT} size={16} />
-              <span className="tiny">+ Пацанский общак на {FIRST_STEPS_OBSHAK.days} дней</span>
-            </div>
+            {/* a replay (the gift was taken once already): she shows the yard again, nothing is promised — the gifts and the «общак» are once a player */}
+            {gifted ? <p className="zn-hello-t">Опять ты? Ну пойдём, покажу ещё разок, что тут к чему. Подарочки я уже давала — второй раз не положено.</p> : (
+              <>
+                <p className="zn-hello-t">Ты новенький? Вижу, что новенький. Пойдём, покажу тебе весь двор — на каждое дело денег дам, а в конце подарочек и «Пацанский общак» на неделю.</p>
+                <div className="fs-hello-gift">
+                  <span className="tiny muted">в конце — подарок</span>
+                  <RewardChips r={FIRST_STEPS_GIFT} size={16} />
+                  <span className="tiny">+ Пацанский общак на {FIRST_STEPS_OBSHAK.days} дней</span>
+                </div>
+              </>
+            )}
             <button className="btn gold big block" onClick={start}>Пойдём, Баба Зина!</button>
             <button className="fs-skip" onClick={skip}>Я уже всё знаю</button>
           </div>
@@ -334,7 +339,8 @@ export function FirstSteps() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="zn-big small" src="/assets/guide/zina.webp?v=1" alt="" draggable={false} />
             <b className="display fs-hello-t">Ты в теме!</b>
-            <p className="zn-hello-t">Держи подарочек и «Пацанский общак» на неделю — иглой бей боссов каждый день. А ещё у меня для тебя задания на 3 дня — кнопка «Новичок» на главном экране. Сделаешь — озолочу!</p>
+            {gifted ? <p className="zn-hello-t">Вот и весь двор. Дальше сам — ты уже в теме.</p>
+              : <p className="zn-hello-t">Держи подарочек и «Пацанский общак» на неделю — иглой бей боссов каждый день. А ещё у меня для тебя задания на 3 дня — кнопка «Новичок» на главном экране. Сделаешь — озолочу!</p>}
             {gifted ? <button className="btn gold big block" onClick={done}>Играть</button> : (
               <>
                 <RewardChips r={FIRST_STEPS_GIFT} size={18} />
