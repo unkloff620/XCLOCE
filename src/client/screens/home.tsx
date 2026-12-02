@@ -2,6 +2,7 @@
 import { ObshakWindow } from "../obshak.tsx";
 import { ART_VER } from "../preload.ts";
 import { NewbieButton } from "./newbie.tsx";
+import { GuideResumeButton } from "../first-steps.tsx";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { haptic } from "../telegram.ts";
@@ -254,6 +255,8 @@ export function HomeScreen() {
         </div>
         {/* the left side: the events (Зарубы, Общак, Взлом, then the others) and the running boss fight */}
         <div className="room-left">
+          {/* Баба Зина's steps closed before the gift: on from where they stopped */}
+          <GuideResumeButton />
           {/* «Зарубы» (screens/zarub.tsx) */}
           <Link href="/zarub" className="menu-toggle event-toggle zr-toggle" aria-label="Зарубы" title="Зарубы">
             {/* eslint-disable-next-line @next/next/no-img-element */}

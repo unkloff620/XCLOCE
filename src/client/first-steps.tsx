@@ -21,6 +21,16 @@ const DONE_TOPIC = "first-steps";
 /** «Пройти обучение заново»: Баба Зина from the start */
 export const GUIDE_REPLAY = "xc-guide-replay";
 const KEY = "xc-first-steps";
+/** closed with × (or «Я уже всё знаю») before the gift: she waits behind a button on the home screen's left (the user 2026-12-02) */
+const PAUSED = "xc-first-steps-paused";
+export const GUIDE_RESUME = "xc-guide-resume";
+export function firstStepsPaused(): boolean {
+  try { return localStorage.getItem(PAUSED) === "1"; } catch { return false; }
+}
+function setPausedStore(on: boolean) {
+  try { if (on) localStorage.setItem(PAUSED, "1"); else localStorage.removeItem(PAUSED); } catch { /* storage blocked */ }
+  window.dispatchEvent(new Event(GUIDE_RESUME + ":changed"));
+}
 
 /** where to point on a screen: the first rule whose path matches and whose element is on the page wins */
 interface Aim { at: (path: string) => boolean; sel: string }
@@ -200,16 +210,21 @@ export function FirstSteps() {
   // «Пройти обучение заново» (the profile settings) shows her again, for anyone
   const [replay, setReplay] = useState(false);
   const [started, setStarted] = useState(false);
-  const pending = mounted && (firstStepsPending(state, started || i >= 0) || replay);
+  const [paused, setPaused] = useState(false);
+  const pending = mounted && ((!paused && firstStepsPending(state, started || i >= 0)) || replay);
   // the gift was taken already (a replay): the end only says goodbye
   const gifted = !!state?.helpSeen.includes(DONE_TOPIC);
   useEffect(() => {
     setMounted(true);
     const k = readStep();
     if (k > 0) { setI(k); setStarted(true); }
+    setPaused(firstStepsPaused());
     const again = () => { setI(-1); writeStep(0); setReplay(true); };
+    // the button on the home screen: on from the step she was closed at
+    const resume = () => { setPausedStore(false); setPaused(false); const n = readStep(); setI(n > 0 ? n : 0); setStarted(true); };
     window.addEventListener(GUIDE_REPLAY, again);
-    return () => window.removeEventListener(GUIDE_REPLAY, again);
+    window.addEventListener(GUIDE_RESUME, resume);
+    return () => { window.removeEventListener(GUIDE_REPLAY, again); window.removeEventListener(GUIDE_RESUME, resume); };
   }, []);
 
   // a step's action went through: a short cheer, then the next step
@@ -256,11 +271,14 @@ export function FirstSteps() {
   }, [pending, path]);
   if (!pending) return null;
 
+  // closed before the gift: not finished — the step is kept and a button on the home screen brings her back
+  // (a replay, the gift taken long ago, just ends)
   const skip = () => {
     haptic.tap();
-    setReplay(false);
-    writeStep(0);
-    if (!gifted) void act("help_seen", { topic: DONE_TOPIC });
+    if (replay || gifted) { setReplay(false); writeStep(0); return; }
+    writeStep(Math.max(0, i));
+    setPausedStore(true);
+    setPaused(true);
   };
   const next = () => {
     haptic.tap();
@@ -283,7 +301,7 @@ export function FirstSteps() {
   };
   const gift = async () => {
     const r = await act("starter_gift", {}, "Подарок получен!");
-    if (r) { haptic.big(); writeStep(0); setReplay(false); }
+    if (r) { haptic.big(); writeStep(0); setReplay(false); setPausedStore(false); }
   };
 
   const dots = <div className="fs-dots" aria-hidden="true">{STEPS.map((s, k) => <i key={s.id} className={k < i ? "done" : k === i ? "on" : ""} />)}</div>;
@@ -360,5 +378,26 @@ export function FirstSteps() {
       )}
     </>,
     document.body,
+  );
+}
+
+/** the home screen's left: Баба Зина waits there while her steps were closed before the gift */
+export function GuideResumeButton() {
+  const { state } = useGame();
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const check = () => setOn(firstStepsPaused());
+    check();
+    window.addEventListener(GUIDE_RESUME + ":changed", check);
+    return () => window.removeEventListener(GUIDE_RESUME + ":changed", check);
+  }, []);
+  if (!on || !firstStepsPending(state, true)) return null;
+  return (
+    <button type="button" className="menu-toggle event-toggle glow" onClick={() => { haptic.tap(); window.dispatchEvent(new Event(GUIDE_RESUME)); }} aria-label="Обучение: продолжить" title="Баба Зина: продолжить обучение и забрать подарок">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/assets/guide/zina-face.webp?v=1" alt="" draggable={false} />
+      <span className="event-tag">ОБУЧЕНИЕ</span>
+      <i className="side-dot" />
+    </button>
   );
 }
