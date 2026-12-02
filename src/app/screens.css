@@ -8863,6 +8863,12 @@ html.eco .rig-flask-bub { animation-iteration-count: 1; }
 .boot-pack span { font-size: 13px; color: #f3e6d8; }
 
 /* the zonk's holdall on the table under the board; its bags window over the whole screen (the fortune bags' look) */
+/* the zonk's bags: the whole screen, under Telegram's own buttons; the bag and its «Открыть» together in the middle */
+.fo-bags.zbags-full { position: fixed; z-index: 120; justify-content: center; padding: calc(var(--safe-t) + 12px) 14px calc(var(--safe-b) + 16px); }
+.zbags-full .fo-bags-stage { flex: 0 1 auto; min-height: 0; max-height: 58vh; }
+.zbags-full .fo-bags-pic { max-width: 60cqw; max-height: 50vh; width: auto; }
+.zbags-full .fo-bags-out { min-height: 0; }
+.zbags-full .fo-bags-out.on { min-height: 90px; }
 .zb-hold { z-index: 3; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; }
 .zb-hold img { max-width: 100%; max-height: 100%; display: block; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.6)); transition: transform 0.15s; }
 .zb-hold:active img { transform: scale(0.94); }

@@ -824,7 +824,7 @@ export function ZonkWindow({ onClose }: { onClose: () => void }) {
             onClick={() => run("zonk_move", { pick, then: "bank" })}>Сохранить</button>
 
           {/* the holdall on the table under the board (the user 2026-11-29): the zonk's bags inside, for matches */}
-          <button type="button" className="zb-hold" style={{ left: zx(300), top: zy(1395), width: zx(240), height: zy(235) }} onClick={() => { haptic.tap(); setBag("open"); }} aria-label="Сумка">
+          <button type="button" className="zb-hold" style={{ left: zx(300), top: zy(1480), width: zx(240), height: zy(215) }} onClick={() => { haptic.tap(); setBag("open"); }} aria-label="Сумка">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/assets/zonk/holdall.webp" alt="" draggable={false} />
           </button>
